@@ -14,6 +14,7 @@ payload = {
     "rule_desc":   alert.get("rule", {}).get("description"),
     "level":       alert.get("rule", {}).get("level"),
     "full_log":    alert.get("full_log", ""),
+    "timestamp":   alert.get("timestamp"),
 }
 
 ctx = ssl.create_default_context()
