@@ -1,5 +1,6 @@
 <!--
-  Wazuh -> Shuffle integration for brute_force_response_v3.
+  Wazuh -> Shuffle integration for brute_force_response_v4 (v3 until 2026-12-05).
+  v4 rejects alerts without the timestamp that integrations/custom-shuffle sends, so deploy both together.
   Appended to /var/ossec/etc/ossec.conf inside the Wazuh manager container.
   The webhook ID is redacted: anyone holding a webhook URL can trigger the playbook.
   Replace REPLACE_WITH_YOUR_WEBHOOK_ID with the ID Shuffle shows on the workflow's webhook trigger.

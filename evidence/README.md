@@ -33,6 +33,20 @@ The fixes, in `brute_force_response_v3`:
 | [`ch10-03-phishing-v3-github-benign.png`](ch10-03-phishing-v3-github-benign.png) | Regression: a GitHub newsletter scores 0 → LIKELY_BENIGN, so the stricter benign rule still lets legitimate mail through. |
 | [`ch10-04-thehive-fixed-sourceref.png`](ch10-04-thehive-fixed-sourceref.png) | The TheHive alert created by `brute_force_response_v3`, created by the service account, with the corrected reference `wazuh rule 5763 from 185.220.101.5`. The *Detection: < 1 second* metric shown here is not end-to-end latency — see [architecture.md](../architecture.md#measured-latency). |
 
+## M0 — hardening the v4 playbooks
+
+Run-panel screenshots of every M0 acceptance test, with a "before" from v3 where one could be run.
+Each folder has its own index.
+
+| Folder | Contents |
+|---|---|
+| [`M0-brute-force-v4/`](M0-brute-force-v4/README.md) | B1–B6 and the Wazuh cutover: TheHive status check, hour-bucketed dedup key, timestamp gate (19 screenshots) |
+| [`M0-phishing-v4/`](M0-phishing-v4/README.md) | P1–P9: lookup states, NEEDS_REVIEW, the `none` attachment marker, RDAP outcomes (15 screenshots + the P1-v3 offline output) |
+| [`M0-phishing-v4-acceptance.md`](M0-phishing-v4-acceptance.md) | the phishing acceptance report |
+
+**Excluded from all M0 evidence:** webhook URLs, response headers, approval links, API keys, and the
+account name. Each screenshot's panel text was scanned for these before it was kept.
+
 ## Earlier chapters
 
 Screenshots from Chapters 3–9 live next to their chapter files in [`../chapters/`](../chapters/),

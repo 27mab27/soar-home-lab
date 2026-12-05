@@ -1,0 +1,22 @@
+P1-v3 "before": offline reproduction (2026-12-05, about 17:02 UTC)
+
+Why offline: a v3 edit would not reach v3's runs, because of the Shuffle index split (see the acceptance
+report, limit 9). So the dead key could not be set in v3 itself.
+
+Method: phishing_triage_v3's original Risk_Scoring code was read unchanged from the Shuffle database
+(sha256 bb02fbbf76b9..., 56 lines, from index workflow-000001). It was run on Shuffle's own Python, inside
+the Shuffle Tools container, with the inputs a dead VirusTotal key produces:
+  - status 401, and a 401 body has no last_analysis_stats, so the malicious count never arrives
+  - sender_domain github.com
+  - the RDAP call stubbed with github.com's real registration answer (2007-10-09)
+Both ways Shuffle can fill a value that never arrives were tried: an empty string, and the literal
+$variable text left in place.
+
+Output:
+python 3.10.22
+P1-v3 offline (count resolves to empty): verdict=LIKELY_BENIGN score=0 reasons=[]
+P1-v3 offline (count left as literal text): verdict=LIKELY_BENIGN score=0 reasons=[]
+
+Fault shown: v3's as_int(v, default=0) turns "no answer" into "0 engines", so a dead key closes the
+mail as benign. On the same kind of input, v4 (run 54d5b20f) returns NEEDS_REVIEW and names both failed
+lookups.

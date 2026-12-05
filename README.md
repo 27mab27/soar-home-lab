@@ -8,13 +8,13 @@ it on purpose, documented how it failed, and fixed it.
 ```mermaid
 flowchart LR
     A["SSH auth log"] --> B["Wazuh<br/>rule 5760 → 5763"]
-    B -->|"custom-shuffle<br/>integration"| C["Shuffle<br/>input gate + allowlist"]
+    B -->|"custom-shuffle<br/>integration"| C["Shuffle<br/>timestamp gate, input gate,<br/>allowlist"]
     C --> D["VirusTotal"]
     C --> E["AbuseIPDB"]
     D --> F["Verdict"]
     E --> F
-    F -->|"MALICIOUS"| G["TheHive alert<br/>created by shuffle-bot"]
-    G --> H{"Human<br/>approval"}
+    F -->|"MALICIOUS"| G["TheHive alert<br/>created by shuffle-bot<br/>(one per IP, rule and hour)"]
+    G -->|"HTTP 201 only"| H{"Human<br/>approval"}
     H -->|"approve"| I["Block IP<br/>(simulated)"]
     G -.->|"analyst promotes"| J["TheHive case"]
 ```
@@ -48,8 +48,16 @@ All twelve before-and-after screenshots, with what each one proves: [`evidence/`
 - **Chaos-tested: found 4 fail-open defects in my own playbooks.** A dead API key, garbage
   input, a missing field and a three-character code injection each produced an auto-closed
   "clean" verdict for a known attacker or a malicious email. Each is fixed and re-tested in the
-  playbook it affected, but not everywhere: the phishing playbook can still fail open on a dead
-  key. [Results below](#chaos-testing)
+  playbook it affected. [Results below](#chaos-testing)
+- **M0: four more gaps closed, each with a test that showed it first.**
+  - The approval gate now needs TheHive's 201.
+  - The dedup key has an hour in it.
+  - A failed lookup in the phishing playbook is no longer read as "zero detections".
+  - RDAP's outcomes are told apart.
+
+  Where v3 could be tested, each fault was shown there first, then shown closed in v4: acceptance
+  tests B1–B6 and P1–P9, with a prediction written before each run. [Design note](docs/m0-design-note.md)
+  · [brute-force v4](playbooks/brute_force_response_v4.README.md) · [phishing v4](playbooks/phishing_triage_v4.README.md)
 - **Exports are scrubbed before they're published.** Shuffle exports keys typed into node fields
   as plaintext, so I wrote a [scrubber](tools/scrub_workflow.py) that redacts API keys, webhook
   IDs and email addresses, and refuses to write its output if any known secret survives.
@@ -74,7 +82,8 @@ chapter found a mistake. Screenshots are in [`chapters/`](chapters/), named `lab
 
 The closing work — hardening the phishing playbook against injection, fixing the TheHive dedup
 key, and packaging this repo — is documented in [`evidence/`](evidence/README.md) (screenshots
-`ch10-*`) rather than a chapter file.
+`ch10-*`) rather than a chapter file. So is M0, the hardening that produced the v4 playbooks:
+see the [design note](docs/m0-design-note.md) and the M0 evidence folders.
 
 ## Architecture
 
@@ -93,8 +102,10 @@ Full diagram, payload contract, decision points, identities and networking:
 
 | Playbook | Triggered by | What it does |
 |---|---|---|
-| [`brute_force_response_v3`](playbooks/brute_force_response_v3.json) | Wazuh rule 5763 via the integration | Validates the source IP, checks an allowlist, enriches with VirusTotal + AbuseIPDB in parallel, opens a TheHive alert with the IP as an IOC observable, and waits for approval before a (simulated) block. **[Playbook README](playbooks/brute_force_response_v3.README.md)** |
-| [`phishing_triage_v3`](playbooks/phishing_triage_v3.json) | a reported email posted to a webhook | Validates sender domain and attachment hash, extracts and refangs IOCs from the body, checks domain and hash reputation, then scores the email in Python: typosquat detection, domain age via RDAP, weighted risk score with a SUSPICIOUS tier that routes to a human. |
+| [`brute_force_response_v4`](playbooks/brute_force_response_v4.json) | Wazuh rule 5763 via the integration (**live**) | v3, plus: rejects alerts without a valid Wazuh timestamp; keys the TheHive alert by IP, rule and UTC hour; asks for approval only after TheHive returns 201, sending duplicates and failures to their own endings. **[Playbook README](playbooks/brute_force_response_v4.README.md)** |
+| [`phishing_triage_v4`](playbooks/phishing_triage_v4.json) | a reported email posted to a webhook | v3, plus: every lookup reports a state as well as a value; a clean verdict needs every check to have answered, otherwise `NEEDS_REVIEW`; `none` declares a mail with no attachment; six RDAP outcomes. Scoring code is tested offline in [`tests/`](tests/). **[Playbook README](playbooks/phishing_triage_v4.README.md)** |
+| [`brute_force_response_v3`](playbooks/brute_force_response_v3.json) | — (retired 2026-12-05) | Kept as the "before" for M0. Validates the source IP, checks an allowlist, enriches with VirusTotal + AbuseIPDB in parallel, opens a TheHive alert, and waits for approval before a (simulated) block. **[Playbook README](playbooks/brute_force_response_v3.README.md)** |
+| [`phishing_triage_v3`](playbooks/phishing_triage_v3.json) | — (superseded) | Kept as the "before" for M0. Validates sender domain and attachment hash, extracts and refangs IOCs, checks domain and hash reputation, then scores the email in Python: typosquat detection, domain age via RDAP, weighted risk score. |
 | [`ip_enrichment_v1`](playbooks/ip_enrichment_v1.json) | a webhook carrying an IP | The original enrichment playbook. **Kept unfixed** as the baseline the chaos tests were run against. |
 
 The Wazuh side lives in [`integrations/`](integrations/): the
@@ -114,8 +125,9 @@ hardened successor. Screenshots of every before and after are in [`evidence/`](e
 | Omit `src_ip` entirely | `ip_enrichment_v1` | AbuseIPDB called with an empty IP → **CLEAN** | `brute_force_response_v3` | Rejected at the input gate, zero API calls |
 | Put `"""` in the sender domain | `phishing_triage_v2` | Closed a string inside the Python scoring code → syntax error → crash read as **BENIGN** | `phishing_triage_v3` | Rejected at the input gate; the scoring code never runs |
 
-`ip_enrichment_v1` is kept unfixed as the baseline. The dead-key fix was never applied to the
-phishing playbook — see [Findings and limitations](#findings-and-limitations).
+`ip_enrichment_v1` is kept unfixed as the baseline. The dead-key fix reached the phishing
+playbook in M0: in `phishing_triage_v4`, a dead key ends in `NEEDS_REVIEW` with both failed
+lookups named, where v3's code returned `LIKELY_BENIGN` for the same inputs.
 
 Two lessons came out of this that weren't in the plan:
 
@@ -154,37 +166,60 @@ The end-to-end figure above comes from comparing the Wazuh and TheHive timestamp
 - **Service account for automation.** The SOAR authenticates to TheHive as a service account
   that has no password and can't log in to the UI. Anything it does is attributable to the
   automation, never to a person.
-- **Deduplication key.** The TheHive alert's `sourceRef` combines rule ID and source IP, so that
-  TheHive *can* reject a repeat of the same detection instead of opening a second alert. Whether
-  it does was not exercised in this lab — see [Findings and limitations](#findings-and-limitations).
+- **Deduplication key.** The TheHive alert's `sourceRef` combines rule ID, source IP and the UTC
+  hour in which Wazuh's rule fired. TheHive rejects a repeat within the hour with a 400, which the
+  playbook recognises as a duplicate and ends without a new approval request. A continuing attack
+  gets a fresh alert, and a fresh look, the next hour. Tested in M0 (B3, B4).
 - **Gate the destructive step.** Investigation is automated; containment is not.
 
 ## Findings and limitations
 
-The honest section: known gaps, found in testing or by reading the code. None of them is
-fixed yet.
+The honest section: known gaps, found in testing or by reading the code.
 
-- **`phishing_triage_v3` doesn't check its VirusTotal lookups.** If a lookup fails, its count
-  defaults to 0 and scoring falls back on typosquat and domain-age signals alone. That's the same
-  fail-open pattern the brute-force playbook was hardened against.
+### Fixed in v4 (M0)
+
+| Gap in v3 | Fixed in | Test that showed it, then showed it closed |
+|---|---|---|
+| **The phishing playbook didn't check its VirusTotal lookups.** A failed lookup's count defaulted to 0, so a dead key closed a mail as benign. | `phishing_triage_v4`: every lookup has a state; a clean verdict needs every check answered, otherwise `NEEDS_REVIEW` | P1, P2 |
+| **An RDAP timeout scored like an unregistered domain** (+30 for both). | `phishing_triage_v4`: six RDAP outcomes; a failed lookup adds no points and goes to review | P4, P5, P7 |
+| **TheHive alert creation wasn't status-checked.** With TheHive down, a block could be approved with no alert on record. | `brute_force_response_v4`: approval only after HTTP 201; failures end at `TheHive_Failed` | B2a, B2b |
+| **Deduplication was untested and had no time in its key.** Repeats reached the approval gate anyway. | `brute_force_response_v4`: hour bucket in `sourceRef`; duplicates end at `Duplicate_Alert` | B3, B4 |
+
+### Known limits
+
+- **Large VirusTotal reports fail in Shuffle.** Shuffle replaces results over its size limit
+  (somewhere between 22 KB and 38 KB) with "Result too large to handle", so no status arrives. In
+  v4 that is a failed lookup and goes to review. But many real malware reports are larger than
+  EICAR's, so the attachment signal can be missing exactly where it matters most.
+- **A missing Wazuh timestamp is invisible to the SOC.** v4 rejects the alert before TheHive. That
+  fails closed for the playbook, but nothing is raised: the only trace is `Rejected_Timestamp` in
+  Shuffle.
+- **Failures are recorded only in Shuffle.** `TheHive_Failed` and `Rejected_Timestamp` notify nobody;
+  retries are manual.
+- **`rule_id` and `full_log` are not validated** before being pasted into the TheHive alert's JSON
+  body. A quote in either breaks the request, which ends at `TheHive_Failed`.
+- **Hour buckets have edges.**
+  - Two alerts can appear around an hour boundary.
+  - A long attack accumulates approval requests.
+  - The bucket ignores the analyst's decision.
+- **The phishing playbook trusts the payload's sender** to say truthfully whether an attachment
+  exists (`none`).
+- **The service account holds TheHive's `analyst` profile**, which is more than it needs, and no
+  account in use can delete alerts.
+- **Shuffle index split.** After an index rollover on 2026-12-02, workflows saved earlier can keep
+  serving an old copy, so edits to v3 don't reach its runs. That is why B2a has no v3 "before".
+  Both v4 playbooks exist as single copies, and every edit was confirmed with a real run.
 - **The typosquat check can be bypassed by subdomain.** `microsoft.login-verify.xyz` contains
   the brand name, so the check's exemption for genuine brand domains lets it through — even
   though the domain actually registered is `login-verify.xyz`. The fix is to compare against
   the registrable domain. *(Found by reading the code; not run.)*
 - **Low-and-slow brute force is invisible.** An attacker who stays under ten failures per
   120 seconds per IP, or spreads attempts across many IPs, never triggers the correlated rule.
-- **An RDAP timeout scores like an unregistered domain.** Both add the same +30, so an outage
-  in the lookup service would push every email's score up at once.
 - **The brute-force verdict uses VirusTotal alone.** AbuseIPDB must answer successfully and its
   score is shown to the analyst, but it doesn't influence the decision.
-- **TheHive alert creation isn't status-checked.** If TheHive is down, the run still reaches the
-  approval gate, so a block could be approved with no alert on record.
 - **IPv4 only.** IPv6 sources are rejected rather than enriched.
 - **The phishing input gate is case-sensitive.** A sender domain or hash in capitals is rejected
   as invalid. That fails safe, but would flood the queue with false rejections on real mail.
-- **Deduplication is untested.** The `sourceRef` key has no time component, so the same rule
-  firing for the same IP weeks later is expected to collide with the old alert rather than open
-  a new one — and since alert creation isn't status-checked, the run would continue anyway.
 - **Lab, not production.** Attacks are replayed log lines, the firewall block is simulated,
   phishing reports are posted directly rather than received from a mail gateway, and
   thresholds have never been measured against real analyst outcomes.
@@ -208,11 +243,14 @@ fixed yet.
 ├── README.md
 ├── architecture.md          diagram, data contract, decision points, measurements
 ├── chapters/                all nine chapters (1–9) with their screenshots and correction notes
-├── evidence/                screenshots of each test, with an index
+├── docs/
+│   └── m0-design-note.md    the six M0 decisions: what, alternatives, why, accepted limits
+├── evidence/                screenshots of each test, with an index (M0 in its own folders)
 ├── integrations/
-│   ├── custom-shuffle       Wazuh → Shuffle payload adapter
+│   ├── custom-shuffle       Wazuh → Shuffle payload adapter (forwards the alert timestamp)
 │   └── ossec-integration.xml
-├── playbooks/               sanitized Shuffle exports
+├── playbooks/               sanitized Shuffle exports, a README per v3/v4 brute-force and v4 phishing playbook
+├── tests/                   offline tests for the phishing v4 scoring code
 └── tools/
     └── scrub_workflow.py    redacts secrets from exports; fails closed
 ```
@@ -224,10 +262,11 @@ IDs are replaced with dummy UUIDs. In outline:
 
 1. Deploy Shuffle, Wazuh (single node) and TheHive 5 in Docker. On one machine, Wazuh's host
    ports 9200 and 1514 clash with Shuffle's and must be remapped.
-2. Import the playbook JSON into Shuffle and replace each placeholder with your own key.
+2. Import the v4 playbook JSON into Shuffle and replace each placeholder with your own key.
 3. Install [`integrations/custom-shuffle`](integrations/custom-shuffle) in the Wazuh manager and
-   add the [integration block](integrations/ossec-integration.xml), pointing `hook_url` at your
-   playbook's webhook.
+   add the [integration block](integrations/ossec-integration.xml), pointing `hook_url` at
+   `brute_force_response_v4`'s webhook. v4 rejects alerts without the `timestamp` this script
+   sends, so the script and the playbook must be deployed together.
 4. Create a TheHive service account for the SOAR and use its API key in the alert node.
 
 [`architecture.md`](architecture.md) documents the ports, networking and payload format.

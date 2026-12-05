@@ -13,13 +13,18 @@ SOAR, recorded as a case, and contained only after a human approves.
 
 Everything runs on one machine: a 16 GB Apple Silicon Mac with 10 GB given to Docker.
 
-## Brute-force pipeline (`brute_force_response_v3`)
+## Brute-force pipeline (`brute_force_response_v4`)
+
+`brute_force_response_v4` has been live since 2026-12-05; v3 is kept as the "before". The diagram
+shows v4.
 
 ```mermaid
 flowchart LR
     A["SSH auth log<br/>(replayed)"] --> B["Wazuh<br/>rule 5760 → 5763"]
     B -->|"integratord<br/>custom-shuffle"| C["Shuffle webhook"]
-    C --> D{"Input gate"}
+    C --> T{"Timestamp gate"}
+    T -->|"missing / wrong shape"| R0["Rejected_Timestamp"]
+    T -->|"valid"| D{"Input gate"}
     D -->|"not IPv4 / missing"| R1["Rejected_Input"]
     D -->|"allowlisted"| R2["Verdict_Allowlisted"]
     D -->|"valid"| E["VirusTotal"]
@@ -29,8 +34,11 @@ flowchart LR
     G -->|"any HTTP status ≠ 200"| H["Enrichment_Failed<br/>→ human review"]
     G -->|"VT malicious > 2"| I["Verdict_malicious"]
     G -->|"VT malicious < 3"| J["Verdict_clean"]
-    I --> K["TheHive alert<br/>as shuffle-bot"]
-    K --> L{"Human approval"}
+    I --> Q["Dedup_Bucket<br/>UTC hour"]
+    Q --> K["TheHive alert<br/>as shuffle-bot"]
+    K -->|"201"| L{"Human approval"}
+    K -->|"400 already exists"| X1["Duplicate_Alert"]
+    K -->|"anything else"| X2["TheHive_Failed"]
     L -->|"approve"| M["Block IP<br/>(simulated)"]
 ```
 
@@ -52,21 +60,31 @@ Wazuh's raw alert JSON doesn't match what the playbook expects, so the integrati
 ```json
 {"src_ip": "185.220.101.5", "rule_id": "5763",
  "rule_desc": "sshd: brute force trying to get access to the system. Authentication failed.",
- "level": 10, "full_log": "<original log line>"}
+ "level": 10, "full_log": "<original log line>",
+ "timestamp": "2026-12-05T01:11:41.844+0000"}
 ```
+
+`timestamp` was added in M0. It is the Wazuh manager's time, in UTC, when the rule fired. The
+change was backward compatible: v3 ignores the field, so the script could be deployed before v4
+existed.
 
 The webhook URL is passed in by Wazuh at runtime and never stored in the script. Configuration:
 [`integrations/ossec-integration.xml`](integrations/ossec-integration.xml).
 
 ### Decision points
 
-1. **Input gate** — `src_ip` must match a strict IPv4 pattern, checked in an edge condition so
+1. **Timestamp gate** — `timestamp` must match the exact Wazuh shape ending `+0000`. The check is
+   an edge condition, run before the value is used inside a template to build the dedup bucket.
+2. **Input gate** — `src_ip` must match a strict IPv4 pattern, checked in an edge condition so
    the value is compared as data and never spliced into code.
-2. **Allowlist** — known-good addresses (public DNS resolvers, the company VPN) skip enrichment,
+3. **Allowlist** — known-good addresses (public DNS resolvers, the company VPN) skip enrichment,
    so the SOAR can never recommend blocking its own infrastructure.
-3. **Fail-closed enrichment** — a verdict requires *both* lookups to return HTTP 200. Shuffle
+4. **Fail-closed enrichment** — a verdict requires *both* lookups to return HTTP 200. Shuffle
    reports `success: true` even on a 401 or 404, so the check is on the status code.
-4. **Human gate** — the run pauses after the case is created. Containment happens only when an
+5. **TheHive confirmation** — the approval gate is reached only on HTTP 201. A 400 "already
+   exists" for the same IP, rule and UTC hour ends at `Duplicate_Alert`; anything else, including
+   no answer, ends at `TheHive_Failed`.
+6. **Human gate** — the run pauses after the alert is confirmed. Containment happens only when an
    analyst approves.
 
 ### Identities
@@ -89,31 +107,35 @@ Most of that time is the two reputation lookups. TheHive's own *Detection* metri
 "< 1 second", but it measures from the alert's `date` field, which this pipeline doesn't set —
 so TheHive defaults it to the moment the alert arrived. It is not an end-to-end figure.
 
-## Phishing pipeline (`phishing_triage_v3`)
+## Phishing pipeline (`phishing_triage_v4`)
 
 Fired by a webhook carrying a reported email (`from`, `sender_domain`, `subject`, `body`,
-`attachment_sha256`). There is no mail gateway in the lab, so reports are posted directly.
+`attachment_sha256`). `attachment_sha256` is a SHA-256, or the literal `none` for a mail with no
+attachment. There is no mail gateway in the lab, so reports are posted directly.
 
 ```
 Webhook ─► Receive_report ─┬─ bad domain ────────────► Rejected_Domain
-                           ├─ bad hash ──────────────► Rejected_Hash
+                           ├─ bad hash / not none ───► Rejected_Hash
                            └─ valid ─┬─► Extract IOCs (parse_ioc, refangs hxxp / [.])
                                      ├─► VirusTotal: sender domain
-                                     └─► VirusTotal: attachment hash
+                                     └─► VirusTotal: attachment hash (skipped for none)
                                               │
                           Evidence_Summary ◄──┘
                                   │
-                          Risk_Scoring  (Python: typosquat check, RDAP domain age, weighted score)
+                          Risk_Scoring  (Python: lookup states, typosquat, RDAP outcome, score)
                                   │
             ┌─────────────┬───────┴─────────┬──────────────────────┐
      equals PHISHING  equals LIKELY_BENIGN  anything else       Python crashed
      Verdict_phishing Verdict_benign        Verdict_review      Verdict_scoring_failed
+                                            (SUSPICIOUS, NEEDS_REVIEW)
 ```
 
-The benign path requires a positive `LIKELY_BENIGN`, so a crash, an empty result or a
-SUSPICIOUS score reaches a human instead of being auto-closed. That does **not** cover a failed
-VirusTotal lookup: its count defaults to 0 and scoring carries on with the remaining signals, so
-it can still end in `LIKELY_BENIGN`. Unlike the brute-force pipeline, this one has no status check.
+The benign path requires a positive `LIKELY_BENIGN`, so a crash, an empty result or a SUSPICIOUS
+score reaches a human. Since v4 this also covers failed lookups. Each lookup returns a state
+(`ANSWERED`, `UNKNOWN`, `LOOKUP_FAILED`, …), and `LIKELY_BENIGN` is given only when every check
+answered; otherwise the verdict is `NEEDS_REVIEW`. In v3, a failed VirusTotal lookup counted as
+0 detections and could end in `LIKELY_BENIGN`. Scoring rules:
+[`playbooks/phishing_triage_v4.README.md`](playbooks/phishing_triage_v4.README.md).
 
 ## Lab networking
 
