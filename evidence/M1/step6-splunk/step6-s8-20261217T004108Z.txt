@@ -1,0 +1,25 @@
+=== S8 part 1: lab-session stop (Mac UTC 00:41:08)
+stop: m1-splunk exited unhealthy after 11 s; splunkd.log: "Shutdown complete in 4.240 seconds" (container exit code 143; 143 is the image's normal code after a stop signal)
+stop: type this on the FortiGate console:
+    execute shutdown      (answer y)
+stop: waiting up to 5 minutes for the FortiGate to power off
+stop: FortiGate stopped
+stop: m1-attacker stopped
+stop: m1-victim stopped
+stop: keep-awake (caffeinate) released (pid 85338)
+stop exit=0
+
+=== S8 part 2: VMs off (Mac UTC 00:43:00)
+--- 192.168.64.1 on the Mac: 0 interface(s); bridge100 present: no
+--- m1-splunk before: exited
+--- lab-session splunk-start:
+splunk-start: Splunk NOT started: 192.168.64.1 (splunk.lab.internal) is not on this Mac.
+splunk-start: UTM creates that address when a VM with Shared Network runs, and Splunk's port
+splunk-start: 5514 is published on it. Start the VMs first: lab-session start.
+splunk-start exit=2
+--- m1-splunk after: exited; prep: exited 2026-12-17T00:22:08.313427501Z
+--- for comparison, Docker's own start without lab-session (docker start m1-splunk):
+Error response from daemon: ports are not available: exposing port TCP 192.168.64.1:5514 -> 127.0.0.1:0: listen tcp4 192.168.64.1:5514: bind: can't assign requested address
+failed to start containers: m1-splunk
+docker start exit=1
+--- m1-splunk after docker start: exited exit 143 error=

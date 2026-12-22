@@ -1,0 +1,60 @@
+M1 step 6 build, run 20261216T213136Z
+
+=== first start (Mac UTC 21:31:36)
+splunk-start: generated Splunk's admin password into the login Keychain (item soar-lab-splunk-admin, account admin); not shown
+splunk-start: 192.168.64.1 is on bridge100; docker compose up -d (~/Learning SOAR with hands-on labs/soar-home-lab/splunk/compose.yml)
+splunk-start:   Network m1-splunk_default Creating 
+splunk-start:    Volume m1-splunk_var Creating 
+splunk-start:    Volume m1-splunk_etc Creating 
+splunk-start:    Volume m1-splunk_etc Creating 
+splunk-start:    Volume m1-splunk_var Creating 
+splunk-start:    Network m1-splunk_default Creating 
+splunk-start:    Volume m1-splunk_var Created 
+splunk-start:    Volume m1-splunk_var Created 
+splunk-start:    Volume m1-splunk_etc Created 
+splunk-start:    Volume m1-splunk_etc Created 
+splunk-start:    Network m1-splunk_default Created 
+splunk-start:    Network m1-splunk_default Created 
+splunk-start:    Container m1-splunk Creating 
+splunk-start:    Container m1-splunk Created 
+splunk-start:    Container m1-splunk Starting 
+splunk-start:    Container m1-splunk Started
+splunk-start: m1-splunk running starting (+0 s)
+splunk-start: m1-splunk running unhealthy (+302 s)
+splunk-start: m1-splunk exited unhealthy (+432 s)
+splunk-start: m1-splunk is not running; see: docker logs m1-splunk
+splunk-start exit=2
+
+=== cause of the first-start failure (Mac UTC 21:38:57)
+[1;30mFAILED - RETRYING: [localhost]: splunk_common : Update Splunk directory owner (59 retries left).[0m
+[1;30mFAILED - RETRYING: [localhost]: splunk_common : Update Splunk directory owner (58 retries left).[0m
+splunk_common : Update Splunk directory owner ------------------------- 412.29s
+volumes after the failed start: etc holds only apps/ (the lab_m1 mount point), var is empty; owner uid 41812 (splunk)
+fix: SPLUNK_HOME_OWNERSHIP_ENFORCEMENT=false in compose.yml
+
+=== start 2, with SPLUNK_HOME_OWNERSHIP_ENFORCEMENT=false (Mac UTC 21:39:01)
+splunk-start: 192.168.64.1 is on bridge100; docker compose up -d (~/Learning SOAR with hands-on labs/soar-home-lab/splunk/compose.yml)
+splunk-start:   Container m1-splunk Recreate 
+splunk-start:    Container m1-splunk Recreated 
+splunk-start:    Container m1-splunk Starting 
+splunk-start:    Container m1-splunk Started
+splunk-start: m1-splunk running starting (+0 s)
+splunk-start: m1-splunk exited unhealthy (+121 s)
+splunk-start: m1-splunk is not running; see: docker logs m1-splunk
+splunk-start exit=2
+
+=== start 3: serverCert as single read-only file in etc/auth + prep service (Mac UTC 22:02:22)
+splunk-start: 192.168.64.1 is on bridge100; docker compose up -d (~/Learning SOAR with hands-on labs/soar-home-lab/splunk/compose.yml)
+splunk-start:   Container m1-splunk-prep Creating 
+splunk-start:    Container m1-splunk-prep Created 
+splunk-start:    Container m1-splunk Recreate 
+splunk-start:    Container m1-splunk Recreated 
+splunk-start:    Container m1-splunk-prep Starting 
+splunk-start:    Container m1-splunk-prep Started 
+splunk-start:    Container m1-splunk-prep Waiting 
+splunk-start:    Container m1-splunk-prep Exited 
+splunk-start:    Container m1-splunk Starting 
+splunk-start:    Container m1-splunk Started
+splunk-start: m1-splunk running starting (+1 s)
+splunk-start: m1-splunk running healthy (+81 s)
+splunk-start exit=0

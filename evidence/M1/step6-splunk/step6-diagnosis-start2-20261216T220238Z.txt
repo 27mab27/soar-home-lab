@@ -1,0 +1,49 @@
+STEP 6 - why start 2 failed, and the fix (all tests in throwaway containers from the pinned image;
+the named volumes m1-splunk_etc / m1-splunk_var were only mounted read-only for reading)
+
+1. Start 2 (SPLUNK_HOME_OWNERSHIP_ENFORCEMENT=false) failed at "Start Splunk via CLI", rc 4, 5 retries:
+   "The certificate generation script did not generate the expected certificate file:
+    /opt/splunk/etc/auth/server_dp.pem. Splunkd port communication will not work.
+    SSL certificate generation failed."
+
+2. server_dp.pem is new in Splunk 10.0 (system/default/server.conf):
+     [dataplaneSslConfig]
+     serverCertDataplane = $SPLUNK_HOME/etc/auth/server_dp.pem
+     certDPCreateScript = $SPLUNK_HOME/bin/splunk, createssl, server-cert-dp
+   splunkd refuses a changed certDPCreateScript ("certDPCreateScript should point to '%s' ... can not continue").
+
+3. Bare first start (splunk start, image's own etc) in throwaway containers:
+     without lab_m1 app                    -> ca.pem, dp_ca.pem, server.pem, server_dp.pem created
+     with lab_m1 app (serverCert=/opt/lab-tls/bundle.pem, ro) -> same error as start 2, only ca.pem
+     lab_m1 app without the serverCert line -> all four created
+     lab_m1 app, /opt/lab-tls a WRITABLE copy -> starts; Splunk wrote dp_ca.pem and dp_ca.srl into
+                                               /opt/lab-tls (the folder of serverCert), server_dp.pem
+                                               into etc/auth
+   => Splunk 10.0 writes its helper-process CA into the folder that holds serverCert; read-only -> fails.
+
+4. Fresh-volume check (anonymous volume, removed with the container):
+     Docker creates mount-point parents inside a new volume as root:
+       /opt/splunk/etc        splunk:splunk 755
+       /opt/splunk/etc/apps   root:root 755    <- parent of the lab_m1 mount
+     updateetc.sh (runs as splunk) then fails: "tar: apps/splunk_enterprise_on_docker: Cannot mkdir:
+     Permission denied". The current volume only works because start 1 (ownership enforcement on)
+     chowned apps/ before it failed on the read-only lab_m1 folder.
+     chown on a read-only bind mount fails even to the same owner ("Read-only file system"),
+     so the image's ownership enforcement cannot be left on with read-only mounts under /opt/splunk.
+
+5. S2S: provisioning default.yml "s2s: enable: false" did NOT skip the task. The image includes
+   enable_s2s.yml when the key 'enable' exists (not its value), but writes the value:
+     system/local/inputs.conf:  [splunktcp://9997]  disabled = 1
+   so 9997 is configured but disabled.
+
+6. Volume state after start 2 (read-only look): splunk.secret exists (so the image treats the next
+   start as not-first-run), system/local/user-seed.conf present (USERNAME = admin), etc/passwd absent.
+
+FIX applied (uncommitted):
+   - compose: serverCert bundle mounted as ONE read-only file at /opt/splunk/etc/auth/lab_server.pem;
+     dp_ca.pem then lands in etc/auth (etc volume, Splunk's default place). /opt/lab-tls stays
+     read-only for Splunk Web (cert.pem, key.pem).
+   - lab_m1/default/server.conf: serverCert = $SPLUNK_HOME/etc/auth/lab_server.pem
+   - compose: one-shot "prep" service (same image, root, no network) runs before splunk:
+     install -d -o splunk -g splunk apps (755) and auth (700) in the etc volume. Nothing else.
+   - SPLUNK_HOME_OWNERSHIP_ENFORCEMENT=false kept.

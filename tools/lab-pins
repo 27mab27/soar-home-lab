@@ -1,0 +1,31 @@
+# Trust anchors for lab devices that cannot hold a lab certificate (M1 steps 4 and 5).
+# These are public values, not secrets. tools/labtls.py reads this file.
+#
+# Format, one per line:   NAME  KIND  VALUE
+#   https-key      SHA-256 of the server's public key (DER SubjectPublicKeyInfo), base64, written the
+#                  way curl's --pinnedpubkey takes it: sha256//...
+#   ssh-host-key   the device's SSH host key, as in known_hosts: TYPE BASE64
+#
+# labtls fails closed on a mismatch or when no entry exists: no CA fallback, no fallback to an
+# unverified connection, and ssh runs with strict host-key checking and never adds a key. A mismatch
+# means "assume an impostor" until a human has verified the key through a separate path.
+#
+# fgt.lab.internal, SSH host key: the anchor of the step 5 chain
+#   SSH host key (this line) -> lab-ro reads the Fortinet_GUI_Server fingerprint over SSH ->
+#   HTTPS pinned for this session only (memory, never written) -> only then the API token is sent.
+#   Taken on first use: the Mac first recorded this key on 2026-12-07 (~/.ssh/known_hosts, the
+#   user's own ssh as admin). Unchanged since: 2026-12-08 over at least 3 boots, and 2026-12-16 after
+#   a fresh boot (ssh-keyscan). Fingerprint SHA256:DfzzFhrDmwLrhwZYd0/In43RqFVqAdVC0pj6/6p2t4c.
+#   It was never compared with the FortiGate's console, so it proves "the same device as on
+#   2026-12-07", not "the genuine device".
+fgt.lab.internal  ssh-host-key  ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII1F/Bpql3lUL/xcarOCcergkSN1Nax9wse+42prdDyl
+#
+# fgt.lab.internal, HTTPS key: NO ENTRY, on purpose.
+#   Limit: FortiGate HTTPS key and internal CA regenerate about 30 s after every boot (evaluation
+#   licence). Measured 2026-12-08: certificate valid-from 15:52:20 after one boot, 16:23:03 after
+#   the 16:22:33 start, with a new key and a new signing CA (different Authority Key Identifier).
+#   Measured again 2026-12-16: 13 of the 15 local certificates are new at every boot; the signing CA
+#   (Fortinet_CA_SSL) has an RSA 512 key. A pin taken in one session is wrong in the next, so none
+#   is stored here: labtls.session_pin() reads it each session through the SSH anchor above.
+#   The cross-session pin stored on 2026-12-08 (sha256//MMDXV0CR...Ftc=) was removed when the
+#   regeneration was found.

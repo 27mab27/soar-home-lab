@@ -1,0 +1,49 @@
+# M1 step 1 probe: dgram segment isolation, 2026-12-07 00:22 UTC
+## attacker interfaces
+exit=0
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+lab0             UP             10.77.10.10/24 fe80::5054:ff:fe77:1010/64 
+default via 10.77.10.1 dev lab0 proto static metric 500 
+10.77.10.0/24 dev lab0 proto kernel scope link src 10.77.10.10 
+
+## positive control: victim temporarily takes 10.77.10.20 on lab0
+exit=0
+added
+
+exit=0
+PING 10.77.10.20 (10.77.10.20) 56(84) bytes of data.
+64 bytes from 10.77.10.20: icmp_seq=1 ttl=64 time=0.997 ms
+64 bytes from 10.77.10.20: icmp_seq=2 ttl=64 time=0.927 ms
+64 bytes from 10.77.10.20: icmp_seq=3 ttl=64 time=1.21 ms
+
+--- 10.77.10.20 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2057ms
+rtt min/avg/max/mdev = 0.927/1.043/1.206/0.118 ms
+
+exit=0
+removed
+
+## negative tests from attacker
+exit=0
+unreachable <hotspot-address>
+unreachable <hotspot-address>
+unreachable 192.168.64.1
+unreachable 192.168.128.1
+unreachable 1.1.1.1
+unreachable 8.8.8.8
+unreachable 10.77.10.1
+unreachable 10.77.20.10
+--- DNS:
+no DNS answer
+--- HTTPS:
+000
+curl failed (exit 6)
+--- port scans:
+Nmap scan report for <hotspot-address>
+Host is up.
+All 100 scanned ports on <hotspot-address> are in ignored states.
+Nmap scan report for <hotspot-address>
+Host is up.
+All 100 scanned ports on <hotspot-address> are in ignored states.
+timeout: failed to run command ‘dig’: No such file or directory
+

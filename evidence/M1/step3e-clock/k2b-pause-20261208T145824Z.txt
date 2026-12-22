@@ -1,0 +1,103 @@
+K2b second method, run 20261208T145824Z. Pause FortiGate-7.6.9 for 120 s; guests keep running.
+
+=== 1. baseline check
+check at Mac 14:58:25.60 UTC, tolerance 3 s
+  ok   FortiGate         +0.2 s   (HTTPS Date header, 1 s resolution)
+  ok   m1-attacker       -0.2 s   (guest agent, round trip 0.6 s)
+  ok   m1-victim         +0.0 s   (guest agent, round trip 0.7 s)
+RESULT: pass
+check exit=0
+  Mac UTC        14:58:25.642
+  Date header    Tue, 08 Dec 2026 14:58:26 GMT
+  execute time   current time is: 14:58:26 last ntp sync:Tue Dec  8 14:54:13 2026 
+  Mac UTC        14:58:25.876
+VM states: FGT started, attacker started, victim started
+
+=== 2. pause FortiGate-7.6.9
+Mac UTC 14:58:26: suspend (to memory, not saved)
+Mac UTC 14:58:26: status paused
+during pause: attacker started, victim started; HTTPS answers: 000
+Mac UTC 15:00:26: resume (start)
+Mac UTC 15:00:26: status started
+
+=== 3. check right after resume
+check at Mac 15:00:27.05 UTC, tolerance 3 s
+  FAIL FortiGate       -119.3 s   (HTTPS Date header, 1 s resolution)
+  ok   m1-attacker       +0.0 s   (guest agent, round trip 0.1 s)
+  ok   m1-victim         +0.3 s   (guest agent, round trip 0.1 s)
+RESULT: FAIL - clock off: FortiGate   (run: lab-session recover)
+check exit=1
+  Mac UTC        15:00:27.071
+  Date header    Tue, 08 Dec 2026 14:58:27 GMT
+  execute time   current time is: 14:58:27 last ntp sync:Tue Dec  8 14:54:13 2026 
+  Mac UTC        15:00:27.314
+
+=== 4. recover as lab-ops, then check
+recover: FortiGate
+  off by -119.9 s
+  ntpsync toggled as lab-ops; waiting for NTP to step the clock
+  not corrected after 90 s
+recover: m1-attacker within tolerance (-0.2 s), nothing to do
+recover: m1-victim within tolerance (+0.1 s), nothing to do
+
+check at Mac 15:01:59.55 UTC, tolerance 3 s
+  FAIL FortiGate       -119.7 s   (HTTPS Date header, 1 s resolution)
+  ok   m1-attacker       +0.0 s   (guest agent, round trip 0.2 s)
+  ok   m1-victim         +0.3 s   (guest agent, round trip 0.1 s)
+RESULT: FAIL - clock off: FortiGate   (run: lab-session recover)
+recover exit=1
+
+check at Mac 15:01:59.87 UTC, tolerance 3 s
+  FAIL FortiGate       -119.1 s   (HTTPS Date header, 1 s resolution)
+  ok   m1-attacker       +0.0 s   (guest agent, round trip 0.1 s)
+  ok   m1-victim         +0.3 s   (guest agent, round trip 0.1 s)
+RESULT: FAIL - clock off: FortiGate   (run: lab-session recover)
+check exit=1
+  Mac UTC        15:01:59.888
+  Date header    Tue, 08 Dec 2026 15:00:00 GMT
+  execute time   current time is: 15:00:00 last ntp sync:Tue Dec  8 14:54:13 2026 
+  Mac UTC        15:02:00.123
+(ntpsync enabled = the 'last ntp sync' line is present in execute time)
+
+=== 5. after resume: port1 and the attacker -> victim SSH path (Mac UTC 15:08:13)
+Mac ping 192.168.64.4: 3 packets transmitted, 3 packets received, 0.0% packet loss
+Mac HTTPS 192.168.64.4/login: HTTP 200
+attacker ssh nouser@10.77.20.10:
+  exit=0
+  Pseudo-terminal will not be allocated because stdin is not a terminal.
+  Warning: Permanently added '10.77.20.10' (ED25519) to the list of known hosts.
+  nouser@10.77.20.10: Permission denied (publickey,password).
+  rc=255
+  
+
+=== 6. diagnosis, read-only: can the FortiGate reach the internet? (as lab-ops)
+Mac ping 1.1.1.1: 2 packets transmitted, 2 packets received, 0.0% packet loss
+  FGT 64 bytes from 1.1.1.1: icmp_seq=0 ttl=51 time=115.5 ms
+  FGT 64 bytes from 1.1.1.1: icmp_seq=1 ttl=51 time=131.0 ms
+  FGT 64 bytes from 1.1.1.1: icmp_seq=2 ttl=51 time=236.6 ms
+  FGT 64 bytes from 1.1.1.1: icmp_seq=3 ttl=51 time=286.6 ms
+
+=== 7. watch for a late NTP correction, no changes (every 20 s, up to 4 min)
+Mac 15:08:22  FGT offset +1 s  | current time is: 15:08:22 last ntp sync:Tue Dec  8 15:07:14 2026 
+corrected
+
+=== 8. final check (Mac UTC 15:08:38)
+check at Mac 15:08:39.25 UTC, tolerance 3 s
+  ok   FortiGate         +0.5 s   (HTTPS Date header, 1 s resolution)
+  ok   m1-attacker       +0.0 s   (guest agent, round trip 0.1 s)
+  ok   m1-victim         +0.4 s   (guest agent, round trip 0.1 s)
+RESULT: pass
+check exit=0
+
+--- K2b (pause method) summary
+Detection: PASS. After a 120 s pause of the FortiGate VM only, check FAILED naming only the FortiGate,
+-119.3 s; guests ok. Date header 14:58:27 and "execute time" 14:58:27 agree, Mac 15:00:27.
+Recover as lab-ops: FAIL within its 90 s limit. ntpsync toggled at about 15:00:28; no new NTP sync
+(last ntp sync stayed 14:54:13); check at 15:01:59 still -119.7 s.
+Self-correction later: at 15:08:22 offset +1 s, "last ntp sync" 15:07:14, so NTP stepped the clock
+6 min 46 s after the toggle at the latest. Not known whether the toggle or ntpd's own timing did it:
+nothing was observed between 15:02:00 and 15:08:13.
+ntpsync is enabled (fresh sync 15:07:14). Final check: see section 8.
+After resume: port1 answers (ping 3/3, HTTPS 200); attacker -> victim SSH reaches sshd
+("Permission denied (publickey,password)"); the FortiGate pings 1.1.1.1.
+No FortiGate configuration change except the ntpsync disable -> enable inside recover.

@@ -1,0 +1,21 @@
+K3 start (Mac UTC 14:46:45)
+start: M0 lab containers are stopped
+start: keep the Mac awake: on (pid 27320)
+start: FortiGate-7.6.9 starting
+start: m1-attacker starting
+start: m1-victim starting
+start: m1-attacker guest agent answers
+start: m1-victim guest agent answers
+start: FortiGate answers on HTTPS
+
+check at Mac 14:47:38.47 UTC, tolerance 3 s
+  ok   FortiGate         +0.4 s   (HTTPS Date header, 1 s resolution)
+  ok   m1-attacker       -0.2 s   (guest agent, round trip 0.7 s)
+  ok   m1-victim         -0.2 s   (guest agent, round trip 0.6 s)
+RESULT: pass
+start exit=0
+--- boot clock source
+FortiGate "execute time" as lab-ops at 14:47:50: last ntp sync 14:47:49, i.e. 11 s AFTER the check (14:47:38, +0.4 s).
+So the FortiGate booted with the right time from its virtual RTC, before NTP ran.
+Victim kernel: "rtc-efi: setting system clock to 2026-12-08T14:47:00 UTC"; chrony "Not synchronised" (no source).
+K3: PASS (fresh boot correct, no recovery).

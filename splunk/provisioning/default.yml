@@ -1,0 +1,11 @@
+# Provisioning switches for the splunk/splunk image. Its Ansible reads this file at every start.
+# This is not Splunk configuration (that is apps/lab_m1). It only stops the image from turning on two
+# listeners the lab does not use. No secrets here.
+splunk:
+  s2s:
+    # Without this the image writes [splunktcp://9997] disabled = 0 into etc/system/local/inputs.conf,
+    # which outranks every app, so the lab app could not switch it off.
+    enable: false
+  hec:
+    # Without this the image turns on the HTTP Event Collector on 8088.
+    enable: false

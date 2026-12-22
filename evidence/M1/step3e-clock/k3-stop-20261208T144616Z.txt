@@ -1,0 +1,8 @@
+K3 stop, run 20261208T144616Z (Mac UTC 14:46:16)
+stop: FortiGate shutdown sent as lab-ops; waiting for it to power off
+stop: FortiGate stopped
+stop: m1-attacker stopped
+stop: m1-victim stopped
+stop: Mac sleep was not running
+stop exit=0
+VM states: stopped, stopped, stopped

@@ -1,0 +1,18 @@
+Stored profile of the temporary lab-ops account (2026-12-08, typed by the user on the console as admin;
+lab-ops itself cannot run "show" because cli-show is disabled).
+
+config system accprofile
+    edit "lab_ops"
+        set comments "M1: clock recovery and shutdown only"
+        set sysgrp custom
+        set cli-exec enable
+        set cli-config enable
+        config sysgrp-permission
+            set cfg read-write
+            set mnt read-write
+        end
+    next
+end
+
+Admin: lab-ops, vdom root, trusthost1 192.168.64.1/32, accprofile lab_ops, ssh-public-key1 = ed25519 key
+"lab-ops@m1-fortigate" (key and password lines omitted). The password was random and never stored.

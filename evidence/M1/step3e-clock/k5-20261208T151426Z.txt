@@ -1,0 +1,48 @@
+K5 run 20261208T151426Z
+
+=== 1. SSH login with the lab-ops key (Mac UTC 15:14:26); must be refused
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+lab-ops@192.168.64.4: Permission denied (publickey,password).
+ssh exit=255
+
+=== 2. delete the key pair and the dedicated known_hosts file
+before: -rw------- ~/.ssh/lab_fgt_known_hosts
+before: -rw------- ~/.ssh/lab_fgt_ops_ed25519
+before: -rw-r--r-- ~/.ssh/lab_fgt_ops_ed25519.pub
+after: ls: ~/.ssh/lab_fgt_known_hosts: No such file or directory
+after: ls: ~/.ssh/lab_fgt_ops_ed25519: No such file or directory
+after: ls: ~/.ssh/lab_fgt_ops_ed25519.pub: No such file or directory
+other files in ~/.ssh naming lab_fgt or lab-ops: 0
+
+=== 3. check (Mac UTC 15:14:26)
+check at Mac 15:14:27.80 UTC, tolerance 3 s
+  ok   FortiGate         +1.0 s   (HTTPS Date header, 1 s resolution)
+  ok   m1-attacker       -0.2 s   (guest agent, round trip 0.7 s)
+  ok   m1-victim         +0.3 s   (guest agent, round trip 0.7 s)
+RESULT: pass
+check exit=0
+
+=== 4. stop (Mac UTC 15:14:33); must print the console command and shut the guests down
+stop: type this on the FortiGate console:
+    execute shutdown      (answer y)
+stop: waiting up to 5 minutes for the FortiGate to power off
+stop: FortiGate stopped
+stop: m1-attacker stopped
+stop: m1-victim stopped
+stop: keep-awake (caffeinate) released (pid 27320)
+stop exit=0
+VM states after: FortiGate-7.6.9=stopped m1-attacker=stopped m1-victim=stopped 
+caffeinate processes: 0
+
+--- K5 summary
+1. lab-ops key login refused: "Permission denied (publickey,password)", ssh exit 255. PASS
+2. ~/.ssh/lab_fgt_ops_ed25519, .pub and ~/.ssh/lab_fgt_known_hosts deleted; ls confirms gone;
+   no other file in ~/.ssh names lab_fgt or lab-ops. PASS
+3. check 15:14:27: pass (FGT +1.0 s, attacker -0.2 s, victim +0.3 s). PASS
+4. stop printed "execute shutdown (answer y)"; the user typed it; FortiGate stopped; guests stopped;
+   caffeinate released; all 3 VMs stopped, no caffeinate process. PASS
+Afterwards: lab-ops code paths removed from lab_session.py (no credential in the tool);
+console shows saved in k5-show-outputs-*.txt (serial and password line removed).
+K5: PASS

@@ -1,0 +1,10 @@
+# Lab names -> addresses. The one place where lab scripts look up an address.
+# Scripts connect to the address and verify the TLS certificate against the NAME.
+# Same layout as /etc/hosts (address, then name), but only lab scripts read it;
+# /etc/hosts is not edited.
+#
+# fgt: FortiGate port1. Its address comes from the Mac's DHCP (UTM shared network), so it can
+# change. If it does, update only this line: scripts verify the name, so no certificate reissue.
+192.168.64.4    fgt.lab.internal
+# splunk: Splunk on the Mac, from step 6.
+192.168.64.1    splunk.lab.internal

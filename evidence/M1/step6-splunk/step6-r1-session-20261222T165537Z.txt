@@ -1,0 +1,137 @@
+=== lab-session start (Mac UTC 16:55:37); Docker MemTotal 4106346496
+start: M0 lab containers are stopped
+start: keep the Mac awake: on (pid 23567)
+start: FortiGate-7.6.9 starting
+start: m1-attacker starting
+start: m1-victim starting
+start: m1-attacker guest agent answers
+start: m1-victim guest agent answers
+start: FortiGate answers on HTTPS (identity not verified, no secret sent)
+start: FortiGate key settled: certificate valid-from 16:56:08 is after the VM start 16:55:37
+start: m1-attacker clock set from the Mac (was +0.1 s)
+start: m1-victim clock set from the Mac (was -0.2 s)
+start: 192.168.64.1 is on bridge100; docker compose up -d (~/Learning SOAR with hands-on labs/soar-home-lab/splunk/compose.yml)
+start:   Container m1-splunk-prep Starting 
+start:    Container m1-splunk-prep Started 
+start:    Container m1-splunk-prep Waiting 
+start:    Container m1-splunk-prep Exited 
+start:    Container m1-splunk Starting 
+start:    Container m1-splunk Started
+start: m1-splunk running starting (+1 s)
+start: m1-splunk running healthy (+71 s)
+
+check at Mac 16:57:28.26 UTC, tolerance 3 s
+  ok   FortiGate         +0.7 s   (HTTPS Date header, 1 s resolution; identity not verified, no secret sent)
+  ok   m1-attacker       -0.3 s   (guest agent, round trip 0.7 s)
+  ok   m1-victim         -0.3 s   (guest agent, round trip 0.7 s)
+  ok   Splunk            +0.0 s   (container clock (Docker Desktop VM), docker exec round trip 0.1 s)
+RESULT: pass
+start exit=0
+
+=== R1 #1 right after start (Mac UTC 16:57:52), Docker memory 4096 MiB, user's normal apps open
+check at Mac 16:57:53.03 UTC, tolerance 3 s
+  ok   FortiGate         +0.4 s   (HTTPS Date header, 1 s resolution; identity not verified, no secret sent)
+  ok   m1-attacker       -0.0 s   (guest agent, round trip 0.1 s)
+  ok   m1-victim         -0.3 s   (guest agent, round trip 0.6 s)
+  ok   Splunk            +0.0 s   (container clock (Docker Desktop VM), docker exec round trip 0.1 s)
+RESULT: pass
+check exit=0
+=== R1 memory with everything running
+  Mac physical: 16 GB
+  used (app 3.74 + wired 2.38 + compressed 6.97) = 13.09 GB; file cache 2.20 GB; free 0.06 GB
+  System-wide memory free percentage: 38%
+  RSS UTM app: 0.07 GB
+  RSS Docker Desktop app: 0.49 GB
+  RSS Virtualization (Docker VM and others): 1.56 GB
+  RSS UTM/QEMU VMs: 0.43 GB
+  docker stats: m1-splunk 1.651GiB / 3GiB
+  inside m1-splunk, largest processes (RSS): splunkd 301 MB, spl-lang-server 183 MB, spotlight-colle 161 MB, splunkd 161 MB, compsup 151 MB, splunkd 108 MB, cmp-orchestrato 103 MB, agent-manager 78 MB
+  top MEM (incl. compressed): lab processes 7.63 GB [com.apple.Virtualization.Vir 4.05, QEMULauncher 1.87, QEMULauncher 0.78, QEMULauncher 0.64, com.docker.backend 0.09, Docker Desktop Helper (Rende 0.09, Docker Desktop 0.07, UTM 0.05]; all other processes 9.72 GB
+[R1 memory under 12 GB] FAIL: 13.09 GB used
+
+summary: R1 memory under 12 GB FAIL
+R1 exit=0
+m1-splunk: running health=healthy OOMKilled=false restarts=0 started=2026-12-22T16:56:16.36659501Z
+
+=== light load: S3 + S4 (index and search) (Mac UTC 16:57:54)
+=== S3 real path: m1-victim -> FortiGate (NAT) -> 192.168.64.1:5514 -> Splunk
+  sent at Mac 16:57:55 UTC (guest agent round trip 0.6 s): sent 0
+  line: <13>Dec 22 16:57:54 m1-victim lab-s3: M1S3-0b7e96abfaca test line from the victim
+  found by search after 0.4 s; _indextime - sent = -1.1 s
+    index        lab_victim
+    host         m1-victim
+    source       tcp:5514
+    sourcetype   syslog
+    _time        2026-12-22 16:57:54.000 GMT  (2026-12-22 16:57:54.000 GMT UTC)
+    _indextime   1797958674  (16:57:54 UTC)
+    splunk_server m1-splunk
+    _raw         <13>Dec 22 16:57:54 m1-victim lab-s3: M1S3-0b7e96abfaca test line from the victim
+[S3 real path] PASS
+
+=== S4 origin limit: a fake 'Failed password' line sent from the Mac to 192.168.64.1:5514
+  sent at Mac 16:57:55 UTC: <38>Dec 22 16:57:55 m1-victim sshd[4242]: Failed password for root from 10.77.10.10 port 50000 ssh2 M1S4-51afc2f7e0a3
+  found after 2.2 s
+  field                 S3 real (victim)                         S4 fake (Mac)
+  _kv                   1                                        1
+  host                  m1-victim                                m1-victim
+  index                 lab_victim                               lab_victim
+  pid                   None                                     4242   <-- differs
+  process               lab-s3                                   sshd   <-- differs
+  source                tcp:5514                                 tcp:5514
+  sourcetype            syslog                                   syslog
+  splunk_server         m1-splunk                                m1-splunk
+  timeendpos            20                                       20
+  timestartpos          4                                        4
+  fields that differ (besides time and message text): ['pid', 'process']
+[S4 recorded] PASS: host is the SAME: Splunk cannot tell them apart by host
+  S4b sender address as the container sees it (held-open TCP connection to 5514, /proc/net/tcp):
+    from the Mac:                                     ['192.168.65.1:53509']
+    from m1-victim (through the FortiGate NAT):     ['192.168.65.1:53730']
+    Splunk's connection_host=ip would record the address above, but sourcetype=syslog sets host from the line's header
+
+summary: S3 real path PASS, S4 recorded PASS
+tests exit=0
+
+=== R1 #2 after the load (Mac UTC 16:58:07)
+=== R1 memory with everything running
+  Mac physical: 16 GB
+  used (app 4.31 + wired 2.21 + compressed 6.69) = 13.21 GB; file cache 2.07 GB; free 0.08 GB
+  System-wide memory free percentage: 41%
+  RSS UTM app: 0.07 GB
+  RSS Docker Desktop app: 0.52 GB
+  RSS Virtualization (Docker VM and others): 1.78 GB
+  RSS UTM/QEMU VMs: 0.46 GB
+  docker stats: m1-splunk 1.678GiB / 3GiB
+  inside m1-splunk, largest processes (RSS): splunkd 303 MB, spl-lang-server 183 MB, spotlight-colle 166 MB, splunkd 163 MB, compsup 152 MB, splunkd 108 MB, cmp-orchestrato 103 MB, agent-manager 78 MB
+  top MEM (incl. compressed): lab processes 7.62 GB [com.apple.Virtualization.Vir 4.05, QEMULauncher 1.87, QEMULauncher 0.78, QEMULauncher 0.64, com.docker.backend 0.09, Docker Desktop Helper (Rende 0.08, Docker Desktop 0.07, UTM 0.05]; all other processes 9.68 GB
+[R1 memory under 12 GB] FAIL: 13.21 GB used
+
+summary: R1 memory under 12 GB FAIL
+R1 exit=0
+m1-splunk: running health=healthy OOMKilled=false restarts=0 started=2026-12-22T16:56:16.36659501Z
+--- Docker VM view: free -m
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+              total        used        free      shared  buff/cache   available
+Mem:           3916        1619         144           0        2151        2121
+--- Mac top 12 by memory
+COMMAND          MEM  
+com.apple.Virtua 4144M
+QEMULauncher     1910M
+QEMULauncher     798M 
+QEMULauncher     651M 
+Claude Helper (R 494M 
+WindowServer     485M 
+Brave Browser He 423M 
+Brave Browser He 367M 
+Brave Browser He 305M 
+Code Helper      278M 
+Brave Browser He 262M 
+Brave Browser    235M 
+
+=== memory pressure context (Mac UTC 16:58:31)
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+kern.memorystatus_vm_pressure_level (1 normal, 2 warn, 4 critical): 2
+Swapins: 0 
+Swapouts: 0 
+System-wide memory free percentage: 42%
+uptime: up 16:51, 1 user, load averages: 2.72 2.55 1.94

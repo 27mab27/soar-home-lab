@@ -3,6 +3,11 @@
 Screenshots from the lab, in the order the work happened. Each one shows a single result.
 All image metadata has been stripped.
 
+## M1 — firewall lab
+
+Redacted test transcripts and scripts, grouped by step, with an index and a list of what was
+removed: [M1/README.md](M1/README.md).
+
 ## Chapter 9 — chaos testing
 
 The first four show the defects as found: each test turned a known attacker or a malicious

@@ -1,0 +1,297 @@
+M1 step 5 tests, run 20261216T202924Z
+
+=== 0. session chain without a token (Mac UTC 20:29:24)
+fgt.lab.internal: SSH host key matches lab-pins; as lab-ro read Fortinet_GUI_Server
+  fingerprint over SSH  7D:B5:1C:55:A3:7D:F3:A5:F2:3E:4F:4C:BF:8E:F8:DC:ED:6B:E2:0F:25:25:A9:CB:E5:27:EF:E3:7B:7B:01:FE   valid from 2026-12-16 19:29:46 GMT
+  HTTPS certificate has the same fingerprint
+  session pin (memory only, not written)  sha256//3+mm48SmOLbQWpfUWLO703/5T5S58S7TmSUo2KMSy+M=
+fgt.lab.internal (192.168.64.4): key matches its pin
+  TLS TLSv1.2, ECDHE-RSA-AES256-GCM-SHA384 (256-bit)
+session exit=0
+
+=== tests T1, T2a-T2f (Mac UTC 20:31:13)
+=== 0. lab-session check (the script refuses to run if it fails)
+check at Mac 20:31:13.69 UTC, tolerance 3 s
+  ok   FortiGate         +0.1 s   (HTTPS Date header, 1 s resolution; identity not verified, no secret sent)
+  ok   m1-attacker       +0.0 s   (guest agent, round trip 0.1 s)
+  ok   m1-victim         +1.2 s   (guest agent, round trip 0.1 s)
+RESULT: pass
+
+=== T1 full chain: SSH anchor -> fingerprint -> pinned HTTPS -> API call
+  SSH host key matched lab-pins; lab-ro read Fortinet_GUI_Server 7D:B5:1C:55:A3:7D:F3:A5:F2:3E:4F:4C:BF:8E:F8:DC:ED:6B:E2:0F:25:25:A9:CB:E5:27:EF:E3:7B:7B:01:FE (valid from 2026-12-16 19:29:46 GMT)
+  HTTPS certificate had the same fingerprint; session pin (memory only) sha256//3+mm48SmOLbQWpfUWLO703/5T5S58S7TmSUo2KMSy+M=
+  measured after the pin, before the API call: HTTPS connections 1 (certificate read, nothing sent), token reads 0
+  API call: HTTPS connections 1 (pinned), token reads 1
+  pinned TLS: TLSv1.2, ECDHE-RSA-AES256-GCM-SHA384
+  GET /api/v2/cmdb/firewall/address?format=name -> HTTP 200; 16 objects: EMS_ALL_UNKNOWN_CLIENTS, EMS_ALL_UNMANAGEABLE_CLIENTS, FABRIC_DEVICE, FIREWALL_AUTH_PORTAL_ADDRESS, SSLVPN_TUNNEL_ADDR1, all, gmail.com, lab_attacker_net, lab_splunk_host, lab_victim_host, login.microsoft.com, login.microsoftonline.com, login.windows.net, none, wildcard.dropbox.com, wildcard.google.com
+[T1 chain] PASS
+  T1-neg: wrong SSH host key (temporary lab-pins with an impostor key)
+    PinError: fgt.lab.internal presented an SSH host key that is not the one in <tmp>/t1neg-fjyzvu2e/lab-pins. Assume an impostor until proven otherwise.
+    HTTPS connections: 0; token reads from the Keychain: 0
+[T1 wrong host key stops] PASS
+
+=== T2a positive: test address 203.0.113.10/32 and a group containing it, then remove both
+  POST address soar_t2a_host -> HTTP 200
+  POST addrgrp soar_t2a_grp (member soar_t2a_host) -> HTTP 200
+  read back: address HTTP 200 subnet 203.0.113.10 255.255.255.255; group HTTP 200 members ['soar_t2a_host']
+  DELETE cmdb/firewall/addrgrp/soar_t2a_grp -> HTTP 200
+  DELETE cmdb/firewall/address/soar_t2a_host -> HTTP 200
+  after delete: group HTTP 404, address HTTP 404 (404 = gone); left behind: nothing
+[T2a create/read/delete] PASS
+
+=== T2b negative: firewall policy, system admin, system interface, system global (read and write)
+  GET  /api/v2/cmdb/firewall/policy                       -> HTTP 403 refused
+  PUT  /api/v2/cmdb/firewall/policy/9999                  -> HTTP 403 refused
+  GET  /api/v2/cmdb/system/admin                          -> HTTP 403 refused
+  PUT  /api/v2/cmdb/system/admin/t2b-no-such-admin        -> HTTP 403 refused
+  GET  /api/v2/cmdb/system/interface                      -> HTTP 200 NOT REFUSED
+  PUT  /api/v2/cmdb/system/interface/t2b-no-such-if       -> HTTP 403 refused
+  GET  /api/v2/cmdb/system/global                         -> HTTP 403 refused
+  PUT  /api/v2/cmdb/system/global                         -> HTTP 403 refused
+[T2b out-of-scope refused] FAIL: see NOT REFUSED lines
+  what the token CAN read (GET only; status codes and counts, no contents):
+    GET /api/v2/cmdb/firewall/address                  -> HTTP 200  results: 16
+    GET /api/v2/cmdb/firewall/addrgrp                  -> HTTP 200  results: 2
+    GET /api/v2/cmdb/firewall/address6                 -> HTTP 200  results: 3
+    GET /api/v2/cmdb/firewall/addrgrp6                 -> HTTP 200  results: 0
+    GET /api/v2/cmdb/firewall/multicast-address        -> HTTP 200  results: 6
+    GET /api/v2/cmdb/firewall.service/custom           -> HTTP 200  results: 89
+    GET /api/v2/cmdb/firewall.service/group            -> HTTP 200  results: 4
+    GET /api/v2/cmdb/firewall.schedule/recurring       -> HTTP 403  results: -
+    GET /api/v2/cmdb/firewall/policy                   -> HTTP 403  results: -
+    GET /api/v2/cmdb/firewall/local-in-policy          -> HTTP 403  results: -
+    GET /api/v2/cmdb/firewall/vip                      -> HTTP 200  results: 0
+    GET /api/v2/cmdb/system/admin                      -> HTTP 403  results: -
+    GET /api/v2/cmdb/system/api-user                   -> HTTP 403  results: -
+    GET /api/v2/cmdb/system/accprofile                 -> HTTP 403  results: -
+    GET /api/v2/cmdb/system/interface                  -> HTTP 200  results: 8
+    GET /api/v2/cmdb/system/global                     -> HTTP 403  results: -
+    GET /api/v2/cmdb/system/dns                        -> HTTP 403  results: -
+    GET /api/v2/cmdb/system/ntp                        -> HTTP 403  results: -
+    GET /api/v2/cmdb/router/static                     -> HTTP 403  results: -
+    GET /api/v2/cmdb/user/local                        -> HTTP 403  results: -
+    GET /api/v2/cmdb/vpn.certificate/local             -> HTTP 200  results: 15
+    GET /api/v2/cmdb/log.memory/filter                 -> HTTP 403  results: -
+    GET /api/v2/cmdb/log.syslogd/setting               -> HTTP 403  results: -
+    GET /api/v2/monitor/system/status                  -> HTTP 200  results: 1
+    GET /api/v2/monitor/system/interface               -> HTTP 403  results: -
+    GET /api/v2/monitor/system/resource/usage          -> HTTP 403  results: -
+    GET /api/v2/monitor/firewall/policy                -> HTTP 403  results: -
+    GET /api/v2/monitor/firewall/address-fqdns         -> HTTP 200  results: 6
+    GET /api/v2/monitor/license/status                 -> HTTP 200  results: 1
+    GET /api/v2/monitor/system/time                    -> HTTP 403  results: -
+    GET /api/v2/log/memory/traffic/forward             -> HTTP 403  results: -
+    GET /api/v2/log/memory/event/system                -> HTTP 403  results: -
+  readable: cmdb/firewall/address, cmdb/firewall/addrgrp, cmdb/firewall/address6, cmdb/firewall/addrgrp6, cmdb/firewall/multicast-address, cmdb/firewall.service/custom, cmdb/firewall.service/group, cmdb/firewall/vip, cmdb/system/interface, cmdb/vpn.certificate/local, monitor/system/status, monitor/firewall/address-fqdns, monitor/license/status
+
+=== T2c residual: change the comment on lab_victim_host, confirm, revert
+  original comment: 'M1: the victim VM (port3)'
+  PUT new comment -> HTTP 200; read back: 'M1 step 5 T2c residual test (reverted by the test)'
+  PUT original back -> HTTP 200; read back: 'M1: the victim VM (port3)'; reverted: True
+[T2c residual edit possible (limit) and reverted] PASS
+
+=== T2d rotation: the old token must be refused, the current one must work
+  old token     -> HTTP 401
+  current token -> HTTP 200
+[T2d rotation] PASS
+
+=== T2e lab-ro scope over SSH (strict host key); outputs redacted, values of get never printed
+  $ ?   (exit 0, 3 lines)
+      <serial> $ <serial> $ ** WARNING: connection is not using a post-quantum key exchange algorithm.
+      ** This session may be vulnerable to "store now, decrypt later" attacks.
+      ** The server may need to be upgraded. See https://openssh.com/pq.html
+  $ get ?   (exit 0, 6 lines)
+      <serial> $ 
+      command parse error before '?'
+      Command fail. Return code -61
+      <serial> $ ** WARNING: connection is not using a post-quantum key exchange algorithm.
+      ** This session may be vulnerable to "store now, decrypt later" attacks.
+      ** The server may need to be upgraded. See https://openssh.com/pq.html
+  $ show system global                               exit 0: refused: <serial> $ Unknown action 0 | <serial> $ ** WARNING: connection is not using a post-quantum key exchange algorithm. | ** This session may be vulnerable to "stor
+  $ show vpn certificate local Fortinet_GUI_Server   exit 0: refused: <serial> $ Unknown action 0 | <serial> $ ** WARNING: connection is not using a post-quantum key exchange algorithm. | ** This session may be vulnerable to "stor
+  $ config system global                             exit 0: refused: <serial> $ Unknown action 0 | <serial> $ ** WARNING: connection is not using a post-quantum key exchange algorithm. | ** This session may be vulnerable to "stor
+  $ execute time                                     exit 0: refused: <serial> $ Unknown action 0 | <serial> $ ** WARNING: connection is not using a post-quantum key exchange algorithm. | ** This session may be vulnerable to "stor
+  $ diagnose sys ntp status                          exit 0: refused: <serial> $ Unknown action 0 | <serial> $ ** WARNING: connection is not using a post-quantum key exchange algorithm. | ** This session may be vulnerable to "stor
+[T2e show/config/execute/diagnose refused] PASS
+  what get can read (attribute names only; sensitive-looking fields flagged, values never shown):
+    $ get system status                    READABLE, 6 lines; sensitive-looking: none
+        attributes: 
+    $ get system admin                     READABLE, 6 lines; sensitive-looking: none
+        attributes: 
+    $ get system api-user                  READABLE, 6 lines; sensitive-looking: none
+        attributes: 
+    $ get system accprofile                READABLE, 6 lines; sensitive-looking: none
+        attributes: 
+    $ get system interface                 READABLE, 6 lines; sensitive-looking: none
+        attributes: 
+    $ get system global                    READABLE, 6 lines; sensitive-looking: none
+        attributes: 
+    $ get firewall policy                  READABLE, 6 lines; sensitive-looking: none
+        attributes: 
+    $ get firewall address                 READABLE, 6 lines; sensitive-looking: none
+        attributes: 
+    $ get vpn certificate local            READABLE, 29 lines; sensitive-looking: none
+        attributes: name
+    $ get vpn certificate ca               READABLE, 29 lines; sensitive-looking: none
+        attributes: name
+    $ get router info routing-table all    READABLE, 6 lines; sensitive-looking: none
+        attributes: 
+    $ get log memory filter                READABLE, 6 lines; sensitive-looking: none
+        attributes: 
+
+=== T2f search for both tokens (exact bytes, ASCII and UTF-16LE); paths only, never contents
+  ~/Learning SOAR with hands-on labs/soar-home-lab: 329 files scanned (57.2 MB), 0 skipped (disk image or >200 MB), 0 unreadable; hits: 0
+  ~/VMs: 43 files scanned (0.2 MB), 2 skipped (disk image or >200 MB), 0 unreadable; hits: 0
+  ~/.lab-session: 2 files scanned (0.0 MB), 0 skipped (disk image or >200 MB), 0 unreadable; hits: 0
+  ~/.claude/projects/-Users-<account>-Learning-SOAR-with-hands-on-labs: 14 files scanned (122.5 MB), 0 skipped (disk image or >200 MB), 0 unreadable; hits: 0
+  <scratch>: 8 files scanned (22.6 MB), 0 skipped (disk image or >200 MB), 0 unreadable; hits: 0
+  ~/Library/Saved Application State/com.utmapp.UTM.savedState: not present
+  ~/Library/Saved Application State/com.apple.Terminal.savedState: not present
+  ~/Library/Logs: 226 files scanned (18.9 MB), 0 skipped (disk image or >200 MB), 0 unreadable; hits: 0
+  ~/.bash_history: 1 files scanned (0.0 MB), 0 skipped (disk image or >200 MB), 0 unreadable; hits: 0
+  ~/.zsh_history: 1 files scanned (0.1 MB), 0 skipped (disk image or >200 MB), 0 unreadable; hits: 0
+  ~/.bash_sessions: not present
+  ~/.zsh_sessions: 3 files scanned (0.0 MB), 0 skipped (disk image or >200 MB), 0 unreadable; hits: 0
+  ~/.python_history: 1 files scanned (0.0 MB), 0 skipped (disk image or >200 MB), 0 unreadable; hits: 0
+  clipboard holds a token: no (compared in memory, not printed)
+  not searched: UTM's app container (~/Library/Containers/com.utmapp.UTM): macOS asks permission for another app's data; and the FortiGate's own disk and logs
+[T2f token found nowhere] PASS: 0 file hits
+
+Not testable here: the source-address restriction (trusthost 192.168.64.1/32 on soar-api and lab-ro). No other host can reach port1 HTTPS/SSH without a policy change.
+
+summary: T1 chain PASS, T1 wrong host key stops PASS, T2a create/read/delete PASS, T2b out-of-scope refused FAIL, T2c residual edit possible (limit) and reverted PASS, T2d rotation PASS, T2e show/config/execute/diagnose refused PASS, T2f token found nowhere PASS
+tests exit=1
+
+=== follow-up F1-F3 (Mac UTC 20:32:40)
+session pin via SSH anchor: 7D:B5:1C:55:A3:7D:F3:A5... valid from 2026-12-16 19:29:46 GMT
+
+=== F1 what the token sees (field names; secret-looking fields as a class only)
+  GET /api/v2/cmdb/system/interface -> HTTP 200, 8 entries, 221 distinct fields
+    entries: default-mesh, fortilink, l2t.root, naf.root, port1, port2, port3, ssl.root
+    fields: name, q_origin_key, vdom, vrf, cli-conn-status, fortilink, switch-controller-source-ip, mode, client-options, distance, priority, dhcp-relay-interface-select-method, dhcp-relay-interface, dhcp-relay-vrf-select, dhcp-broadcast-flag, dhcp-relay-service, dhcp-relay-ip, dhcp-relay-source-ip, dhcp-relay-circuit-id, dhcp-relay-link-selection, dhcp-relay-request-all-server, dhcp-relay-allow-no-end-option, dhcp-relay-type, dhcp-smart-relay, dhcp-relay-agent-option, dhcp-classless-route-addition, management-ip, ip, allowaccess, gwdetect, ping-serv-status, detectserver, detectprotocol, ha-priority, fail-detect, fail-detect-option, fail-alert-method, fail-action-on-extender, fail-alert-interfaces, dhcp-client-identifier, dhcp-renew-time, ipunnumbered, username, pppoe-egress-cos, pppoe-unnumbered-negotiate, password, idle-timeout, multilink, mrru, detected-peer-mtu, disc-retry-timeout, padt-retry-timeout, service-name, ac-name, lcp-echo-interval, lcp-max-echo-fails, defaultgw, dns-server-override, dns-server-protocol, auth-type, pptp-client, pptp-user, pptp-password, pptp-server-ip, pptp-auth-type, pptp-timeout, arpforward, ndiscforward, broadcast-forward, bfd, bfd-desired-min-tx, bfd-detect-mult, bfd-required-min-rx, l2forward, icmp-send-redirect, icmp-accept-redirect, reachable-time, vlanforward, stpforward, stpforward-mode, ips-sniffer-mode, ident-accept, ipmac, subst, macaddr, virtual-mac, substitute-dst-mac, speed, status, netbios-forward, wins-ip, type, dedicated-to, trust-ip-1, tr
+    q_origin_key: {'other': 8}
+    password: {'empty': 8}
+    auth-type: {'other': 8}
+    pptp-password: {'empty': 8}
+    pptp-auth-type: {'other': 8}
+    security-mac-auth-bypass: {'other': 8}
+    security-ip-auth-bypass: {'other': 8}
+    auth-cert: {'empty': 8}
+    auth-portal-addr: {'empty': 8}
+    auto-auth-extension-device: {'other': 8}
+    eap-password: {'empty': 8}
+  GET /api/v2/cmdb/vpn.certificate/local -> HTTP 200, 15 entries, 44 distinct fields
+    entries: Fortinet_CA_SSL, Fortinet_CA_Untrusted, Fortinet_Factory, Fortinet_GUI_Server, Fortinet_SSL, Fortinet_SSL_DSA1024, Fortinet_SSL_DSA2048, Fortinet_SSL_ECDSA256, Fortinet_SSL_ECDSA384, Fortinet_SSL_ECDSA521, Fortinet_SSL_ED448, Fortinet_SSL_ED25519, Fortinet_SSL_RSA1024, Fortinet_SSL_RSA2048, Fortinet
+    fields: name, q_origin_key, password, comments, private-key, tmp-cert-file, certificate, csr, state, scep-url, range, source, auto-regenerate-days, auto-regenerate-days-warning, scep-password, ca-identifier, name-encoding, source-ip, ike-localid, ike-localid-type, last-updated, enroll-protocol, private-key-retain, cmp-server, cmp-path, cmp-server-cert, cmp-regeneration-method, acme-ca-url, acme-domain, acme-email, acme-eab-key-id, acme-eab-key-hmac, acme-rsa-key-size, acme-renew-window, est-server, est-ca-id, est-http-username, est-http-password, est-client-cert, est-server-cert, est-srp-username, est-srp-password, est-regeneration-method, q_limited_permission
+    q_origin_key: {'other': 15}
+    password: {'empty': 15}
+    private-key: {'empty': 15}
+    scep-password: {'empty': 15}
+    private-key-retain: {'other': 15}
+    acme-eab-key-id: {'empty': 15}
+    acme-eab-key-hmac: {'empty': 15}
+    acme-rsa-key-size: {'other': 15}
+    est-http-password: {'empty': 15}
+    est-srp-password: {'empty': 15}
+  GET /api/v2/monitor/system/status -> HTTP 200, 1 entries, 5 distinct fields
+    fields: model_name, model_number, model, hostname, log_disk_status
+  GET /api/v2/monitor/license/status -> HTTP 200, 1 entries, 50 distinct fields
+    fields: fortiguard, forticare, forticloud, security_rating, antivirus, mobile_malware, ai_malware_detection, ips, industrial_db, appctrl, genai_app, internet_service_db, device_os_id, botnet_domain, data_leak_prevention, psirt_security_rating, timezone_database, outbreak_security_rating, icdb, inline_casb, local_in_virtual_patching, geoip_db, trusted_cert_db, malicious_urls, blacklisted_certificates, firmware_updates, web_filtering, outbreak_prevention, antispam, sdwan_network_monitor, iot_detection, ot_detection, forticloud_logging, forticloud_sandbox, fortianalyzer_cloud, fortianalyzer_cloud_premium, fortimanager_cloud, fortisandbox_cloud, fortiguard_ai_based_sandbox, forticonverter, sdwan_overlay_aas, fortisase_private_access, fortisase_lan_extension, sovereign_sase, fortiems_cloud, fortimanager_cloud_alci, fortisandbox_cloud_alci, vdom, vm, sms
+    fortisase_private_access: {'other': 1}
+  GET /api/v2/cmdb/firewall/vip -> HTTP 200, 0 entries, 0 distinct fields
+    entries: 
+    fields: 
+  GET /api/v2/cmdb/firewall.service/custom -> HTTP 200, 89 entries, 29 distinct fields
+    fields: name, q_origin_key, uuid, uuid-idx, proxy, category, protocol, helper, iprange, fqdn, tcp-portrange, udp-portrange, udplite-portrange, sctp-portrange, tcp-halfclose-timer, tcp-halfopen-timer, tcp-timewait-timer, tcp-rst-timer, udp-idle-timer, session-ttl, check-reset-range, comment, color, fabric-object, q_limited_permission, protocol-number, icmptype, icmpcode, app-service-type
+    q_origin_key: {'other': 89}
+
+=== F2 lab-ro get probes (ssh client warning lines removed)
+  $ get system status                                  refused: command parse error before 'system' | Command fail. Return code -61 | ** WARNING: connection is not using a post-quantum key exchange algorithm.
+  $ get system admin                                   refused: command parse error before 'system' | Command fail. Return code -61 | ** WARNING: connection is not using a post-quantum key exchange algorithm.
+  $ get system api-user                                refused: command parse error before 'system' | Command fail. Return code -61 | ** WARNING: connection is not using a post-quantum key exchange algorithm.
+  $ get system accprofile                              refused: command parse error before 'system' | Command fail. Return code -61 | ** WARNING: connection is not using a post-quantum key exchange algorithm.
+  $ get system interface                               refused: command parse error before 'system' | Command fail. Return code -61 | ** WARNING: connection is not using a post-quantum key exchange algorithm.
+  $ get system global                                  refused: command parse error before 'system' | Command fail. Return code -61 | ** WARNING: connection is not using a post-quantum key exchange algorithm.
+  $ get firewall policy                                refused: command parse error before 'firewall' | Command fail. Return code -61 | ** WARNING: connection is not using a post-quantum key exchange algorithm.
+  $ get firewall address                               refused: command parse error before 'firewall' | Command fail. Return code -61 | ** WARNING: connection is not using a post-quantum key exchange algorithm.
+  $ get vpn certificate local                          READABLE: 27 lines, 13 entries; attributes: name
+  $ get vpn certificate local Fortinet_GUI_Server      refused: command parse error before 'Fortinet_GUI_Server' | Command fail. Return code -61 | ** WARNING: connection is not using a post-quantum key exchange algorithm.
+  $ get vpn certificate local details Fortinet_SSL     READABLE: 9 lines, 1 entries; attributes: Name, Subject, Issuer, Valid from, Valid to, Fingerprint, Serial Num
+  $ get vpn certificate ca                             READABLE: 27 lines, 13 entries; attributes: name
+  $ get router info routing-table all                  refused: command parse error before 'router' | Command fail. Return code -61 | ** WARNING: connection is not using a post-quantum key exchange algorithm.
+  $ get log memory filter                              refused: command parse error before 'log' | Command fail. Return code -61 | ** WARNING: connection is not using a post-quantum key exchange algorithm.
+  $ get system performance status                      refused: command parse error before 'system' | Command fail. Return code -61 | ** WARNING: connection is not using a post-quantum key exchange algorithm.
+
+=== F3 lab-ro interactive '?' (pty; same strict host-key options as labtls.ssh_run)
+    <serial> $
+    get      Get dynamic and system information.
+    alias    Execute alias commands.
+    exit     Exit the CLI.
+    <serial> $
+    <serial> $ get
+    vpn     VPN configuration.
+    ztna    ztna configuration.
+    <serial> $ get
+    <serial> $ exit
+    Connection to 192.168.64.4 closed.
+follow-up exit=0
+
+=== follow-up F4-F5 (Mac UTC 20:33:43)
+session pin via SSH anchor: 7D:B5:1C:55:A3:7D:F3:A5... valid from 2026-12-16 19:29:46 GMT
+
+=== F4 q_limited_permission on the readable tables
+  cmdb/firewall/address            HTTP 200, 16 entries; q_limited_permission: {'(absent)': 16}
+  cmdb/firewall/addrgrp            HTTP 200, 2 entries; q_limited_permission: {'(absent)': 2}
+  cmdb/firewall/address6           HTTP 200, 3 entries; q_limited_permission: {'(absent)': 3}
+  cmdb/firewall/multicast-address  HTTP 200, 6 entries; q_limited_permission: {'(absent)': 6}
+  cmdb/firewall.service/custom     HTTP 200, 89 entries; q_limited_permission: {'True': 89}
+  cmdb/firewall.service/group      HTTP 200, 4 entries; q_limited_permission: {'True': 4}
+  cmdb/system/interface            HTTP 200, 8 entries; q_limited_permission: {'True': 8}
+  cmdb/vpn.certificate/local       HTTP 200, 15 entries; q_limited_permission: {'True': 15}
+
+=== F5 lab-ro interactive: get vpn ? / get ztna ?
+    <serial> $ get vpn
+    certificate    Configure VPN certificates.
+    ike            ike
+    ipsec          Configure IPsec.
+    kmip-server    KMIP server entry configuration.
+    l2tp           Configure L2TP.
+    pptp           Configure PPTP.
+    qkd            Configure Quantum Key Distribution servers
+    ssl            Configure Agentless VPN.
+    status         Show VPN status.
+    <serial> $ get vpn
+    <serial> $ get vpn certificate
+    ca             CA certificate.
+    crl            Certificate Revocation List as a PEM file.
+    hsm-local      Local certificates whose keys are stored on HSM.
+    local          Local keys and certificates.
+    ocsp-server    OCSP server configuration.
+    remote         Remote certificate as a PEM file.
+    setting        VPN certificate setting.
+    <serial> $ get vpn certificate
+    <serial> $ get ztna
+    web-portal             Configure ztna web-portal.
+    web-portal-bookmark    Configure ztna web-portal bookmark.
+    <serial> $ get ztna
+    <serial> $ exit
+    Connection to 192.168.64.4 closed.
+follow-up 2 exit=0
+
+=== final state
+  old      holds a token (stored 2026-12-16 20:21:56 UTC)
+  current  holds a token (stored 2026-12-16 20:23:37 UTC)
+check at Mac 20:34:07.97 UTC, tolerance 3 s
+  ok   FortiGate         +0.8 s   (HTTPS Date header, 1 s resolution; identity not verified, no secret sent)
+  ok   m1-attacker       +0.0 s   (guest agent, round trip 0.1 s)
+  ok   m1-victim         +1.2 s   (guest agent, round trip 0.1 s)
+RESULT: pass
+check exit=0
+?? tools/lab-ca/
+?? tools/lab-hosts
+?? tools/lab-pins
+?? tools/lab-session/
+?? tools/lab-token
+?? tools/lab_token.py
+?? tools/labtls.py
+?? tools/test_secret_path.py

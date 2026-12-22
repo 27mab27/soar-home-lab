@@ -1,0 +1,67 @@
+=== Item 2 (Mac UTC 00:43:26) BEFORE
+/single-node-wazuh.dashboard-1 restart=always exited
+/single-node-wazuh.manager-1 restart=always exited
+/single-node-wazuh.indexer-1 restart=always exited
+/tenzir-node restart=always exited
+/shuffle-frontend restart=unless-stopped exited
+/shuffle-backend restart=unless-stopped exited
+/shuffle-orborus restart=unless-stopped exited
+/shuffle-opensearch restart=unless-stopped exited
+email_1-3-0 replicas=1/1
+http_1-4-0 replicas=1/1
+shuffle-ai_1-1-0 replicas=1/1
+shuffle-subflow_1-1-0 replicas=1/1
+shuffle-tools_1-2-0 replicas=1/1
+shuffle-workers replicas=1/1
+shufflehealthcheck_1-1-0 replicas=1/1
+virustotal_v3_1-1-0 replicas=1/1
+--- docker update --restart=no (wazuh x3, tenzir-node)
+single-node-wazuh.dashboard-1
+single-node-wazuh.manager-1
+single-node-wazuh.indexer-1
+tenzir-node
+--- docker service scale (8 Shuffle swarm services) to 0
+email_1-3-0 scaled to 0
+http_1-4-0 scaled to 0
+shuffle-ai_1-1-0 scaled to 0
+shuffle-subflow_1-1-0 scaled to 0
+shuffle-tools_1-2-0 scaled to 0
+shuffle-workers scaled to 0
+shufflehealthcheck_1-1-0 scaled to 0
+virustotal_v3_1-1-0 scaled to 0
+
+=== Item 3 (Mac UTC 00:43:34) Docker memory
+docker desktop CLI available
+docker info before: 6209777664 bytes
+MemoryMiB before: 6144
+-rw-r--r--@ 1 <account>  staff    338 Dec 17 00:14 settings-store.json
+-rw-r--r--@ 1 <account>  staff    339 Dec  7 02:54 settings-store.json.bak-before-m1
+backup: settings-store.json.bak-before-4g
+--- docker desktop stop
+✓ Stopping Docker Desktop
+stop exit=0
+MemoryMiB: 6144 -> 4096 | other keys and values unchanged: True
+--- docker desktop start
+✓ Starting Docker Desktop
+start exit=0
+
+=== AFTER Docker restart (Mac UTC 00:44:02)
+docker info MemTotal: 4106346496 bytes
+settings-store MemoryMiB: 4096
+running containers: 0
+/single-node-wazuh.dashboard-1 restart=no exited
+/single-node-wazuh.manager-1 restart=no exited
+/single-node-wazuh.indexer-1 restart=no exited
+/tenzir-node restart=no exited
+/shuffle-frontend restart=unless-stopped exited
+/shuffle-backend restart=unless-stopped exited
+/shuffle-orborus restart=unless-stopped exited
+/shuffle-opensearch restart=unless-stopped exited
+email_1-3-0 replicas=0/0
+http_1-4-0 replicas=0/0
+shuffle-ai_1-1-0 replicas=0/0
+shuffle-subflow_1-1-0 replicas=0/0
+shuffle-tools_1-2-0 replicas=0/0
+shuffle-workers replicas=0/0
+shufflehealthcheck_1-1-0 replicas=0/0
+virustotal_v3_1-1-0 replicas=0/0

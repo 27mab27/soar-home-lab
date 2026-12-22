@@ -237,23 +237,74 @@ The honest section: known gaps, found in testing or by reading the code.
 | `sourceRef` deduplication | `source_data_identifier` | Pre-process rules |
 | Service account `shuffle-bot` | Automation user | Integration credentials |
 
+## M1: firewall lab (FortiGate, Splunk)
+
+A second lab, built on the same Mac, that gives M2 real network attacks to detect. An attacker VM
+and a victim VM sit on isolated segments behind a FortiGate-VM, and the victim's logs go to Splunk.
+- The FortiGate allows exactly two paths: attacker → victim SSH (no NAT, so the victim logs the real
+  source) and victim → Splunk syslog.
+- Every other attempt is denied and logged.
+- The SOAR's API identity can touch address objects only. Its token is sent only after the
+  FortiGate's HTTPS key is pinned, through a chain that starts at the FortiGate's SSH host key.
+
+| | |
+|---|---|
+| Diagram and paths | [docs/m1/diagram.md](docs/m1/diagram.md) |
+| Decisions, and what was ruled out | [docs/m1/decisions.md](docs/m1/decisions.md) |
+| Acceptance table, with every result as it happened | [docs/m1/acceptance.md](docs/m1/acceptance.md) |
+| Limits | [docs/m1/limits.md](docs/m1/limits.md) |
+| Runbook | [docs/m1/runbook.md](docs/m1/runbook.md) |
+| FortiGate configuration | [fortigate/](fortigate/) |
+| Splunk | [splunk/](splunk/) |
+| Evidence (redacted) | [evidence/M1/](evidence/M1/) |
+
+Not everything passed:
+- The memory target (R1) failed and was accepted.
+- The evaluation licence blocked the lab certificate on the FortiGate, so trust moved to key pinning.
+- The clock test that was planned (K2) was replaced by K2b.
+
 ## Repository layout
 
 ```
 ├── README.md
 ├── architecture.md          diagram, data contract, decision points, measurements
+├── .github/workflows/ci.yml secret scan over the full history, tests, file validity (read-only)
 ├── chapters/                all nine chapters (1–9) with their screenshots and correction notes
 ├── docs/
-│   └── m0-design-note.md    the six M0 decisions: what, alternatives, why, accepted limits
-├── evidence/                screenshots of each test, with an index (M0 in its own folders)
+│   ├── m0-design-note.md    the six M0 decisions: what, alternatives, why, accepted limits
+│   └── m1/                  M1 diagram, decisions, limits, acceptance table, runbook
+├── evidence/                test evidence with an index (M0 screenshots; M1 redacted transcripts)
+├── fortigate/               M1 FortiGate configuration as applied (no serial, no hashes)
 ├── integrations/
 │   ├── custom-shuffle       Wazuh → Shuffle payload adapter (forwards the alert timestamp)
 │   └── ossec-integration.xml
 ├── playbooks/               sanitized Shuffle exports, a README per v3/v4 brute-force and v4 phishing playbook
+├── splunk/                  M1 Splunk: compose file and the read-only lab app
 ├── tests/                   offline tests for the phishing v4 scoring code
 └── tools/
-    └── scrub_workflow.py    redacts secrets from exports; fails closed
+    ├── scrub_workflow.py    redacts secrets from exports; fails closed
+    ├── lab-session/         M1: start, check (clocks), recover, stop
+    ├── lab-ca/              M1: lab certificate authority with name constraints
+    ├── labtls.py, lab-pins  M1: pinned TLS, the only path for secret-bearing calls
+    ├── lab-token            M1: FortiGate API token in the login Keychain
+    ├── lab-hosts            M1: lab names to addresses, for scripts
+    ├── secret-scan/         lab-scan rules and scanner (hook and CI)
+    ├── hooks/pre-commit     runs lab-scan on staged files
+    └── tests/               secret-path and lab-scan tests (run in CI)
 ```
+
+## Before you commit: install the scan hook
+
+A clone never brings git hooks with it, so install it once per clone:
+
+```sh
+git config core.hooksPath tools/hooks
+```
+
+The hook scans everything staged and refuses the commit on a hit. It also needs a personal rules file
+outside the repo (`~/.config/lab-scan/personal.rules`; it may be empty). See
+[tools/secret-scan/README.md](tools/secret-scan/README.md). CI runs the same generic rules over the
+whole history on every push and pull request.
 
 ## Running it yourself
 
@@ -275,3 +326,5 @@ IDs are replaced with dummy UUIDs. In outline:
 
 Apple Silicon MacBook Air (16 GB, 10 GB allocated to Docker). All five systems run locally;
 only the VirusTotal and AbuseIPDB lookups leave the machine.
+While M1 runs, Docker is limited to 4 GB and the M0 stack is parked (see
+[tools/lab-session/README.md](tools/lab-session/README.md) for the way back).

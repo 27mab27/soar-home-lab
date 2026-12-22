@@ -1,0 +1,2 @@
+# lab-scan allow list: `rule path-glob` per line. A hit of that rule in a matching path is ignored.
+# Every entry needs a reason in the commit that adds it. Empty on purpose.

@@ -1,0 +1,33 @@
+K5: the user's console output after deleting lab-ops and lab_ops (as admin), 2026-12-08.
+Serial replaced by FGT; the admin "set password ENC ..." line removed.
+
+FGT # show system admin
+config system admin
+    edit "admin"
+        set vdom "root"
+        set trusthost1 192.168.64.1 255.255.255.255
+        set accprofile "super_admin"
+        (password line removed)
+    next
+end
+
+FGT # show system accprofile
+config system accprofile
+    edit "prof_admin"
+        set secfabgrp read-write
+        set ftviewgrp read-write
+        set authgrp read-write
+        set sysgrp read-write
+        set netgrp read-write
+        set loggrp read-write
+        set fwgrp read-write
+        set vpngrp read-write
+        set utmgrp read-write
+        set wanoptgrp read-write
+        set wifi read-write
+        set cli-get enable
+        set cli-show enable
+        set cli-exec enable
+        set cli-config enable
+    next
+end
