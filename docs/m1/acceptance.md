@@ -102,3 +102,11 @@ Every M1 test, with its result as it actually happened. Evidence paths are relat
 | C2 | CI green on the m1 branch; pull request open, not merged | PASS: pull request #1 open, not merged | CI runs 51126097237 (push) and 51126554975 (pull request) |
 | C3 | Whole diff: 0 hits for secrets and personal items | PASS: main..m1 (90 files and the commit message), 0 hits with generic and personal rules. The reviewer's own check then found 5 temporary-folder paths in step 5 evidence. They are now redacted, along with 7 lines showing Claude Code's scratch folder, and a rule was added for each. | evidence/M1/README.md lists every redaction |
 | C4 | A fresh clone has no hook, and the README says how to install it | PASS: in a fresh clone of m1, core.hooksPath is not set and no hook is active. README.md, tools/secret-scan/README.md and the runbook give `git config core.hooksPath tools/hooks`. | |
+
+## Milestone check (from the M1 plan)
+
+The plan's own D1. It is not the same test as the D1 rows in steps 4 and 6 above.
+
+| Test | Passes when | Status | Evidence |
+|---|---|---|---|
+| D1 | The diagram and the three-line notes for each step are in the repository | PASS: the diagram, including the guest-agent channel, and the six step notes (steps 1 to 6) | [diagram.md](diagram.md), [step-notes.md](step-notes.md) |
