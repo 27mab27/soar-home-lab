@@ -1,0 +1,6 @@
+== lab_fortigate, last 30 min, by type/subtype:
+  event/security-rating: 1
+  event/system: 2
+  traffic/forward: 5
+== events: [{'count': '8', 'max_messages_per_event': '1', 'min_lag': '0.0', 'max_lag': '1.0', 'host': 'fgt.lab.internal', 'st': 'lab:fortigate'}]
+== one raw event (serial masked): <189>date=2026-12-23 time=18:22:36 devname="<serial>" devid="<serial>" eventtime=1798050156793590234 logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.20.10 srcport=35040 srcintf="port3" srcintfrole="undefined" dstip=192.168.64.1 dstport=9997 dstintf="port1" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1330 proto=6 action="client-rst" policyid=2 policytype="policy" poluuid="b6b411b8-f2b2-51f1-2339-5e62be0318f7" policyname="lab_victim_logs_to_splunk" service="lab_splunk_fwd_9997" trandisp="snat" transip=192.168.64.4 transport=35040 appcat="unscanned" duration=34 sentbyte=6776 rcvdbyte=5760 sentpkt=24 rcvdp

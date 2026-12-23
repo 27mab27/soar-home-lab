@@ -1,0 +1,36 @@
+== forwarder log during and after the 18:15Z Splunk restart (5514 to UDP)
+12-23-2026 18:15:04.397 +0000 INFO  AutoLoadBalancedConnectionStrategy [1568 TcpOutEloop] - Connected to idx=192.168.64.1:9997:2, pset=0, reuse=0. autoBatch=1
+12-23-2026 18:15:34.237 +0000 WARN  AutoLoadBalancedConnectionStrategy [1568 TcpOutEloop] - Applying quarantine to ip=192.168.64.1 port=9997 connid=3 _numberOfFailures=2
+12-23-2026 18:15:34.237 +0000 WARN  AutoLoadBalancedConnectionStrategy [1568 TcpOutEloop] - Applying quarantine to ip=192.168.64.1 port=9997 connid=0 _numberOfFailures=2
+12-23-2026 18:15:34.241 +0000 WARN  AutoLoadBalancedConnectionStrategy [1568 TcpOutEloop] - Applying quarantine to ip=192.168.64.1 port=9997 connid=1 _numberOfFailures=2
+12-23-2026 18:15:34.241 +0000 WARN  AutoLoadBalancedConnectionStrategy [1568 TcpOutEloop] - Applying quarantine to ip=192.168.64.1 port=9997 connid=2 _numberOfFailures=2
+12-23-2026 18:16:04.114 +0000 INFO  AutoLoadBalancedConnectionStrategy [1568 TcpOutEloop] - Removing quarantine from idx=192.168.64.1:9997 connid=0
+12-23-2026 18:16:04.114 +0000 INFO  AutoLoadBalancedConnectionStrategy [1568 TcpOutEloop] - Removing quarantine from idx=192.168.64.1:9997 connid=1
+12-23-2026 18:16:04.114 +0000 INFO  AutoLoadBalancedConnectionStrategy [1568 TcpOutEloop] - Removing quarantine from idx=192.168.64.1:9997 connid=2
+12-23-2026 18:16:04.114 +0000 INFO  AutoLoadBalancedConnectionStrategy [1568 TcpOutEloop] - Removing quarantine from idx=192.168.64.1:9997 connid=3
+12-23-2026 18:16:04.114 +0000 ERROR TcpOutputFd [1568 TcpOutEloop] - Connection to host=192.168.64.1:9997 was closed. Connection closed by server. Possibly SSL connect to non-SSL port
+12-23-2026 18:16:04.118 +0000 ERROR TcpOutputFd [1568 TcpOutEloop] - Connection to host=192.168.64.1:9997 was closed. Connection closed by server. Possibly SSL connect to non-SSL port
+12-23-2026 18:16:04.118 +0000 WARN  AutoLoadBalancedConnectionStrategy [1568 TcpOutEloop] - Applying quarantine to ip=192.168.64.1 port=9997 connid=1 _numberOfFailures=2
+12-23-2026 18:16:04.118 +0000 WARN  AutoLoadBalancedConnectionStrategy [1568 TcpOutEloop] - Applying quarantine to ip=192.168.64.1 port=9997 connid=0 _numberOfFailures=2
+12-23-2026 18:16:04.118 +0000 WARN  AutoLoadBalancedConnectionStrategy [1568 TcpOutEloop] - Applying quarantine to ip=192.168.64.1 port=9997 connid=3 _numberOfFailures=2
+12-23-2026 18:16:04.122 +0000 WARN  AutoLoadBalancedConnectionStrategy [1568 TcpOutEloop] - Applying quarantine to ip=192.168.64.1 port=9997 connid=2 _numberOfFailures=2
+12-23-2026 18:16:33.994 +0000 INFO  AutoLoadBalancedConnectionStrategy [1568 TcpOutEloop] - Removing quarantine from idx=192.168.64.1:9997 connid=0
+12-23-2026 18:16:33.994 +0000 INFO  AutoLoadBalancedConnectionStrategy [1568 TcpOutEloop] - Removing quarantine from idx=192.168.64.1:9997 connid=1
+12-23-2026 18:16:33.994 +0000 INFO  AutoLoadBalancedConnectionStrategy [1568 TcpOutEloop] - Removing quarantine from idx=192.168.64.1:9997 connid=2
+12-23-2026 18:16:33.994 +0000 INFO  AutoLoadBalancedConnectionStrategy [1568 TcpOutEloop] - Removing quarantine from idx=192.168.64.1:9997 connid=3
+12-23-2026 18:16:33.998 +0000 ERROR TcpOutputFd [1568 TcpOutEloop] - Connection to host=192.168.64.1:9997 was closed. Connection closed by server. Possibly SSL connect to non-SSL port
+12-23-2026 18:16:33.998 +0000 ERROR TcpOutputFd [1568 TcpOutEloop] - Connection to host=192.168.64.1:9997 was closed. Connection closed by server. Possibly SSL connect to non-SSL port
+12-23-2026 18:16:34.002 +0000 ERROR TcpOutputFd [1568 TcpOutEloop] - Connection to host=192.168.64.1:9997 was closed. Connection closed by server. Possibly SSL connect to non-SSL port
+12-23-2026 18:16:34.002 +0000 ERROR TcpOutputFd [1568 TcpOutEloop] - Connection to host=192.168.64.1:9997 was closed. Connection closed by server. Possibly SSL connect to non-SSL port
+12-23-2026 18:16:34.006 +0000 WARN  AutoLoadBalancedConnectionStrategy [1568 TcpOutEloop] - Applying quarantine to ip=192.168.64.1 port=9997 connid=2 _numberOfFailures=2
+12-23-2026 18:16:34.006 +0000 WARN  AutoLoadBalancedConnectionStrategy [1568 TcpOutEloop] - Applying quarantine to ip=192.168.64.1 port=9997 connid=0 _numberOfFailures=2
+12-23-2026 18:16:34.006 +0000 WARN  AutoLoadBalancedConnectionStrategy [1568 TcpOutEloop] - Applying quarantine to ip=192.168.64.1 port=9997 connid=1 _numberOfFailures=2
+12-23-2026 18:16:34.010 +0000 WARN  AutoLoadBalancedConnectionStrategy [1568 TcpOutEloop] - Applying quarantine to ip=192.168.64.1 port=9997 connid=3 _numberOfFailures=2
+12-23-2026 18:18:03.632 +0000 INFO  AutoLoadBalancedConnectionStrategy [1568 TcpOutEloop] - Removing quarantine from idx=192.168.64.1:9997 connid=0
+12-23-2026 18:18:03.632 +0000 INFO  AutoLoadBalancedConnectionStrategy [1568 TcpOutEloop] - Removing quarantine from idx=192.168.64.1:9997 connid=1
+12-23-2026 18:18:03.632 +0000 INFO  AutoLoadBalancedConnectionStrategy [1568 TcpOutEloop] - Removing quarantine from idx=192.168.64.1:9997 connid=2
+12-23-2026 18:18:03.632 +0000 INFO  AutoLoadBalancedConnectionStrategy [1568 TcpOutEloop] - Removing quarantine from idx=192.168.64.1:9997 connid=3
+12-23-2026 18:18:03.688 +0000 INFO  AutoLoadBalancedConnectionStrategy [1568 TcpOutEloop] - Connected to idx=192.168.64.1:9997:1, pset=0, reuse=0. autoBatch=1
+12-23-2026 18:18:33.544 +0000 INFO  AutoLoadBalancedConnectionStrategy [1568 TcpOutEloop] - Connected to idx=192.168.64.1:9997:3, pset=0, reuse=0. autoBatch=1
+12-23-2026 18:19:03.425 +0000 INFO  AutoLoadBalancedConnectionStrategy [1568 TcpOutEloop] - Connected to idx=192.168.64.1:9997:2, pset=0, reuse=0. autoBatch=1
+12-23-2026 18:19:33.321 +0000 INFO  AutoLoadBalancedConnectionStrategy [1568 TcpOutEloop] - Connected to idx=192.168.64.1:9997:0, pset=0, reuse=0. autoBatch=1

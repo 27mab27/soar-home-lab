@@ -1,0 +1,2 @@
+ports with more than one deny line: [{'ports': '56', 'lo': '30125', 'hi': '30180', 'lines_each': '2', 'min_gap': '0', 'max_gap': '2'}]
+ports with exactly one line: [{'ports': '144', 'lo': '30000', 'hi': '30199'}]

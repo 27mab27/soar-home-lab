@@ -1,0 +1,101 @@
+== mounts visible
+alert_actions.conf
+app.conf
+fields.conf
+indexes.conf
+inputs.conf
+props.conf
+server.conf
+transforms.conf
+web.conf
+-rw-r--r-- /opt/lab-ca/root.crt
+== btool check
+== effective sslConfig (selected)
+system/default/server.conf      caTrustStore = splunk
+apps/lab_m1/default/server.conf serverCert = $SPLUNK_HOME/etc/auth/lab_server.pem
+apps/lab_m1/default/server.conf sslRootCAPath = /opt/lab-ca/root.crt
+system/default/server.conf      sslVerifyServerName = false
+== inputs
+system/default/inputs.conf                             [splunktcp]
+apps/lab_m1/default/inputs.conf                        [splunktcp-ssl:9997]
+apps/lab_m1/default/inputs.conf                        requireClientCert = true
+apps/lab_m1/default/inputs.conf                        serverCert = $SPLUNK_HOME/etc/auth/lab_server.pem
+apps/lab_m1/default/inputs.conf                        sslAltNameToCheck = victim.lab.internal
+apps/lab_m1/default/inputs.conf                        sslCommonNameToCheck = victim.lab.internal
+system/local/inputs.conf                               [splunktcp://9997]
+apps/lab_m1/default/inputs.conf                        [tcp://5514]
+apps/lab_m1/default/inputs.conf                        connection_host = none
+apps/lab_m1/default/inputs.conf                        host = fgt.lab.internal
+apps/lab_m1/default/inputs.conf                        index = lab_fortigate
+apps/lab_m1/default/inputs.conf                        sourcetype = lab:fortigate
+== props/transforms
+[lab:fortigate]
+ADD_EXTRA_TIME_FIELDS = True
+ANNOTATE_PUNCT = True
+AUTO_KV_JSON = true
+BREAK_ONLY_BEFORE = 
+BREAK_ONLY_BEFORE_DATE = True
+CHARSET = UTF-8
+DATETIME_CONFIG = /etc/datetime.xml
+DEPTH_LIMIT = 1000
+DETERMINE_TIMESTAMP_DATE_WITH_SYSTEM_TIME = false
+HEADER_MODE = 
+KV_MODE = auto
+[lab_fortigate_frame]
+CAN_OPTIMIZE = True
+CLEAN_KEYS = True
+DEFAULT_VALUE = 
+DEPTH_LIMIT = 1000
+DEST_KEY = 
+FORMAT = 
+INGEST_EVAL = lab_frame_len:=tonumber(replace(_raw, "^([1-9]\d{1,4}) <.*$", "\1")), _raw:=replace(_raw, "^[1-9]\d{1,4} (
+KEEP_EMPTY_VALS = False
+LOOKAHEAD = 4096
+MATCH_LIMIT = 100000
+MV_ADD = False
+REGEX = 
+SOURCE_KEY = _raw
+WRITE_META = False
+== splunkd.log since start: TLS / 9997 / errors
+12-23-2026 17:16:02.112 +0000 WARN  SSLOptions [1732 SchedulerThread] - server.conf/[search_state]/sslVerifyServerCert is false disabling certificate validation; must be set to "true" for increased security
+12-23-2026 17:16:02.140 +0000 INFO  loader [1481 HTTPDispatch] - Setting SSL configuration.
+12-23-2026 17:16:02.141 +0000 INFO  loader [1481 HTTPDispatch] - Server supporting SSL versions=TLS1.2
+12-23-2026 17:16:02.168 +0000 INFO  UiHttpListener [1763 WebuiStartup] - Server supporting SSL versions=TLS1.2
+12-23-2026 17:16:02.175 +0000 WARN  ProcessTracker [1475 MainThread] - (child_0__Fsck)  SSLOptions - server.conf/[sslConfig]/sslVerifyServerCert is false disabling certificate validation; must be set to "true" for increa
+12-23-2026 17:16:02.187 +0000 ERROR TailReader [1754 tailreader0] - File will not be read, is too small to match seekptr checksum (file=/opt/splunk/var/log/splunk/migration.log.2026-12-17.00-20-04).  Last time we saw thi
+12-23-2026 17:16:02.205 +0000 ERROR TailReader [1754 tailreader0] - File will not be read, is too small to match seekptr checksum (file=/opt/splunk/var/log/splunk/migration.log.2026-12-23.17-15-39).  Last time we saw thi
+12-23-2026 17:16:02.207 +0000 ERROR TailReader [1754 tailreader0] - File will not be read, is too small to match seekptr checksum (file=/opt/splunk/var/log/splunk/migration.log.2026-12-17.00-22-39).  Last time we saw thi
+12-23-2026 17:16:02.258 +0000 ERROR HttpClientRequest [1763 WebuiStartup] - HTTP client error=Connection refused while accessing server=http://127.0.0.1:8065 for request=http://127.0.0.1:8065/favicon.ico.
+12-23-2026 17:16:02.462 +0000 ERROR HttpClientRequest [1763 WebuiStartup] - HTTP client error=Connection refused while accessing server=http://127.0.0.1:8065 for request=http://127.0.0.1:8065/favicon.ico.
+12-23-2026 17:16:02.663 +0000 ERROR HttpClientRequest [1763 WebuiStartup] - HTTP client error=Connection refused while accessing server=http://127.0.0.1:8065 for request=http://127.0.0.1:8065/favicon.ico.
+12-23-2026 17:16:02.864 +0000 ERROR HttpClientRequest [1763 WebuiStartup] - HTTP client error=Connection refused while accessing server=http://127.0.0.1:8065 for request=http://127.0.0.1:8065/favicon.ico.
+12-23-2026 17:16:03.065 +0000 ERROR HttpClientRequest [1763 WebuiStartup] - HTTP client error=Connection refused while accessing server=http://127.0.0.1:8065 for request=http://127.0.0.1:8065/favicon.ico.
+12-23-2026 17:16:03.266 +0000 ERROR HttpClientRequest [1763 WebuiStartup] - HTTP client error=Connection refused while accessing server=http://127.0.0.1:8065 for request=http://127.0.0.1:8065/favicon.ico.
+12-23-2026 17:16:03.467 +0000 ERROR HttpClientRequest [1763 WebuiStartup] - HTTP client error=Connection refused while accessing server=http://127.0.0.1:8065 for request=http://127.0.0.1:8065/favicon.ico.
+12-23-2026 17:16:03.672 +0000 ERROR HttpClientRequest [1763 WebuiStartup] - HTTP client error=Connection refused while accessing server=http://127.0.0.1:8065 for request=http://127.0.0.1:8065/favicon.ico.
+12-23-2026 17:16:03.874 +0000 ERROR HttpClientRequest [1763 WebuiStartup] - HTTP client error=Connection refused while accessing server=http://127.0.0.1:8065 for request=http://127.0.0.1:8065/favicon.ico.
+12-23-2026 17:16:03.960 +0000 WARN  ProcessTracker [1475 MainThread] - (child_1__Fsck)  SSLOptions - server.conf/[sslConfig]/sslVerifyServerCert is false disabling certificate validation; must be set to "true" for increa
+12-23-2026 17:16:04.075 +0000 ERROR HttpClientRequest [1763 WebuiStartup] - HTTP client error=Connection refused while accessing server=http://127.0.0.1:8065 for request=http://127.0.0.1:8065/favicon.ico.
+12-23-2026 17:16:04.246 +0000 ERROR IntrospectionGenerator:resource_usage [1719 ExecProcessor] -  RU - Mount '/' () is not interesting, iostats will not be collected.
+12-23-2026 17:16:04.258 +0000 WARN  IntrospectionGenerator:resource_usage [1719 ExecProcessor] -   SSLOptions - server.conf/[sslConfig]/sslVerifyServerCert is false disabling certificate validation; must be set to "true"
+12-23-2026 17:16:04.260 +0000 WARN  IntrospectionGenerator:resource_usage [1719 ExecProcessor] -   SSLCommon - PYTHONHTTPSVERIFY is set to 0 in splunk-launch.conf disabling certificate validation for the httplib and urll
+12-23-2026 17:16:04.275 +0000 ERROR HttpClientRequest [1763 WebuiStartup] - HTTP client error=Connection refused while accessing server=http://127.0.0.1:8065 for request=http://127.0.0.1:8065/favicon.ico.
+12-23-2026 17:16:04.476 +0000 ERROR HttpClientRequest [1763 WebuiStartup] - HTTP client error=Connection refused while accessing server=http://127.0.0.1:8065 for request=http://127.0.0.1:8065/favicon.ico.
+12-23-2026 17:16:04.676 +0000 ERROR HttpClientRequest [1763 WebuiStartup] - HTTP client error=Connection refused while accessing server=http://127.0.0.1:8065 for request=http://127.0.0.1:8065/favicon.ico.
+12-23-2026 17:16:04.877 +0000 ERROR HttpClientRequest [1763 WebuiStartup] - HTTP client error=Connection refused while accessing server=http://127.0.0.1:8065 for request=http://127.0.0.1:8065/favicon.ico.
+12-23-2026 17:16:04.947 +0000 WARN  ProcessTracker [1475 MainThread] - (child_2__Fsck)  SSLOptions - server.conf/[sslConfig]/sslVerifyServerCert is false disabling certificate validation; must be set to "true" for increa
+12-23-2026 17:16:05.077 +0000 ERROR HttpClientRequest [1763 WebuiStartup] - HTTP client error=Connection refused while accessing server=http://127.0.0.1:8065 for request=http://127.0.0.1:8065/favicon.ico.
+12-23-2026 17:16:05.278 +0000 ERROR HttpClientRequest [1763 WebuiStartup] - HTTP client error=Connection refused while accessing server=http://127.0.0.1:8065 for request=http://127.0.0.1:8065/favicon.ico.
+12-23-2026 17:16:05.900 +0000 WARN  ProcessTracker [1475 MainThread] - (child_3__Fsck)  SSLOptions - server.conf/[sslConfig]/sslVerifyServerCert is false disabling certificate validation; must be set to "true" for increa
+12-23-2026 17:16:06.485 +0000 ERROR ExecProcessor [1719 ExecProcessor] - message from "/opt/splunk/bin/python3.9 /opt/splunk/etc/apps/splunk-dashboard-studio/bin/save_image_and_icon_on_install.py" Unable to fetch kvstore
+12-23-2026 17:16:06.897 +0000 WARN  ProcessTracker [1475 MainThread] - (child_4__Fsck)  SSLOptions - server.conf/[sslConfig]/sslVerifyServerCert is false disabling certificate validation; must be set to "true" for increa
+12-23-2026 17:16:07.915 +0000 WARN  ProcessTracker [1475 MainThread] - (child_5__Fsck)  SSLOptions - server.conf/[sslConfig]/sslVerifyServerCert is false disabling certificate validation; must be set to "true" for increa
+12-23-2026 17:16:08.883 +0000 WARN  ProcessTracker [1475 MainThread] - (child_6__Fsck)  SSLOptions - server.conf/[sslConfig]/sslVerifyServerCert is false disabling certificate validation; must be set to "true" for increa
+12-23-2026 17:16:10.872 +0000 WARN  ProcessTracker [1475 MainThread] - (child_7__Fsck)  SSLOptions - server.conf/[sslConfig]/sslVerifyServerCert is false disabling certificate validation; must be set to "true" for increa
+12-23-2026 17:16:11.950 +0000 WARN  ProcessTracker [1475 MainThread] - (child_8__Fsck)  SSLOptions - server.conf/[sslConfig]/sslVerifyServerCert is false disabling certificate validation; must be set to "true" for increa
+12-23-2026 17:16:12.757 +0000 WARN  ProcessTracker [1475 MainThread] - (child_9__Fsck)  SSLOptions - server.conf/[sslConfig]/sslVerifyServerCert is false disabling certificate validation; must be set to "true" for increa
+12-23-2026 17:16:13.868 +0000 WARN  ProcessTracker [1475 MainThread] - (child_10__Fsck)  SSLOptions - server.conf/[sslConfig]/sslVerifyServerCert is false disabling certificate validation; must be set to "true" for incre
+12-23-2026 17:16:14.891 +0000 WARN  ProcessTracker [1475 MainThread] - (child_11__Fsck)  SSLOptions - server.conf/[sslConfig]/sslVerifyServerCert is false disabling certificate validation; must be set to "true" for incre
+12-23-2026 17:16:15.914 +0000 ERROR LMAdminHandlerLicenses [2435 TcpChannelThread] - /opt/lab-licence/splunk.lic: failed to add because: stack already has this license, cannot add again
+== listeners in container
+5514 8000 8065 8089 8194 9997 34253 34893 35235 37315 38633 40317 40441 40835 41933 43311 43877 45897 

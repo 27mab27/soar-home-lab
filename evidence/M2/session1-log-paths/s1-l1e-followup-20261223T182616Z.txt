@@ -1,0 +1,2 @@
+action=Delete date/time field=2026-12-23 18:26:02.000 GMT  eventtime=18:26:01.962196  indexed=18:26:02
+action=Add    date/time field=2026-12-23 18:26:04.000 GMT  eventtime=18:26:04.353719  indexed=18:26:04

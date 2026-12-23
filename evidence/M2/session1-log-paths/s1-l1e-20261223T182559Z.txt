@@ -1,0 +1,17 @@
+== L1e at 2026-12-23T18:26:00Z
+check at Mac 18:26:01.49 UTC, tolerance 3 s
+  ok   FortiGate         +0.4 s   (HTTPS Date header, 1 s resolution; identity not verified, no secret sent)
+  ok   m1-attacker       -0.3 s   (guest agent, round trip 0.7 s)
+  ok   m1-victim         +1.0 s   (guest agent, round trip 0.7 s)
+  ok   Splunk            +0.0 s   (container clock (Docker Desktop VM), docker exec round trip 0.1 s)
+RESULT: pass
+check exit 0
+session pin set: SSH host key matched lab-pins; lab-ro read Fortinet_GUI_Server fingerprint; HTTPS certificate matched
+GET    cmdb/firewall/address/soar_m2_test -> HTTP 404 (404 = not there before the test)
+POST   cmdb/firewall/address (soar_m2_test, 10.77.99.99/32) -> HTTP 200
+DELETE cmdb/firewall/address/soar_m2_test -> HTTP 200
+GET    cmdb/firewall/address/soar_m2_test -> HTTP 404 (404 = gone)
+== event lines in lab_fortigate that name soar_m2_test: 2 (searchable 6.7 s after the first API call)
+  _time=2026-12-23 18:26:02.000 GMT | lag=0.0 | logid=0100044547 | type=event | subtype=system | level=information | user=soar-api | ui=https(192.168.64.1) | action=Delete | cfgpath=firewall.address | cfgobj=soar_m2_test | cfgattr=<none> | msg=Delete firewall.address soar_m2_test
+  _time=2026-12-23 18:26:04.000 GMT | lag=0.0 | logid=0100044547 | type=event | subtype=system | level=information | user=soar-api | ui=https(192.168.64.1) | action=Add | cfgpath=firewall.address | cfgobj=soar_m2_test | cfgattr=comment[M2 L1e attribution test, deleted at once]subnet[10.77.99.99 255.255.255.255] | msg=Add firewall.address soar_m2_test
+== all event lines with user=soar-api in the last 15 min: [{'logid': '0100044547', 'action': 'Add', 'count': '1'}, {'logid': '0100044547', 'action': 'Delete', 'count': '1'}]

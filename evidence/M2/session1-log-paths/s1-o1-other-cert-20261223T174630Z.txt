@@ -1,0 +1,7 @@
+issue: o1-other.lab.internal (client certificate, extended key usage clientAuth only)
+  serial      3ab11ba2661b5064b7ee1ffea93b4393
+  SAN         DNS:o1-other.lab.internal
+  valid until 2027-12-23 17:46 UTC (365 days)
+  sha256      80:AB:A4:E0:8E:11:42:61:88:D0:71:56:E8:56:23:BE:E6:B8:AC:25:54:B2:B8:8C:29:E2:54:33:33:52:17:13
+  files       ~/VMs/lab-ca/issued/o1-other.lab.internal/cert.pem (644); key ~/VMs/lab-ca/issued/o1-other.lab.internal/key.pem (RSA 2048, mode 400)
+  chain check against the root, purpose sslclient: OK

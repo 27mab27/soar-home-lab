@@ -1,0 +1,27 @@
+== victim, forwarder running ~6 min
+up 1 day, 53 minutes
+108609536
+142635008
+  114232 KB  splunkd --under-systemd --systemd-delegate=no -p 8089 _internal_launch
+   14976 KB  [splunkd pid=1465] splunkd --under-systemd --systemd-delegate=no -p 80
+    1468 KB  /bin/sh -c /opt/splunkforwarder/bin/splunkd journald-modinput '$@'
+   57992 KB  /opt/splunkforwarder/bin/splunkd journald-modinput $@
+   12360 KB  /opt/splunkforwarder/bin/splunkd journald-modinput $@
+   14120 KB  journalctl -f -o json -u ssh.service -q --output-fields PRIORITY,_SYST
+  215148 KB  total RSS (shared pages counted more than once)
+               total        used        free      shared  buff/cache   available
+Mem:             468         145          35           0         298         322
+0.0.0.0:22 127.0.0.53%lo:53 127.0.0.54:53 0.0.0.0:5355 [::]:22 [::]:5355 
+-rw------- splunkfwd ssh.checkpoint
+== every lab_victim event from the forwarder:
+  2026-12-22 16:55:50.233 GMT  Server listening on 0.0.0.0 port 22.
+  2026-12-22 16:55:50.234 GMT  Server listening on :: port 22.
+  2026-12-22 16:55:50.240 GMT  Started ssh.service - OpenBSD Secure Shell server.
+  2026-12-22 16:55:50.432 GMT  Starting ssh.service - OpenBSD Secure Shell server...
+  2026-12-23 17:48:17.739 GMT  Invalid user l1afc44d3c7 from 10.77.10.10 port 53454
+  2026-12-23 17:48:17.746 GMT  pam_unix(sshd:auth): check pass; user unknown
+  2026-12-23 17:48:17.746 GMT  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.77.10.10
+  2026-12-23 17:48:19.499 GMT  Failed password for invalid user l1afc44d3c7 from 10.77.10.10 port 53454 ssh2
+  2026-12-23 17:48:19.525 GMT  Connection closed by invalid user l1afc44d3c7 10.77.10.10 port 53454 [preauth]
+== Splunk health green; bulletin messages 0
+== Splunk's view of the inbound forwarder connection (metrics.log tcpin_connections): [{'connectionType': 'cookedSSL', 'src': '192.168.65.1', 'ssl': 'true', 'ver': '10.0.13', 'type': 'uf', 'fwd_host': 'victim', 'count': '7'}]

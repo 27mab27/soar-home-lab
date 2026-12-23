@@ -1,0 +1,17 @@
+== L1b at 2026-12-23T18:23:10Z
+check at Mac 18:23:12.42 UTC, tolerance 3 s
+  ok   FortiGate         +0.5 s   (HTTPS Date header, 1 s resolution; identity not verified, no secret sent)
+  ok   m1-attacker       -0.3 s   (guest agent, round trip 0.7 s)
+  ok   m1-victim         +0.9 s   (guest agent, round trip 0.7 s)
+  ok   Splunk            +0.0 s   (container clock (Docker Desktop VM), docker exec round trip 0.1 s)
+RESULT: pass
+check exit 0
+attacker: l1baa2d70a2@10.77.20.10: Permission denied (publickey,password).
+ssh exit 255
+1798050195.290072021
+victim journal: Dec 23 18:23:13 victim sshd-session[1668]: Invalid user l1baa2d70a2 from 10.77.10.10 port 44534
+source port of the attempt: 44534
+first firewall line searchable 0.6 s after the ssh attempt ended (1 searches, every ~3 s)
+== firewall lines for this connection after waiting 60 s more: 2
+  _time=2026-12-23 18:23:12.000 GMT lag=1.0 logid=0000000015 type=traffic subtype=forward srcip=10.77.10.10 srcport=44534 dstip=10.77.20.10 dstport=22 proto=6 action=start policyid=1 policyname=lab_attacker_to_victim_ssh sessionid=1334 duration=0 sentpkt=0 rcvdpkt=0 trandisp=noop
+  _time=2026-12-23 18:23:16.000 GMT lag=1.0 logid=0000000013 type=traffic subtype=forward srcip=10.77.10.10 srcport=44534 dstip=10.77.20.10 dstport=22 proto=6 action=close policyid=1 policyname=lab_attacker_to_victim_ssh sessionid=1334 duration=3 sentpkt=14 rcvdpkt=13 trandisp=noop

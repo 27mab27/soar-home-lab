@@ -1,0 +1,17 @@
+== lab_fortigate since syslog was enabled, by type/subtype/policyid/action:
+  event/security-rating policyid=- action=-: 9
+  event/system policyid=- action=-: 1
+  event/system policyid=- action=Add: 1
+  event/system policyid=- action=Delete: 1
+  event/system policyid=- action=enable: 1
+  event/system policyid=- action=login: 1
+  event/system policyid=- action=logout: 1
+  event/system policyid=- action=perf-stats: 2
+  traffic/forward policyid=0 action=deny: 257
+  traffic/forward policyid=1 action=close: 1
+  traffic/forward policyid=1 action=start: 1
+  traffic/forward policyid=2 action=client-rst: 12
+  traffic/local policyid=0 action=accept: 16
+== policy 2 lines (the forwarder's own connections): [{'count': '12', 'dmin': '34', 'dmax': '34', 'action': 'client-rst'}]
+== all events: [{'count': '304', 'max_messages_in_one_event': '1', 'host': 'fgt.lab.internal', 'st': 'lab:fortigate', 'min_lag': '0', 'max_lag': '1'}]
+== Splunk health green; bulletin messages 0

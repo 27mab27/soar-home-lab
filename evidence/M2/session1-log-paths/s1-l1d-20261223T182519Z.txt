@@ -1,0 +1,11 @@
+== L1d at 2026-12-23T18:25:19Z
+check at Mac 18:25:20.31 UTC, tolerance 3 s
+  ok   FortiGate         +0.1 s   (HTTPS Date header, 1 s resolution; identity not verified, no secret sent)
+  ok   m1-attacker       -0.0 s   (guest agent, round trip 0.2 s)
+  ok   m1-victim         +1.0 s   (guest agent, round trip 0.6 s)
+  ok   Splunk            +0.0 s   (container clock (Docker Desktop VM), docker exec round trip 0.1 s)
+RESULT: pass
+check exit 0
+attacker: SYNs sent to 200 ports, connections answered 0, sending took 2.2 s
+Splunk: distinct destination ports 200 of 200; lines 244; action deny; policyid 0; ports 30000-30199; sessionid 1342-1597
+loss: 0 of 200 (0.0 %)

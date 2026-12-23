@@ -263,6 +263,22 @@ Not everything passed:
 - The evaluation licence blocked the lab certificate on the FortiGate, so trust moved to key pinning.
 - The clock test that was planned (K2) was replaced by K2b.
 
+## M2: telemetry and detections (in progress)
+
+The lab's logs flow into Splunk, each by a path whose limits are written down; two detections follow.
+- Session 1 (log paths): the victim's SSH log reaches Splunk through a universal forwarder, with
+  certificates on both ends; Splunk accepts only the victim's certificate. The FortiGate's own logs
+  arrive by UDP syslog in their own index. 0 of 200 test lines were lost, and API changes show up
+  under the `soar-api` account.
+
+| | |
+|---|---|
+| Overview, sessions, log paths | [docs/m2/README.md](docs/m2/README.md) |
+| Decisions, and what was ruled out | [docs/m2/decisions.md](docs/m2/decisions.md) |
+| Acceptance table | [docs/m2/acceptance.md](docs/m2/acceptance.md) |
+| Limits, and what the logs do not say directly | [docs/m2/limits.md](docs/m2/limits.md) |
+| Evidence (redacted) | [evidence/M2/](evidence/M2/) |
+
 ## Repository layout
 
 ```
@@ -272,19 +288,20 @@ Not everything passed:
 ├── chapters/                all nine chapters (1–9) with their screenshots and correction notes
 ├── docs/
 │   ├── m0-design-note.md    the six M0 decisions: what, alternatives, why, accepted limits
-│   └── m1/                  M1 diagram, decisions, limits, acceptance table, runbook
-├── evidence/                test evidence with an index (M0 screenshots; M1 redacted transcripts)
-├── fortigate/               M1 FortiGate configuration as applied (no serial, no hashes)
+│   ├── m1/                  M1 diagram, decisions, limits, acceptance table, runbook
+│   └── m2/                  M2 decisions, limits, acceptance table, session notes
+├── evidence/                test evidence with an index (M0 screenshots; M1 and M2 redacted transcripts)
+├── fortigate/               FortiGate configuration as applied, M1 and M2 (no serial, no hashes)
 ├── integrations/
 │   ├── custom-shuffle       Wazuh → Shuffle payload adapter (forwards the alert timestamp)
 │   └── ossec-integration.xml
 ├── playbooks/               sanitized Shuffle exports, a README per v3/v4 brute-force and v4 phishing playbook
-├── splunk/                  M1 Splunk: compose file and the read-only lab app
+├── splunk/                  Splunk: compose file, the read-only lab app, the victim's forwarder app (M2)
 ├── tests/                   offline tests for the phishing v4 scoring code
 └── tools/
     ├── scrub_workflow.py    redacts secrets from exports; fails closed
     ├── lab-session/         M1: start, check (clocks), recover, stop
-    ├── lab-ca/              M1: lab certificate authority with name constraints
+    ├── lab-ca/              M1: lab certificate authority with name constraints; M2: client certificates
     ├── labtls.py, lab-pins  M1: pinned TLS, the only path for secret-bearing calls
     ├── lab-token            M1: FortiGate API token in the login Keychain
     ├── lab-hosts            M1: lab names to addresses, for scripts

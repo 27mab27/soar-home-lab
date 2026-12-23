@@ -1,0 +1,29 @@
+== dpkg -i (guest exit 0)
+Selecting previously unselected package splunkforwarder.
+(Reading database ... 20571 files and directories currently installed.)
+Preparing to unpack .../splunkforwarder-10.0.13-38e81bf8ffc4-linux-arm64.deb ...
+verify that this sytem has all the commands we will require to perform the preflight step
+no need to run the splunk-preinstall upgrade check
+Unpacking splunkforwarder (10.0.13) ...
+Setting up splunkforwarder (10.0.13) ...
+find: ‘/opt/splunkforwarder/lib/python3.7/site-packages’: No such file or directory
+find: ‘/opt/splunkforwarder/lib/python3.9/site-packages’: No such file or directory
+complete
+dpkg-exit=0
+== after install (guest exit 0)
+ii  splunkforwarder 10.0.13      arm64        Splunk The platform for machine da
+uid=1001(splunkfwd) gid=1001(splunkfwd) groups=1001(splunkfwd)
+drwxr-xr-x splunkfwd splunkfwd /opt/splunkforwarder
+VERSION=10.0.13
+BUILD=38e81bf8ffc4
+PRODUCT=splunk
+PLATFORM=Linux-aarch64
+no splunk unit yet
+splunkd not running
+LISTEN 0      128          0.0.0.0:22        0.0.0.0:*    users:(("sshd",pid=516,fd=6))            
+LISTEN 0      4096   127.0.0.53%lo:53        0.0.0.0:*    users:(("systemd-resolve",pid=289,fd=19))
+LISTEN 0      4096      127.0.0.54:53        0.0.0.0:*    users:(("systemd-resolve",pid=289,fd=21))
+LISTEN 0      4096         0.0.0.0:5355      0.0.0.0:*    users:(("systemd-resolve",pid=289,fd=12))
+LISTEN 0      128             [::]:22           [::]:*    users:(("sshd",pid=516,fd=7))            
+LISTEN 0      4096            [::]:5355         [::]:*    users:(("systemd-resolve",pid=289,fd=14))
+/dev/vda1       2.8G  1.4G  1.3G  51% /

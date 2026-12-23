@@ -1,0 +1,48 @@
+== 5514 TCP -> UDP (20261223T181519Z)
+splunk-stop: m1-splunk exited unhealthy after 21 s; splunkd.log: "Shutdown complete in 12.22 seconds" (container exit code 143; 143 is the image's normal code after a stop signal)
+stop exit 0
+splunk-start: 192.168.64.1 is on bridge100; docker compose up -d (~/Learning SOAR with hands-on labs/soar-home-lab/splunk/compose.yml)
+splunk-start:   Container m1-splunk Recreate 
+splunk-start:    Container m1-splunk Recreated 
+splunk-start:    Container m1-splunk-prep Starting 
+splunk-start:    Container m1-splunk-prep Started 
+splunk-start:    Container m1-splunk-prep Waiting 
+splunk-start:    Container m1-splunk-prep Exited 
+splunk-start:    Container m1-splunk Starting 
+splunk-start:    Container m1-splunk Started
+splunk-start: m1-splunk running starting (+1 s)
+splunk-start: m1-splunk running healthy (+81 s)
+start exit 0
+== Mac listeners (TCP LISTEN and UDP) for 5514/9997
+com.docke TCP 192.168.64.1:9997
+com.docke UDP 192.168.64.1:5514
+5514/udp -> 192.168.64.1:5514
+8000/tcp -> 127.0.0.1:8000
+8089/tcp -> 127.0.0.1:8089
+9997/tcp -> 192.168.64.1:9997
+== inside the container
+apps/lab_m1/default/inputs.conf [udp://5514]
+apps/lab_m1/default/inputs.conf connection_host = none
+apps/lab_m1/default/inputs.conf disabled = 0
+apps/lab_m1/default/inputs.conf host = fgt.lab.internal
+apps/lab_m1/default/inputs.conf index = lab_fortigate
+apps/lab_m1/default/inputs.conf no_appending_timestamp = true
+apps/lab_m1/default/inputs.conf no_priority_stripping = true
+apps/lab_m1/default/inputs.conf sourcetype = lab:fortigate
+ADD_EXTRA_TIME_FIELDS = True
+DATETIME_CONFIG = /etc/datetime.xml
+KV_MODE = auto
+LINE_BREAKER = ([\r\n]+)
+LINE_BREAKER_LOOKBEHIND = 100
+TIME_FORMAT = %Y-%m-%d time=%H:%M:%S
+TIME_PREFIX = date=
+TRANSFORMS = 
+TZ = UTC
+12-23-2026 17:45:30.709 +0000 INFO  TcpInputConfig [1705 TcpListener] - IPv4 port 5514 will negotiate s2s protocol level 7
+12-23-2026 17:45:30.714 +0000 INFO  TcpInputProc [1705 TcpListener] - Creating raw Acceptor for IPv4 port 5514 with Non-SSL
+12-23-2026 18:15:26.246 +0000 INFO  TcpInputProc [1705 TcpListener] - Closing raw IPv4 port 5514
+12-23-2026 18:15:35.390 +0000 INFO  Shutdown [1640 Shutdown] - shutting down name="UDPInputProcessor"
+udp sockets:
+43509 5514 
+== forwarder reconnected?
+[]

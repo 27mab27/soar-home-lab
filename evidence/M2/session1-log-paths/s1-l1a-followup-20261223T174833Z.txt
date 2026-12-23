@@ -1,0 +1,30 @@
+== all events for l1afc44d3c7: 3
+  2026-12-23 17:48:17.739 GMT  indexed at 1798048097  index lag -0.7 s  | Invalid user l1afc44d3c7 from 10.77.10.10 port 53454
+  2026-12-23 17:48:19.499 GMT  indexed at 1798048099  index lag -0.5 s  | Failed password for invalid user l1afc44d3c7 from 10.77.10.10 port 53454 ssh2
+  2026-12-23 17:48:19.525 GMT  indexed at 1798048099  index lag -0.5 s  | Connection closed by invalid user l1afc44d3c7 10.77.10.10 port 53454 [preauth]
+== fields on the 'Failed password' event (journald fields arrive as indexed fields):
+  BOOT_ID = 26c270bad56f42ff8b9e5f28fcdb6606
+  COMM = sshd-session
+  EXE = /usr/lib/openssh/sshd-session
+  GID = 0
+  MACHINE_ID = c5d63be9d5934f8e8bc7266329072034
+  PID = 1609
+  PRIORITY = 6
+  SEQNUM = 6716
+  SEQNUM_ID = 4b627804ced64e20bf6534471bd3e315
+  SYSTEMD_CGROUP = /system.slice/ssh.service
+  SYSTEMD_UNIT = ssh.service
+  TRANSPORT = syslog
+  UID = 0
+  _indextime = 1798048099
+  _kv = 1
+  _subsecond = .499369
+  _time = 2026-12-23 17:48:19.499 GMT
+  host = victim
+  index = lab_victim
+  punct = _______...___
+  source = journald://ssh
+  sourcetype = lab:victim:sshd
+  timestamp = none
+== the forwarder's own logs in _internal (default UF behaviour): [('first_install-too_small', '4'), ('scheduler', '2'), ('splunk_btool', '680'), ('splunk_version', '1'), ('splunkd', '477'), ('splunkd_conf', '1')]
+== lab_victim since the forwarder started: [('lab:victim:sshd', 'journald://ssh', '5')]

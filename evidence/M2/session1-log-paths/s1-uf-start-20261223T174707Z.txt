@@ -1,0 +1,54 @@
+== before start: Mem:             468          68          43           0         368         399
+== enable boot-start (exit 0)
+This appears to be your first time running this version of Splunk.
+
+IMPORTANT: Because an admin password was not provided, the admin user
+ will not be created. You will have to set up an admin username/password
+ later using user-seed.conf.
+Creating unit file...
+Current splunk is running as non root, which cannot operate systemd unit files.
+Please create it manually by 'sudo splunk enable boot-start' later.
+Failed to create the unit file. Please do it manually later.
+
+Systemd unit file installed by user at /etc/systemd/system/SplunkForwarder.service.
+Configured as systemd managed service.
+== systemctl start (exit 0)
+active
+{ path=/opt/splunkforwarder/bin/splunk ; argv[]=/opt/splunkforwarder/bin/splunk _internal_launch_under_systemd ; ignore_errors=no ; start_time=[Wed 20
+108417024
+splunkfwd
+== victim splunkd.log (TLS, output, warnings)
+12-23-2026 17:47:10.666 +0000 WARN  SearchChangeFlag [0 MainThread] - search_change_flag="max_mem_usage_mb" has an unrecognized value "200"; treating it as ENFORCE
+12-23-2026 17:47:10.670 +0000 ERROR SystemInfo [1465 MainThread] - Failed to read memory limit at location=V2:/sys/fs/cgroup:/system.slice/SplunkForwarder.service:/sys/fs/cgroup:/system.slice/SplunkForwarder.service:
+12-23-2026 17:47:10.722 +0000 WARN  AuthenticationManager [1465 MainThread] - Missing external oauth settings=, not creating its domain object.
+12-23-2026 17:47:10.726 +0000 ERROR AuthenticationManagerSplunk [1465 MainThread] - Either password or seed file not found! No users configured!
+12-23-2026 17:47:10.726 +0000 WARN  AuthenticationManager [1465 MainThread] - Missing external oauth settings=, not creating its domain object.
+12-23-2026 17:47:10.726 +0000 ERROR AuthenticationManagerSplunk [1465 MainThread] - Either password or seed file not found! No users configured!
+12-23-2026 17:47:10.966 +0000 WARN  DC:DeploymentClient [1465 MainThread] - DeploymentClient explicitly disabled through config.
+12-23-2026 17:47:10.966 +0000 WARN  HTTPAuthManager [1465 MainThread] - pass4SymmKey length is too short. See pass4SymmKey_minLength under the general stanza in server.conf.
+12-23-2026 17:47:10.966 +0000 WARN  SHCConfig [1465 MainThread] - Default pass4symkey is being used. Please change to a random one.
+12-23-2026 17:47:11.014 +0000 WARN  ulimit [1465 MainThread] - Core file generation disabled.
+12-23-2026 17:47:11.018 +0000 WARN  SearchLogCopier [1538 DispatchReaper] - Config setting enabled is invalid. Feature is disabled.
+12-23-2026 17:47:11.046 +0000 INFO  TcpOutputProc [1567 parsing] - Initializing with fwdtype=lwf
+12-23-2026 17:47:11.046 +0000 INFO  TcpOutputProc [1567 parsing] - found Whitelist forwardedindex.0.whitelist , RE : .*
+12-23-2026 17:47:11.046 +0000 INFO  TcpOutputProc [1567 parsing] - found Blacklist forwardedindex.1.blacklist , RE : _.*
+12-23-2026 17:47:11.046 +0000 INFO  TcpOutputProc [1567 parsing] - found Whitelist forwardedindex.2.whitelist , RE : (_audit|_introspection|_internal|_telemetry|_configtracker)
+12-23-2026 17:47:11.046 +0000 INFO  TcpOutputProc [1567 parsing] - tcpout group lab_splunk using Auto load balanced forwarding
+12-23-2026 17:47:11.046 +0000 INFO  AutoLoadBalancedConnectionStrategy [1567 parsing] - Group lab_splunk initialized with maxQueueSize=512000 in bytes.
+12-23-2026 17:47:11.046 +0000 INFO  AutoLoadBalancedConnectionStrategy [1567 parsing] - Group lab_splunk initialized with autoLBFrequency=30.000
+12-23-2026 17:47:11.058 +0000 INFO  TcpOutputProc [1567 parsing] - _isHttpOutConfigured=NOT_CONFIGURED
+12-23-2026 17:47:11.070 +0000 INFO  loader [1525 HTTPDispatch] - Setting SSL configuration.
+12-23-2026 17:47:11.074 +0000 INFO  loader [1525 HTTPDispatch] - Server supporting SSL versions=TLS1.2
+12-23-2026 17:47:11.074 +0000 WARN  X509Verify [1525 HTTPDispatch] - X509 certificate (O=SplunkUser,CN=SplunkServerDefaultCert) should not be used, as it is issued by Splunk's own default Certificate Authority (CA). This puts your Splunk in
+12-23-2026 17:47:11.090 +0000 INFO  AutoLoadBalancedConnectionStrategy [1568 TcpOutEloop] - Connected to idx=192.168.64.1:9997:3, pset=0, reuse=0. autoBatch=1
+12-23-2026 17:47:13.578 +0000 ERROR ExecProcessor [1556 ExecProcessor] - message from "/opt/splunkforwarder/bin/splunkd journald-modinput '$@'" journald-modinput - unable to open cursor file /opt/splunkforwarder/var/lib/splunk/modinputs/jou
+12-23-2026 17:47:40.974 +0000 INFO  AutoLoadBalancedConnectionStrategy [1568 TcpOutEloop] - Connected to idx=192.168.64.1:9997:1, pset=0, reuse=0. autoBatch=1
+== processes, listeners, connection, memory
+PID USER       RSS    VSZ COMMAND
+   1465 splunkf+ 114972 380600 splunkd --under-systemd --systemd-delegate=no -p 8089 _internal_launch_under_systemd
+   1519 splunkf+ 14976 135928 [splunkd pid=1465] splunkd --under-systemd --systemd-delegate=no -p 8089 _internal_launch_under_systemd [proce
+   1580 splunkf+ 57992 134920 /opt/splunkforwarder/bin/splunkd journald-modinput $@
+   1581 splunkf+ 12360 132808 /opt/splunkforwarder/bin/splunkd journald-modinput $@
+1583 journalctl -f -o json -u ssh.service -q --output-fields PRIORITY,_SYSTEMD_UNIT,_SYSTEMD_CGROUP,_TRANSPORT,_PID,_UID,_MACHINE_ID,_GID,_COMM,_EXE,MESSAGE
+ESTAB 0      0        10.77.20.10:60934 192.168.64.1:9997 users:(("splunkd",pid=1465,fd=63))
+Mem:             468         146          38           0         295         322

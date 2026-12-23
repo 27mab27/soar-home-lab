@@ -1,0 +1,21 @@
+== L1a at 2026-12-23T17:48:15Z
+check at Mac 17:48:16.90 UTC, tolerance 3 s
+  ok   FortiGate         +0.5 s   (HTTPS Date header, 1 s resolution; identity not verified, no secret sent)
+  ok   m1-attacker       -0.2 s   (guest agent, round trip 0.7 s)
+  ok   m1-victim         +0.7 s   (guest agent, round trip 0.2 s)
+  ok   Splunk            +0.0 s   (container clock (Docker Desktop VM), docker exec round trip 0.1 s)
+RESULT: pass
+check exit 0
+user name tried (does not exist on the victim): l1afc44d3c7
+attacker (guest exit 0):
+l1afc44d3c7@10.77.20.10: Permission denied (publickey,password).
+ssh exit 255
+attacker clock: start 1798048097.025757979 end 1798048098.912488396
+victim journal (ssh.service) lines with l1afc44d3c7:
+2026-12-23T17:48:17.739825+00:00 victim sshd-session[1609]: Invalid user l1afc44d3c7 from 10.77.10.10 port 53454
+2026-12-23T17:48:19.499351+00:00 victim sshd-session[1609]: Failed password for invalid user l1afc44d3c7 from 10.77.10.10 port 53454 ssh2
+2026-12-23T17:48:19.525789+00:00 victim sshd-session[1609]: Connection closed by invalid user l1afc44d3c7 10.77.10.10 port 53454 [preauth]
+searchable after 1.0 s (from the end of the ssh attempt on the attacker's clock to the first search that found it; searches every ~2 s, 1 searches)
+events: 1; event time -> index time: -0.7 s
+- _time=2026-12-23 17:48:17.739 GMT host=victim source=journald://ssh sourcetype=lab:victim:sshd index=lab_victim lag=-0.7s
+  _raw=Invalid user l1afc44d3c7 from 10.77.10.10 port 53454

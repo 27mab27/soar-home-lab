@@ -57,8 +57,11 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
       - "127.0.0.1:8089:8089"
-      # the lab network address that UTM creates when a VM with Shared Network runs
-      - "192.168.64.1:5514:5514/tcp"
+      # the lab network address that UTM creates when a VM with Shared Network runs.
+      # 5514/udp: the FortiGate's own syslog (UDP from M2). 9997: m1-victim's forwarder (TLS, client
+      # certificate), M2.
+      - "192.168.64.1:5514:5514/udp"
+      - "192.168.64.1:9997:9997/tcp"
     volumes:
       - etc:/opt/splunk/etc
       - var:/opt/splunk/var
@@ -80,6 +83,9 @@ services:
       - ${HOME}/VMs/lab-ca/issued/splunk.lab.internal/bundle.pem:/opt/splunk/etc/auth/lab_server.pem:ro
       # licence file, read-only, outside the repo
       - ${HOME}/VMs/splunk/licence:/opt/lab-licence:ro
+      # M2: the lab root certificate (public), read-only. server.conf sslRootCAPath points here; Splunk
+      # checks the forwarder's client certificate on 9997 against it.
+      - ${HOME}/VMs/lab-ca/root/root.crt:/opt/lab-ca/root.crt:ro
     mem_limit: 3g
     # Splunk needs time to stop cleanly; Docker's default is 10 s before it kills the process
     stop_grace_period: 3m

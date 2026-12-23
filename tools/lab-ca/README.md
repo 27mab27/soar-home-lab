@@ -6,6 +6,8 @@ the real firewall (and later Splunk) instead of switching certificate checks off
 ```
 tools/lab-ca/lab-ca init                      # create the root (once)
 tools/lab-ca/lab-ca issue NAME [--ip IP]      # server certificate; the IP defaults to tools/lab-hosts
+tools/lab-ca/lab-ca issue NAME --client       # client certificate (M2): clientAuth only, SAN = the name
+tools/lab-ca/lab-ca issue NAME ... --csr FILE # sign a request made where the key lives; subject must be CN=NAME
 tools/lab-ca/lab-ca list                      # serial, name, expiry, whether the key is still on the Mac
 tools/lab-ca/lab-ca verify NAME               # the certificate file: chain, name, expiry, key match
 tools/lab-ca/lab-ca verify NAME --live        # TLS to NAME's address: chain to the lab root + name
@@ -24,6 +26,8 @@ tools/lab-ca/lab-ca export-p12 NAME [--legacy]  # run in YOUR terminal: asks for
 | Machines have names: `fgt.lab.internal`, `splunk.lab.internal` | A certificate proves a name. Scripts connect by name: the address comes from `tools/lab-hosts`, and `/etc/hosts` is not edited |
 | Server certificates: RSA 2048, 1 year, `serverAuth`, SAN = name + IP | The IP is listed too, for tools that connect by address |
 | Expiry warning (under 30 days) in `lab-session check` (added at test T1) | An expired certificate breaks every API call at once |
+| Client certificates (M2): RSA 2048 or EC, 1 year, `clientAuth` only, keyUsage `digitalSignature`, SAN = the name only | A client certificate cannot run a server, and a server certificate is refused as a client (M2 test O1b). The client is checked by name; the victim reaches Splunk through NAT, so an address would prove nothing |
+| `--csr`: the key is made on the machine that uses it, and only its request comes to the Mac | The key never leaves that machine (M2: `victim.lab.internal`). The request's signature, subject (exactly `CN=NAME`) and key size are checked; subject and extensions are set by lab-ca, not taken from the request |
 
 ## How secrets are handled
 
@@ -37,7 +41,7 @@ tools/lab-ca/lab-ca export-p12 NAME [--legacy]  # run in YOUR terminal: asks for
 ```
 ~/VMs/lab-ca/
   root/root.crt, root/root.key       the authority
-  issued/<name>/cert.pem, key.pem    one folder per server certificate
+  issued/<name>/cert.pem, key.pem    one folder per certificate (no key.pem when it was signed from a request)
   export/<name>.p12                  temporary: deleted after the import is verified
   index.tsv                          serial, name, expiry, SAN, fingerprint, issued, status
                                      (roots too; replaced entries stay, marked superseded)

@@ -1,4 +1,4 @@
-# FortiGate configuration (M1)
+# FortiGate configuration (M1, M2)
 
 The configuration applied to the lab FortiGate-VM (7.6.9, ARM64 KVM, permanent evaluation licence)
 in M1, as text blocks in the order it was applied. The user typed every block on the console, and the
@@ -10,6 +10,7 @@ tests in [docs/m1/acceptance.md](../docs/m1/acceptance.md) checked them.
 | [step3-objects-and-policies.conf](step3-objects-and-policies.conf) | 3 | three address objects, TCP 5514, policy 1 (attacker → victim SSH, no NAT) and policy 2 (victim → Splunk syslog, NAT) |
 | [step3-logging.conf](step3-logging.conf) | 3 | log the implicit deny and denied attempts at the firewall; keep logs in memory |
 | [step5-api-accounts.conf](step5-api-accounts.conf) | 5 | `soar-api` (REST, address objects only) and `lab-ro` (SSH key, read-only certificate check). As designed; not compared with the device. |
+| [m2-session1-log-paths.conf](m2-session1-log-paths.conf) | M2 session 1 | policy 2 now allows only TCP 9997 (the victim's forwarder); the FortiGate's own logs to Splunk by UDP syslog |
 
 Steps 1, 4 and 6 changed nothing on the FortiGate:
 - Step 1 was the VM network.
