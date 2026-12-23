@@ -1,0 +1,171 @@
+M1 step 4 revised (pinning), run 20261208T161821Z
+
+=== 1. destroy fgt.lab.internal (cannot be installed: licence limit)
+deleted key.pem, cert.pem and the folder (serial 5279084fd9f986b8b02f9d78e6150a06): GONE
+index row 5279084fd9f986b8b02f9d78e6150a06 -> not installed: licence limit
+name                   serial                                   expires (UTC)      days  key on Mac status
+fgt.lab.internal       183f51525fdfd57daf8e703aa5193331         2027-12-08 15:40   365  no         superseded
+splunk.lab.internal    4b9104dfbaa8833a23ac3110b0bc3a22         2027-12-08 15:40   365  no         superseded
+root                   676f0a85f4a798bddae7f25214a6682bca337ca5 2028-12-07 15:40   730  no         superseded
+root                   0a64f8bcea1b2b9a03d35d658d3960708cd9f815 2028-12-07 15:48   730  yes        active
+fgt.lab.internal       5279084fd9f986b8b02f9d78e6150a06         2027-12-08 15:48   365  no         not installed: licence limit
+splunk.lab.internal    0a8d2c1ca4f3169757d63db9cfebbfb2         2027-12-08 15:48   365  yes        issued
+
+=== 2. what the FortiGate presents now (Mac UTC 16:18:21)
+certificates sent by the server: 1
+subject=C=US, ST=California, L=Sunnyvale, O=Fortinet Ltd., OU=FortiGate, CN=FortiGate
+issuer=C=US, ST=California, L=Sunnyvale, O=Fortinet, OU=Certificate Authority, CN=<serial>, emailAddress=support@fortinet.com
+serial=3F98B971567C7852
+notBefore=Dec  8 15:52:20 2026 GMT
+notAfter=Mar 12 15:52:20 2029 GMT
+cert fingerprint MD5     77:CA:30:5F:71:66:C1:F4:E8:6B:93:80:E6:16:AF:AB
+cert fingerprint SHA-1   DC:9E:8C:CA:D1:21:92:C6:76:D2:13:31:01:B6:26:35:43:4D:D4:EA
+cert fingerprint SHA-256 13:C5:C2:95:24:29:DD:0F:8E:2B:D1:07:28:61:7F:C9:A2:BB:0E:3D:70:10:D3:40:08:27:74:E6:6F:0F:F6:5D
+public key (SPKI) SHA-256 hex    30c0d7574091e3c522aafd35f1b80005261e73b422690ab0095f3d22eaf916d7
+public key (SPKI) SHA-256 base64 MMDXV0CR48Uiqv018bgABSYec7QiaQqwCV89Iur5Ftc=
+
+=== 2b. out-of-band check: the user's console (as admin), FortiGate serial replaced by <serial>
+get vpn certificate local details Fortinet_GUI_Server
+        Name:        Fortinet_GUI_Server
+        Subject:     C = US, ST = California, L = Sunnyvale, O = Fortinet Ltd., OU = FortiGate, CN = FortiGate
+        Issuer:      C = US, ST = California, L = Sunnyvale, O = Fortinet, OU = Certificate Authority, CN = <serial>, emailAddress = support@fortinet.com
+        Valid from:  2026-12-08 15:52:20  GMT
+        Valid to:    2029-03-12 15:52:20  GMT
+        Fingerprint: 13:C5:C2:95:24:29:DD:0F:8E:2B:D1:07:28:61:7F:C9:A2:BB:0E:3D:70:10:D3:40:08:27:74:E6:6F:0F:F6:5D
+Console fingerprint = network SHA-256 certificate fingerprint: MATCH (all 32 bytes). Valid from matches.
+
+=== 3. stability: measure, stop, start, measure
+before (Mac UTC 16:21:31):
+  serial 3F98B971567C7852, notBefore=Dec  8 15:52:20 2026 GMT
+  cert SHA-256 13:C5:C2:95:24:29:DD:0F:8E:2B:D1:07:28:61:7F:C9:A2:BB:0E:3D:70:10:D3:40:08:27:74:E6:6F:0F:F6:5D
+  key  SHA-256 MMDXV0CR48Uiqv018bgABSYec7QiaQqwCV89Iur5Ftc=
+
+--- stop (Mac UTC 16:21:31)
+stop: type this on the FortiGate console:
+    execute shutdown      (answer y)
+stop: waiting up to 5 minutes for the FortiGate to power off
+stop: FortiGate stopped
+stop: m1-attacker stopped
+stop: m1-victim stopped
+stop: keep-awake (caffeinate) released (pid 30274)
+stop exit=0
+
+--- start (Mac UTC 16:22:33)
+start: M0 lab containers are stopped
+start: keep the Mac awake: on (pid 31511)
+start: FortiGate-7.6.9 starting
+start: m1-attacker starting
+start: m1-victim starting
+start: m1-attacker guest agent answers
+start: m1-victim guest agent answers
+start: FortiGate answers on HTTPS
+
+check at Mac 16:23:03.57 UTC, tolerance 3 s
+  ok   FortiGate         +0.2 s   (HTTPS Date header, 1 s resolution)
+  ok   m1-attacker       +0.1 s   (guest agent, round trip 0.2 s)
+  ok   m1-victim         +0.1 s   (guest agent, round trip 0.1 s)
+RESULT: pass
+start exit=0
+
+after (Mac UTC 16:23:03):
+  serial 3F98B971567C7852, notBefore=Dec  8 15:52:20 2026 GMT
+  cert SHA-256 13:C5:C2:95:24:29:DD:0F:8E:2B:D1:07:28:61:7F:C9:A2:BB:0E:3D:70:10:D3:40:08:27:74:E6:6F:0F:F6:5D
+  key  SHA-256 MMDXV0CR48Uiqv018bgABSYec7QiaQqwCV89Iur5Ftc=
+
+=== 4. pins file and shared module: tools/lab-pins, tools/labtls.py
+fgt.lab.internal    sha256//MMDXV0CR48Uiqv018bgABSYec7QiaQqwCV89Iur5Ftc=
+
+=== 5. T1 revised (Mac UTC 16:25:24)
+=== T1-0. key extraction agrees with openssl
+  FortiGate cert (saved before restart): labtls sha256//MMDXV0CR48Uiqv018bgABSYec7QiaQqwCV89Iur5Ftc= | openssl sha256//MMDXV0CR48Uiqv018bgABSYec7QiaQqwCV89Iur5Ftc= | same
+  splunk.lab.internal cert: labtls sha256//MZyH946LsiSgErhukY8RhUWTwG/OzqPjHoNRmn+MIWw= | openssl sha256//MZyH946LsiSgErhukY8RhUWTwG/OzqPjHoNRmn+MIWw= | same
+[T1-0 extraction] PASS: the pin in tools/lab-pins equals the key of the console-verified certificate
+
+=== T1-a. right pin: the real FortiGate
+[T1-a right pin] FAIL: PinError: fgt.lab.internal presented a different key. Assume an impostor until proven otherwise.
+  expected  sha256//MMDXV0CR48Uiqv018bgABSYec7QiaQqwCV89Iur5Ftc=
+  presented sha256//iunVkmoO6n7rNSOdWGDzcXJDFO+wPR8abnjOcdhzSBU=   (certificate SHA-256 C3:2D:99:75:69:B9:5D:9B:21:E1:64:78:36:96:95:FD:C4:4E:F9:BC:6B:9D:C4:F4:F0:C3:38:D8:99:6B:51:F8)
+  Do not copy the new value from this connection. Re-verify on the FortiGate console:
+  get vpn certificate local details Fortinet_GUI_Server -> its Fingerprint must equal
+  the certificate SHA-256 above. See ~/Learning SOAR with hands-on labs/soar-home-lab/tools/lab-pins.
+
+=== T1-b. wrong pin (one character changed, in memory only)
+[T1-b wrong pin] PASS: refused:
+fgt.lab.internal presented a different key. Assume an impostor until proven otherwise.
+  expected  sha256//MMDXV0CR48Uiqv018bgABSYec7QiaQqwCV89Iur5FtA=
+  presented sha256//iunVkmoO6n7rNSOdWGDzcXJDFO+wPR8abnjOcdhzSBU=   (certificate SHA-256 C3:2D:99:75:69:B9:5D:9B:21:E1:64:78:36:96:95:FD:C4:4E:F9:BC:6B:9D:C4:F4:F0:C3:38:D8:99:6B:51:F8)
+  Do not copy the new value from this connection. Re-verify on the FortiGate console:
+  get vpn certificate local details Fortinet_GUI_Server -> its Fingerprint must equal
+  the certificate SHA-256 above. See ~/Learning SOAR with hands-on labs/soar-home-lab/tools/lab-pins.
+
+=== T1-c. impostor: a server on 127.0.0.1 presenting the genuine lab-signed splunk.lab.internal certificate
+  that certificate against the lab root: ~/VMs/lab-ca/issued/splunk.lab.internal/cert.pem: OK
+[T1-c impostor] PASS: refused:
+fgt.lab.internal presented a different key. Assume an impostor until proven otherwise.
+  expected  sha256//MMDXV0CR48Uiqv018bgABSYec7QiaQqwCV89Iur5Ftc=
+  presented sha256//MZyH946LsiSgErhukY8RhUWTwG/OzqPjHoNRmn+MIWw=   (certificate SHA-256 43:47:7A:4C:07:B3:58:17:20:DA:2B:A2:67:4C:D0:36:41:AB:7B:57:ED:95:69:CD:17:60:F3:51:41:A5:25:F3)
+  Do not copy the new value from this connection. Re-verify on the FortiGate console:
+  get vpn certificate local details Fortinet_GUI_Server -> its Fingerprint must equal
+  the certificate SHA-256 above. See ~/Learning SOAR with hands-on labs/soar-home-lab/tools/lab-pins.
+  bytes the impostor received after the handshake: 0
+
+=== T1-d. no pin configured for the name
+[T1-d no pin] PASS: refused: no pin for fgt.lab.internal in ~/Learning SOAR with hands-on labs/soar-home-lab/tools/lab-pins: refusing to connect without one
+
+T1 summary: T1-0 PASS, T1-a FAIL, T1-b PASS, T1-c PASS, T1-d PASS
+T1 exit=1
+
+=== 6a. labtls command line
+labtls: fgt.lab.internal presented a different key. Assume an impostor until proven otherwise.
+  expected  sha256//MMDXV0CR48Uiqv018bgABSYec7QiaQqwCV89Iur5Ftc=
+  presented sha256//iunVkmoO6n7rNSOdWGDzcXJDFO+wPR8abnjOcdhzSBU=   (certificate SHA-256 C3:2D:99:75:69:B9:5D:9B:21:E1:64:78:36:96:95:FD:C4:4E:F9:BC:6B:9D:C4:F4:F0:C3:38:D8:99:6B:51:F8)
+  Do not copy the new value from this connection. Re-verify on the FortiGate console:
+  get vpn certificate local details Fortinet_GUI_Server -> its Fingerprint must equal
+  the certificate SHA-256 above. See ~/Learning SOAR with hands-on labs/soar-home-lab/tools/lab-pins.
+exit=1
+fgt.lab.internal: what the server presents now (NOT verified; compare with the console)
+  certificate SHA-256  C3:2D:99:75:69:B9:5D:9B:21:E1:64:78:36:96:95:FD:C4:4E:F9:BC:6B:9D:C4:F4:F0:C3:38:D8:99:6B:51:F8
+  key pin              sha256//iunVkmoO6n7rNSOdWGDzcXJDFO+wPR8abnjOcdhzSBU=
+  pinned in lab-pins   sha256//MMDXV0CR48Uiqv018bgABSYec7QiaQqwCV89Iur5Ftc=
+exit=0
+
+=== 6b. lab-session check over the pinned connection
+check at Mac 16:25:25.81 UTC, tolerance 3 s
+  ok   m1-attacker       -0.2 s   (guest agent, round trip 0.7 s)
+  ok   m1-victim         -0.1 s   (guest agent, round trip 0.7 s)
+  FAIL FortiGate   IDENTITY: fgt.lab.internal presented a different key. Assume an impostor until proven otherwise.
+    expected  sha256//MMDXV0CR48Uiqv018bgABSYec7QiaQqwCV89Iur5Ftc=
+    presented sha256//iunVkmoO6n7rNSOdWGDzcXJDFO+wPR8abnjOcdhzSBU=   (certificate SHA-256 C3:2D:99:75:69:B9:5D:9B:21:E1:64:78:36:96:95:FD:C4:4E:F9:BC:6B:9D:C4:F4:F0:C3:38:D8:99:6B:51:F8)
+    Do not copy the new value from this connection. Re-verify on the FortiGate console:
+    get vpn certificate local details Fortinet_GUI_Server -> its Fingerprint must equal
+    the certificate SHA-256 above. See ~/Learning SOAR with hands-on labs/soar-home-lab/tools/lab-pins.
+RESULT: FAIL - the FortiGate's key is not the pinned one. Do not use the lab until it is re-verified.
+check exit=2
+
+=== 7. the certificate presented now (Mac UTC 16:25:40), inspected without trusting it
+subject=C=US, ST=California, L=Sunnyvale, O=Fortinet Ltd., OU=FortiGate, CN=FortiGate
+issuer=C=US, ST=California, L=Sunnyvale, O=Fortinet, OU=Certificate Authority, CN=<serial>, emailAddress=support@fortinet.com
+serial=381E49E543A12746
+notBefore=Dec  8 16:23:03 2026 GMT
+notAfter=Mar 12 16:23:03 2029 GMT
+X509v3 Subject Alternative Name: 
+    IP Address:192.168.64.4
+Public-Key: (2048 bit)
+cert SHA-256 C3:2D:99:75:69:B9:5D:9B:21:E1:64:78:36:96:95:FD:C4:4E:F9:BC:6B:9D:C4:F4:F0:C3:38:D8:99:6B:51:F8
+
+timeline: boot started 16:22:33; HTTPS answered by 16:23:03 with the OLD certificate (notBefore 15:52:20);
+by 16:25:24 a NEW certificate and key. The 15:52:20 one was most likely made the same way after the 15:5x boot.
+
+=== 8. which authority key signed each certificate (Authority Key Identifier)
+step4-fgt-cert-before-restart.pem: notBefore Dec  8 15:52:20 2026 GMT | AKI AF:2D:65:F4:D3:C3:D4:6B:24:47:8F:17:2E:4C:55:29:E2:8F:C3:34
+step4-fgt-cert-after-restart-2min.pem: notBefore Dec  8 16:23:03 2026 GMT | AKI 7E:C0:08:F4:46:75:A8:DB:46:2B:FD:4B:5E:B1:91:41:97:07:00:49
+
+=== 9. state left behind
+tools/lab-pins still holds the old pin (MMDX...); NOT updated from the new connection.
+lab-session check now FAILS CLOSED for the FortiGate (exit 2, identity). Guests unaffected.
+
+=== 10. SSH host key (offered before login; no login attempted), Mac UTC 16:26:17
+now:              SHA256:DfzzFhrDmwLrhwZYd0/In43RqFVqAdVC0pj6/6p2t4c (ED25519)
+pinned this morning (lab_fgt_known_hosts, K-tests): SHA256:DfzzFhrDmwLrhwZYd0/In43RqFVqAdVC0pj6/6p2t4c (ED25519)
+user's ~/.ssh/known_hosts entry: SHA256:DfzzFhrDmwLrhwZYd0/In43RqFVqAdVC0pj6/6p2t4c
+boots since the pin was taken: at least K3 (14:47), the 15:5x boot, and 16:22.

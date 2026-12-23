@@ -1,0 +1,89 @@
+# M1 step 6: Splunk Enterprise for the lab. No password, key or licence in this file.
+# Started and stopped by tools/lab-session, which passes SPLUNK_PASSWORD from the login Keychain in the
+# environment of `docker compose` (never on a command line, never in a file).
+# Do not run "docker compose down -v": the volumes hold the indexed data, the licence and the password.
+name: m1-splunk
+
+services:
+  # One-shot helper, runs before splunk at each start and then exits. The read-only mounts below sit
+  # inside the etc volume, and Docker creates their parent folders as root in a new volume. The splunk
+  # user could then not copy its default configuration into them (measured with a new volume:
+  # "tar: apps: Permission denied"). This creates those folders owned by splunk (one per line, so each
+  # gets the owner), and changes nothing else. On an existing volume it only sets the owner and mode
+  # they already have.
+  prep:
+    image: splunk/splunk:10.0@sha256:ec978ca2a21f67fbc0ded8f3de5ba488e1b780c91bf90cb1e3b6eeec35babfff
+    platform: linux/amd64
+    container_name: m1-splunk-prep
+    user: root
+    network_mode: none
+    restart: "no"
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - >-
+        install -d -o splunk -g splunk -m 755 /opt/splunk/etc/apps &&
+        install -d -o splunk -g splunk -m 700 /opt/splunk/etc/auth &&
+        install -d -o splunk -g splunk -m 755 /opt/splunk/etc/apps/splunk_instrumentation &&
+        install -d -o splunk -g splunk -m 700 /opt/splunk/etc/apps/splunk_instrumentation/local
+    volumes:
+      - etc:/opt/splunk/etc
+
+  splunk:
+    # Pinned by digest. Splunk publishes this image for linux/amd64 only, so on Apple silicon it runs
+    # under Docker Desktop's x86 emulation.
+    image: splunk/splunk:10.0@sha256:ec978ca2a21f67fbc0ded8f3de5ba488e1b780c91bf90cb1e3b6eeec35babfff
+    platform: linux/amd64
+    container_name: m1-splunk
+    hostname: m1-splunk
+    # lab-session starts it after the VMs; it must not start by itself with Docker
+    restart: "no"
+    depends_on:
+      prep:
+        condition: service_completed_successfully
+    environment:
+      - SPLUNK_START_ARGS=--accept-license
+      - SPLUNK_GENERAL_TERMS=--accept-sgt-current-at-splunk-com
+      # value taken from the environment of docker compose (set by lab-session from the Keychain)
+      - SPLUNK_PASSWORD
+      # keep the password out of the image's Ansible output (docker logs)
+      - HIDE_PASSWORD=true
+      # The image would chown -R everything under /opt/splunk at each start. That fails on the read-only
+      # mounts (60 retries, then the start fails; measured on the first start). /opt/splunk and the
+      # volume roots are owned by the splunk user (uid 41812) already; the prep service above handles
+      # the two folders Docker creates as root.
+      - SPLUNK_HOME_OWNERSHIP_ENFORCEMENT=false
+      # the developer licence, if present in ~/VMs/splunk/licence (mounted below)
+      - SPLUNK_LICENSE_URI=/opt/lab-licence/splunk.lic
+    ports:
+      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:8089:8089"
+      # the lab network address that UTM creates when a VM with Shared Network runs
+      - "192.168.64.1:5514:5514/tcp"
+    volumes:
+      - etc:/opt/splunk/etc
+      - var:/opt/splunk/var
+      # the lab app: all Splunk configuration, read-only from the repo
+      - ./apps/lab_m1:/opt/splunk/etc/apps/lab_m1:ro
+      # usage reporting off: disables Splunk's splunk_instrumentation app, read-only from the repo
+      # (its own settings beat the lab app inside that app, see the file)
+      - ./overrides/splunk_instrumentation/local/app.conf:/opt/splunk/etc/apps/splunk_instrumentation/local/app.conf:ro
+      # image provisioning switches (no secrets), read-only from the repo
+      - ./provisioning/default.yml:/tmp/defaults/default.yml:ro
+      # certificate and key for splunk.lab.internal, read-only from the lab CA outside the repo
+      # (Splunk Web reads cert.pem and key.pem here)
+      - ${HOME}/VMs/lab-ca/issued/splunk.lab.internal:/opt/lab-tls:ro
+      # The same certificate + key in one file, for splunkd (management port). Mounted as a single
+      # read-only file inside etc/auth, not in /opt/lab-tls: on its first start Splunk 10.0 writes its
+      # own internal CA for helper processes (dp_ca.pem) into the folder that holds serverCert, and
+      # fails to start if that folder is read-only (measured). In etc/auth it lands in the etc volume,
+      # next to Splunk's other generated keys.
+      - ${HOME}/VMs/lab-ca/issued/splunk.lab.internal/bundle.pem:/opt/splunk/etc/auth/lab_server.pem:ro
+      # licence file, read-only, outside the repo
+      - ${HOME}/VMs/splunk/licence:/opt/lab-licence:ro
+    mem_limit: 3g
+    # Splunk needs time to stop cleanly; Docker's default is 10 s before it kills the process
+    stop_grace_period: 3m
+
+volumes:
+  etc:
+  var:

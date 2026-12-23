@@ -1,0 +1,74 @@
+FGT $ config 
+extension-controller    FortiGate controller configuration.
+system                  System operation configuration.
+ 
+FGT $ config config system 
+acme                              Configure ACME client.
+affinity-interrupt                Configure interrupt affinity.
+affinity-packet-redistribution    Configure packet redistribution.
+alias                             Configure alias command.
+app                               Configure application-control system settings.
+auto-scale                        Configure system auto-scaling.
+auto-script                       Configure auto script.
+central-management                Configure central management.
+cloud-service                     Configure system cloud service.
+console                           Configure console.
+custom-language                   Configure custom languages.
+ddns                              Configure DDNS.
+device-upgrade-exemptions         Configure device upgrade exemptions. Device will stop receiving upgrade notifications on the GUI.
+dns                               Configure DNS.
+dns-database                      Configure DNS databases.
+dns-server                        Configure DNS servers.
+dns64                             Configure DNS64.
+dscp-based-priority               Configure DSCP based priority table.
+external-resource                 Configure external resource.
+fips-cc                           Configure FIPS-CC mode.
+fortiguard                        Configure FortiGuard services.
+fsso-polling                      Configure Fortinet Single Sign On (FSSO) server.
+ftm-push                          Configure FortiToken Mobile push services.
+geoip-override                    Configure geographical location mapping for IP address(es) to override mappings from FortiGuard.
+global                            Configure global attributes.
+ha                                Configure HA.
+ha-monitor                        Configure HA monitor.
+ike                               Configure IKE global attributes.
+ipam                              Configure IP address management services.
+ips                               Configure IPS system settings.
+ips-urlfilter-dns                 Configure IPS URL filter DNS servers.
+ips-urlfilter-dns6                Configure IPS URL filter IPv6 DNS servers.
+ipv6-tunnel                       Configure IPv6/IPv4 in IPv6 tunnel.
+lldp                              Configure LLDP.
+netflow                           Configure NetFlow.
+ntp                               Configure system NTP information.
+object-tagging                    Configure object tagging.
+password-policy                   Configure password policy for locally defined administrator passwords and IPsec VPN pre-shared keys.
+password-policy-guest-admin       Configure the password policy for guest administrators.
+pcp-server                        Configure PCP server information.
+probe-response                    Configure system probe response.
+replacemsg                        Configure replacement message.
+replacemsg-group                  Configure replacement message groups.
+replacemsg-image                  Configure replacement message images.
+resource-limits                   Configure resource limits.
+sdn-connector                     Configure connection to SDN Connector.
+sdn-proxy                         Configure SDN proxy.
+sdn-vpn                           Configure public cloud VPN service.
+session-helper                    Configure session helper.
+session-ttl                       Configure global session TTL timers for this FortiGate.
+settings                          Configure VDOM settings.
+sflow                             Configure sFlow.
+sit-tunnel                        Configure IPv6 tunnel over IPv4.
+snmp                              Configure SNMP.
+speed-test-server                 Configure speed test server list.
+speed-test-setting                Configure speed test setting.
+ssh-config                        Configure SSH config.
+standalone-cluster                Configure FortiGate Session Life Support Protocol (FGSP) cluster attributes.
+storage                           Configure logical storage.
+switch-interface                  Configure software switch interfaces by grouping physical and WiFi interfaces.
+tos-based-priority                Configure Type of Service (ToS) based priority table to set network traffic priorities.
+vdom-exception                    Global configuration objects that can be configured independently across different ha peers for all VDOMs or for the defined VDOM scope.
+ 
+FGT $ config system xit
+
+command parse error before 'xit'
+Command fail. Return code 1
+
+FGT $ 

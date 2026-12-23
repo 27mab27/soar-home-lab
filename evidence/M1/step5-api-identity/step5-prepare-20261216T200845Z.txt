@@ -1,0 +1,69 @@
+M1 step 5 preparation, run 20261216T200845Z
+
+=== key pair for lab-ro
+  -rw-------  1 <account>  staff  411 Dec 16 23:06 ~/.ssh/lab_ro_ed25519
+  -rw-r--r--  1 <account>  staff   96 Dec 16 23:06 ~/.ssh/lab_ro_ed25519.pub
+  256 SHA256:kPTHAIhoGPUhv7mfV4Eg9xQGfY9IUaxVDTGMo0Rtpb4 lab-ro@soar-m1 (ED25519)
+
+=== P1 lab-pins parsing and the SSH anchor
+  HTTPS pins: (none)
+  ssh-host-key fgt.lab.internal: SHA256:DfzzFhrDmwLrhwZYd0/In43RqFVqAdVC0pj6/6p2t4c
+  first use (~/.ssh/known_hosts, 2026-12-07): SHA256:DfzzFhrDmwLrhwZYd0/In43RqFVqAdVC0pj6/6p2t4c
+  presented now (ssh-keyscan):                SHA256:DfzzFhrDmwLrhwZYd0/In43RqFVqAdVC0pj6/6p2t4c
+[P1] FAIL
+=== P2 lab-token without a terminal
+  lab-token set old </dev/null -> exit 2: lab-token: 'set old' needs a terminal: run it yourself in Terminal, not through a script or a pipe
+  lab-token set current </dev/null -> exit 2: lab-token: 'set current' needs a terminal: run it yourself in Terminal, not through a script or a pipe
+  lab-token delete old </dev/null -> exit 2: lab-token: 'delete old' needs a terminal: run it yourself in Terminal, not through a script or a pipe
+  lab-token status -> exit 0:
+  old      empty
+  current  empty
+[P2] PASS
+=== P3 wrong SSH host key
+  PinError: fgt.lab.internal presented an SSH host key that is not the one in <tmp>/p3-m_itkae1/lab-pins. Assume an impostor until proven otherwise.
+  ssh -v: 'Host key verification failed' present: True; user authentication started (key offered / service accept): False; exit 255
+  HTTPS connections opened by session_pin: 0
+[P3] PASS
+=== P4 no SSH host key in lab-pins
+  PinError: no ssh-host-key for fgt.lab.internal in <tmp>/tmptftuwr1p: refusing to connect without one
+[P4] PASS
+temporary files removed: True
+summary: P1 FAIL, P2 set old refused PASS, P2 set current refused PASS, P2 delete old refused PASS, P2 status PASS, P3 PASS, P4 PASS
+prepare tests exit=1
+
+=== tools/test_secret_path.py after the labtls changes
+[PASS] S1 static: labtls does not import lab_session or reference the unverified read; PinnedHTTPSConnection.connect() only uses pinned_socket()
+[PASS] S2 signature: read_fgt_clock_unverified takes 0 parameters; called with headers -> TypeError
+[PASS] D1 wrong pin, no fallback: PinError; server saw 1 connection(s), 0 bytes; token reached it: False
+[PASS] D2 no pin: PinError; server saw 0 connection(s), 0 bytes
+[PASS] D3 unverified read sends no secret: request line 'HEAD /login HTTP/1.1'; headers ['accept-encoding', 'host']; read ok
+temporary certificate folder deleted: True
+RESULT: pass
+test exit=0
+
+=== rerun after fixing the P1 parsing bug in the test script (Mac UTC 20:09:08)
+=== P1 lab-pins parsing and the SSH anchor
+  HTTPS pins: (none)
+  ssh-host-key fgt.lab.internal: SHA256:DfzzFhrDmwLrhwZYd0/In43RqFVqAdVC0pj6/6p2t4c
+  first use (~/.ssh/known_hosts, 2026-12-07): SHA256:DfzzFhrDmwLrhwZYd0/In43RqFVqAdVC0pj6/6p2t4c
+  presented now (ssh-keyscan):                SHA256:DfzzFhrDmwLrhwZYd0/In43RqFVqAdVC0pj6/6p2t4c
+[P1] PASS
+=== P2 lab-token without a terminal
+  lab-token set old </dev/null -> exit 2: lab-token: 'set old' needs a terminal: run it yourself in Terminal, not through a script or a pipe
+  lab-token set current </dev/null -> exit 2: lab-token: 'set current' needs a terminal: run it yourself in Terminal, not through a script or a pipe
+  lab-token delete old </dev/null -> exit 2: lab-token: 'delete old' needs a terminal: run it yourself in Terminal, not through a script or a pipe
+  lab-token status -> exit 0:
+  old      empty
+  current  empty
+[P2] PASS
+=== P3 wrong SSH host key
+  PinError: fgt.lab.internal presented an SSH host key that is not the one in <tmp>/p3-vgl2ke6w/lab-pins. Assume an impostor until proven otherwise.
+  ssh -v: 'Host key verification failed' present: True; user authentication started (key offered / service accept): False; exit 255
+  HTTPS connections opened by session_pin: 0
+[P3] PASS
+=== P4 no SSH host key in lab-pins
+  PinError: no ssh-host-key for fgt.lab.internal in <tmp>/tmp1auz_1v6: refusing to connect without one
+[P4] PASS
+temporary files removed: True
+summary: P1 PASS, P2 set old refused PASS, P2 set current refused PASS, P2 delete old refused PASS, P2 status PASS, P3 PASS, P4 PASS
+prepare tests exit=0

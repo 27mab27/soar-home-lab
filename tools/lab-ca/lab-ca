@@ -1,0 +1,3 @@
+#!/bin/bash
+# Lab certificate authority. See lab_ca.py and README.md in this folder.
+exec python3 -I "$(cd "$(dirname "$0")" && pwd)/lab_ca.py" "$@"

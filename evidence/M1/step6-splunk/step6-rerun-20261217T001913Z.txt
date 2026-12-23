@@ -1,0 +1,518 @@
+=== splunk-stop with the new judgement (Mac UTC 00:19:13)
+splunk-stop: m1-splunk exited unhealthy after 18 s; splunkd.log: "Shutdown complete in 9.068 seconds" (container exit code 143; 143 is the image's normal code after a stop signal)
+splunk-stop exit=0
+=== splunk-start (Mac UTC 00:19:32)
+splunk-start: 192.168.64.1 is on bridge100; docker compose up -d (~/Learning SOAR with hands-on labs/soar-home-lab/splunk/compose.yml)
+splunk-start:   Container m1-splunk-prep Recreate 
+splunk-start:    Container m1-splunk-prep Recreated 
+splunk-start:    Container m1-splunk Recreate 
+splunk-start:    Container m1-splunk Recreated 
+splunk-start:    Container m1-splunk-prep Starting 
+splunk-start:    Container m1-splunk-prep Started 
+splunk-start:    Container m1-splunk-prep Waiting 
+splunk-start:    Container m1-splunk-prep Exited 
+splunk-start:    Container m1-splunk Starting 
+splunk-start:    Container m1-splunk Started
+splunk-start: m1-splunk running starting (+1 s)
+splunk-start: m1-splunk running healthy (+81 s)
+splunk-start exit=0
+--- prep container: exited exit 0
+
+=== lab-session check (Mac UTC 00:20:54)
+check at Mac 00:20:55.12 UTC, tolerance 3 s
+  ok   FortiGate         +0.4 s   (HTTPS Date header, 1 s resolution; identity not verified, no secret sent)
+  ok   m1-attacker       -0.1 s   (guest agent, round trip 0.2 s)
+  FAIL m1-victim         +4.7 s   (guest agent, round trip 0.7 s)
+  ok   Splunk            +0.0 s   (container clock (Docker Desktop VM), docker exec round trip 0.1 s)
+RESULT: FAIL - clock off: m1-victim   (run: lab-session recover)
+check exit=1
+check failed: tests not run
+
+=== lab-session recover (Mac UTC 00:21:15) - check failed on m1-victim only
+recover: FortiGate within tolerance (+0.2 s), nothing to do
+recover: m1-attacker within tolerance (-0.4 s), nothing to do
+recover: m1-victim was off +4.7 s; set through the guest agent (exit 0)
+recover: Splunk within tolerance (+0.2 s), nothing to do
+
+check at Mac 00:21:17.69 UTC, tolerance 3 s
+  ok   FortiGate         +0.2 s   (HTTPS Date header, 1 s resolution; identity not verified, no secret sent)
+  ok   m1-attacker       +0.0 s   (guest agent, round trip 0.2 s)
+  ok   m1-victim         -0.0 s   (guest agent, round trip 0.1 s)
+  ok   Splunk            +0.2 s   (container clock (Docker Desktop VM), docker exec round trip 0.1 s)
+RESULT: pass
+recover exit=0 (it ends with a check)
+
+=== CFG effective configuration (btool --debug: which file wins), version, KV store, telemetry
+  VERSION=10.0.13  BUILD=38e81bf8ffc4  PRODUCT=splunk  PLATFORM=Linux-x86_64  
+  btool inputs [tcp://5514]:
+    apps/lab_m1/default/inputs.conf                         [tcp://5514]
+    system/default/inputs.conf                              _rcvbuf = 1572864
+    apps/lab_m1/default/inputs.conf                         connection_host = ip
+    apps/lab_m1/default/inputs.conf                         disabled = 0
+    system/default/inputs.conf                              host = $decideOnStartup
+    apps/lab_m1/default/inputs.conf                         index = lab_victim
+    apps/lab_m1/default/inputs.conf                         sourcetype = syslog
+  btool inputs [splunktcp://9997]:
+    system/local/inputs.conf                                [splunktcp://9997]
+    system/local/inputs.conf                                disabled = 1
+  btool inputs [http]:
+    apps/splunk_httpinput/local/inputs.conf                 [http]
+    apps/splunk_httpinput/default/inputs.conf               disabled = 1
+    apps/splunk_httpinput/default/inputs.conf               port = 8088
+  btool indexes [lab_victim]:
+    apps/lab_m1/default/indexes.conf                        [lab_victim]
+    system/default/indexes.conf                             assureUTF8 = false
+    system/default/indexes.conf                             bucketMerge.maxMergeSizeMB = 1000
+    system/default/indexes.conf                             bucketMerge.maxMergeTimeSpanSecs = 7776000
+    system/default/indexes.conf                             bucketMerge.minMergeSizeMB = 750
+    system/default/indexes.conf                             bucketMerging = false
+    system/default/indexes.conf                             bucketRebuildMemoryHint = auto
+    apps/lab_m1/default/indexes.conf                        coldPath = $SPLUNK_DB/lab_victim/colddb
+    system/default/indexes.conf                             coldPath.maxDataSizeMB = 0
+    system/default/indexes.conf                             coldToFrozenDir =
+    system/default/indexes.conf                             coldToFrozenScript =
+    system/default/indexes.conf                             compressRawdata = true
+    system/default/indexes.conf                             datatype = event
+    system/default/indexes.conf                             defaultDatabase = main
+    system/default/indexes.conf                             enableDataIntegrityControl = false
+    system/default/indexes.conf                             enableOnlineBucketRepair = true
+    system/default/indexes.conf                             enableRealtimeSearch = true
+    system/default/indexes.conf                             enableTsidxReduction = false
+    system/default/indexes.conf                             federated.dataset =
+    system/default/indexes.conf                             federated.provider =
+    system/default/indexes.conf                             fileSystemExecutorWorkers = 5
+    apps/lab_m1/default/indexes.conf                        frozenTimePeriodInSecs = 7776000
+    apps/lab_m1/default/indexes.conf                        homePath = $SPLUNK_DB/lab_victim/db
+    system/default/indexes.conf                             homePath.maxDataSizeMB = 0
+    system/default/indexes.conf                             hotBucketStreaming.deleteHotsAfterRestart = false
+    system/default/indexes.conf                             hotBucketStreaming.extraBucketBuildingCmdlineArgs =
+    system/default/indexes.conf                             hotBucketStreaming.removeRemoteSlicesOnRoll = false
+    system/default/indexes.conf                             hotBucketStreaming.reportStatus = false
+    system/default/indexes.conf                             hotBucketStreaming.sendSlices = false
+    system/default/indexes.conf                             hotBucketTimeRefreshInterval = 10
+    system/default/indexes.conf                             indexThreads = auto
+    system/default/indexes.conf                             journalCompression = zstd
+    system/default/indexes.conf                             maxBloomBackfillBucketAge = 30d
+    system/default/indexes.conf                             maxBucketSizeCacheEntries = 0
+    system/default/indexes.conf                             maxConcurrentOptimizes = 6
+    system/default/indexes.conf                             maxDataSize = auto
+    system/default/indexes.conf                             maxGlobalDataSizeMB = 0
+    system/default/indexes.conf                             maxGlobalRawDataSizeMB = 0
+    system/default/indexes.conf                             maxHotBuckets = auto
+    system/default/indexes.conf                             maxHotIdleSecs = 0
+    system/default/indexes.conf                             maxHotSpanSecs = 7776000
+    system/default/indexes.conf                             maxMemMB = 5
+    system/default/indexes.conf                             maxMetaEntries = 1000000
+    system/default/indexes.conf                             maxRunningProcessGroups = auto
+    system/default/indexes.conf                             maxRunningProcessGroupsLowPriority = 1
+    system/default/indexes.conf                             maxTimeUnreplicatedNoAcks = 300
+    system/default/indexes.conf                             maxTimeUnreplicatedWithAcks = 60
+    apps/lab_m1/default/indexes.conf                        maxTotalDataSizeMB = 2048
+    system/default/indexes.conf                             maxWarmDBCount = 300
+    system/default/indexes.conf                             memPoolMB = auto
+    system/default/indexes.conf                             metric.compressionBlockSize = 1024
+    system/default/indexes.conf                             metric.enableFloatingPointCompression = true
+    system/default/indexes.conf                             metric.maxHotBuckets = auto
+    system/default/indexes.conf                             metric.splitByIndexKeys =
+    system/default/indexes.conf                             metric.stubOutRawdataJournal = true
+    system/default/indexes.conf                             metric.timestampResolution = s
+    system/default/indexes.conf                             metric.tsidxTargetSizeMB = 1500
+    system/default/indexes.conf                             minHotIdleSecsBeforeForceRoll = auto
+    system/default/indexes.conf                             minRawFileSyncSecs = disable
+    system/default/indexes.conf                             minStreamGroupQueueSize = 2000
+    system/default/indexes.conf                             partialServiceMetaPeriod = 0
+    system/default/indexes.conf                             processTrackerServiceInterval = 1
+    system/default/indexes.conf                             quarantineFutureSecs = 2592000
+    system/default/indexes.conf                             quarantinePastSecs = 77760000
+    system/default/indexes.conf                             rawChunkSizeBytes = 131072
+    system/default/indexes.conf                             repFactor = 0
+    system/default/indexes.conf                             rotatePeriodInSecs = 60
+    system/default/indexes.conf                             rtRouterQueueSize = 10000
+    system/default/indexes.conf                             rtRouterThreads = 0
+    system/default/indexes.conf                             selfStorageThreads = 2
+    system/default/indexes.conf                             serviceInactiveIndexesPeriod = 60
+    system/default/indexes.conf                             serviceMetaPeriod = 25
+    system/default/indexes.conf                             serviceOnlyAsNeeded = true
+    system/default/indexes.conf                             serviceSubtaskTimingPeriod = 30
+    system/default/indexes.conf                             splitByIndexKeys =
+    system/default/indexes.conf                             streamingTargetTsidxSyncPeriodMsec = 5000
+    system/default/indexes.conf                             suppressBannerList =
+    system/default/indexes.conf                             suspendHotRollByDeleteQuery = false
+    system/default/indexes.conf                             sync = 0
+    system/default/indexes.conf                             syncMeta = true
+    apps/lab_m1/default/indexes.conf                        thawedPath = $SPLUNK_DB/lab_victim/thaweddb
+    system/default/indexes.conf                             throttleCheckPeriod = 15
+    system/default/indexes.conf                             timePeriodInSecBeforeTsidxReduction = 604800
+    system/default/indexes.conf                             tsidxDedupPostingsListMaxTermsLimit = 8388608
+    system/default/indexes.conf                             tsidxReductionCheckPeriodInSec = 600
+    system/default/indexes.conf                             tsidxTargetSizeMB = 1500
+    system/default/indexes.conf                             tsidxWritingLevel = 3
+    system/default/indexes.conf                             tstatsHomePath = volume:_splunk_summaries/$_index_name/datamodel_summary
+    system/default/indexes.conf                             waitPeriodInSecsForManifestWrite = 60
+    system/default/indexes.conf                             warmToColdScript =
+    system/default/indexes.conf                             zstdCompressionStrategy = 2
+  btool server [sslConfig]:
+    apps/lab_m1/default/server.conf                         [sslConfig]
+    apps/lab_m1/default/server.conf                         serverCert = $SPLUNK_HOME/etc/auth/lab_server.pem
+    system/local/server.conf                                sslPassword = <set, not shown>
+    apps/lab_m1/default/server.conf                         sslVersions = tls1.2
+    apps/lab_m1/default/server.conf                         sslVersionsForClient = tls1.2
+  btool server [dataplaneSslConfig]:
+    system/default/server.conf                              [dataplaneSslConfig]
+    system/default/server.conf                              certDPCreateScript = $SPLUNK_HOME/bin/splunk, createssl, server-cert-dp
+    system/default/server.conf                              serverCertDataplane = $SPLUNK_HOME/etc/auth/server_dp.pem
+  btool web [settings]:
+    apps/lab_m1/default/web.conf                            [settings]
+    apps/lab_m1/default/web.conf                            enableSplunkWebSSL = true
+    apps/lab_m1/default/web.conf                            privKeyPath = /opt/lab-tls/key.pem
+    apps/lab_m1/default/web.conf                            serverCert = /opt/lab-tls/cert.pem
+    apps/lab_m1/default/web.conf                            sslVersions = tls1.2
+    apps/lab_m1/default/web.conf                            updateCheckerBaseURL = 0
+  btool telemetry [general]:
+  etc/auth certificate files (owner mode bytes name):
+    splunk 400 3144 lab_server.pem
+    splunk 600 3046 dp_ca.pem
+    splunk 600 4092 server_dp.pem
+    stat: cannot statx 'server.pem': No such file or directory
+  btool app [install] in the splunk_instrumentation app context:
+    apps/splunk_instrumentation/local/app.conf   [install]
+    apps/splunk_instrumentation/local/app.conf   state = disabled
+  REST apps/local/splunk_instrumentation HTTP 200: disabled=True
+  REST telemetry/general (the app's own endpoint) HTTP 404
+  enabled scheduled searches of splunk_instrumentation: HTTP 404, 1 ['unreadable']
+  KV store HTTP 503: {"messages":[{"type":"ERROR","text":"KVStore is unavailable."}]}
+  mongod processes in the container: none
+  Splunk messages (bulletin) HTTP 200: 0
+  splunkd health report HTTP 200: overall=green; not green: 0
+[CFG D1 usage reporting off] FAIL
+[CFG D2 KV store disabled] FAIL
+[CFG health clean] PASS
+
+=== S1 TLS on 8000 and 8089 (connect to 127.0.0.1, verify the name)
+  8000 lab root + splunk.lab.internal: OK  TLSv1.2 ECDHE-RSA-AES256-GCM-SHA384  CN=splunk.lab.internal serial=0a8d2c1ca4f3169757d63db9cfebbfb2
+  8000 system trust (no lab root): refused: unable to get local issuer certificate
+  8000 lab root + wrong name fgt.lab.internal: refused: Hostname mismatch, certificate is not valid for 'fgt.lab.internal'.
+  8000 lab root + wrong name localhost: refused: Hostname mismatch, certificate is not valid for 'localhost'.
+  8000 openssl -tls1    -> refused (403E390502000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer)
+  8000 openssl -tls1_1  -> refused (401ECF0002000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer)
+  8000 openssl -tls1_2  -> handshake TLSv1.2 ECDHE-RSA-AES256-GCM-SHA384
+  8000 openssl -tls1_3  -> refused (40EE320402000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer)
+  8089 lab root + splunk.lab.internal: OK  TLSv1.2 ECDHE-RSA-AES256-GCM-SHA384  CN=splunk.lab.internal serial=0a8d2c1ca4f3169757d63db9cfebbfb2
+  8089 system trust (no lab root): refused: unable to get local issuer certificate
+  8089 lab root + wrong name fgt.lab.internal: refused: Hostname mismatch, certificate is not valid for 'fgt.lab.internal'.
+  8089 lab root + wrong name localhost: refused: Hostname mismatch, certificate is not valid for 'localhost'.
+  8089 openssl -tls1    -> refused (40FEF60402000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer)
+  8089 openssl -tls1_1  -> refused (40BEFF0402000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer)
+  8089 openssl -tls1_2  -> handshake TLSv1.2 ECDHE-RSA-AES256-GCM-SHA384
+  8089 openssl -tls1_3  -> refused (407E930202000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer)
+[S1 TLS] PASS
+
+=== S2 ports
+  Mac IPv4 addresses: 127.0.0.1 (lo0), <hotspot-address> (en0), <tunnel-address> (utun5), 192.168.64.1 (bridge100)
+  docker port: 5514/tcp -> 192.168.64.1:5514 | 8000/tcp -> 127.0.0.1:8000 | 8089/tcp -> 127.0.0.1:8089
+  from the Mac (TCP connect, 2 s):    8000   8089   5514   8088   9997   8065   8191   9887
+    127.0.0.1       lo0                 open   open      -      -      -      -      -      -
+    <hotspot-address>   en0                    -      -      -      -      -      -      -      -
+    <tunnel-address>     utun5                  -      -      -      -      -      -      -      -
+    192.168.64.1    bridge100              -      -   open      -      -      -      -      -
+    ::1             lo0                    -      -      -      -      -      -      -      -
+  listening inside the container: [5514, 8000, 8065, 8089, 8194, 35155, 35487, 35797, 36951, 37653, 38025, 39279, 39999, 40767, 41093, 43631, 46583]
+  8088 and 9997 not listening inside the container: True
+  from m1-victim to 192.168.64.1 (exit code: 0 = connected, 1 = refused, 124 = timeout): 5514=0, 8000=124, 8089=124, 8088=124, 9997=124
+[S2 ports] PASS
+
+=== S3 real path: m1-victim -> FortiGate (NAT) -> 192.168.64.1:5514 -> Splunk
+  sent at Mac 00:21:38 UTC (guest agent round trip 0.1 s): sent 0
+  line: <13>Dec 17 00:21:38 m1-victim lab-s3: M1S3-d7fc0b3902a6 test line from the victim
+  found by search after 2.3 s; _indextime - sent = -0.3 s
+    index        lab_victim
+    host         m1-victim
+    source       tcp:5514
+    sourcetype   syslog
+    _time        2026-12-17 00:21:38.000 GMT  (2026-12-17 00:21:38.000 GMT UTC)
+    _indextime   1797466898  (00:21:38 UTC)
+    splunk_server m1-splunk
+    _raw         <13>Dec 17 00:21:38 m1-victim lab-s3: M1S3-d7fc0b3902a6 test line from the victim
+[S3 real path] PASS
+
+=== S4 origin limit: a fake 'Failed password' line sent from the Mac to 192.168.64.1:5514
+  sent at Mac 00:21:40 UTC: <38>Dec 17 00:21:40 m1-victim sshd[4242]: Failed password for root from 10.77.10.10 port 50000 ssh2 M1S4-968ef79221a7
+  found after 0.1 s
+  field                 S3 real (victim)                         S4 fake (Mac)
+  _kv                   1                                        1
+  host                  m1-victim                                m1-victim
+  index                 lab_victim                               lab_victim
+  pid                   None                                     4242   <-- differs
+  process               lab-s3                                   sshd   <-- differs
+  source                tcp:5514                                 tcp:5514
+  sourcetype            syslog                                   syslog
+  splunk_server         m1-splunk                                m1-splunk
+  timeendpos            20                                       20
+  timestartpos          4                                        4
+  fields that differ (besides time and message text): ['pid', 'process']
+[S4 recorded] PASS: host is the SAME: Splunk cannot tell them apart by host
+  S4b sender address as the container sees it (held-open TCP connection to 5514, /proc/net/tcp):
+    from the Mac:                                     ['192.168.65.1:57590']
+    from m1-victim (through the FortiGate NAT):     ['192.168.65.1:46268']
+    Splunk's connection_host=ip would record the address above, but sourcetype=syslog sets host from the line's header
+
+=== S6 secrets
+  login admin:changeme -> HTTP 401
+  login admin:admin -> HTTP 401
+  login admin:<empty> -> HTTP 401
+  login admin:<Keychain password> -> HTTP 200
+  repo (incl. .git, compose.yml, the lab app): password, key or any PRIVATE KEY block: 0 hits []
+  image (fresh container from the pinned image, as root, patterns on stdin): grep exit 1 (1 = no match), files: none, errors: 0
+  docker inspect Config.Env has SPLUNK_PASSWORD: True; equals the Keychain value: True (expected; value not shown)
+  docker logs contain the password: False
+[S6 secrets] PASS
+
+=== S5 persistence: remove the container (not the volumes), recreate
+  container before: 152f1a4adf39... created 2026-12-17T00:19:32.784723012Z
+  docker compose rm --stop --force splunk: Going to remove m1-splunk |  Container m1-splunk Stopping  |  Container m1-splunk Stopped  |  Container m1-splunk Removing  |  Container m1-splunk Removed
+  container now: absent
+  volumes still present: ['m1-splunk_etc', 'm1-splunk_var']
+S5 recreate: 192.168.64.1 is on bridge100; docker compose up -d (~/Learning SOAR with hands-on labs/soar-home-lab/splunk/compose.yml)
+S5 recreate:   Container m1-splunk Creating 
+S5 recreate:    Container m1-splunk Created 
+S5 recreate:    Container m1-splunk-prep Starting 
+S5 recreate:    Container m1-splunk-prep Started 
+S5 recreate:    Container m1-splunk-prep Waiting 
+S5 recreate:    Container m1-splunk-prep Exited 
+S5 recreate:    Container m1-splunk Starting 
+S5 recreate:    Container m1-splunk Started
+S5 recreate: m1-splunk running starting (+1 s)
+S5 recreate: m1-splunk running healthy (+81 s)
+  splunk-start exit 0 after 82 s
+  container after: 560e9ddf0e80... created 2026-12-17T00:22:08.147376334Z (new: True)
+  S3 event M1S3-d7fc0b3902a6 still searchable: True
+  Keychain password: HTTP 200; 'changeme': HTTP 401
+  index lab_victim: HTTP 200; licences: [('Splunk Developer Personal License DO NOT DISTRIBUTE', 'enterprise'), ('Splunk Forwarder', 'forwarder'), ('Splunk Free', 'free')]
+  8089 still presents the lab certificate, serial 0a8d2c1ca4f3169757d63db9cfebbfb2
+  image task 'Hash the password': task not in log
+  image task 'Generate user-seed.conf (Linux)': task not in log
+  image task 'Apply admin password': task not in log
+[S5 persistence] PASS
+
+summary: CFG D1 usage reporting off FAIL, CFG D2 KV store disabled FAIL, CFG health clean PASS, S1 TLS PASS, S2 ports PASS, S3 real path PASS, S4 recorded PASS, S6 secrets PASS, S5 persistence PASS
+tests exit=0
+
+=== R1 last, everything running (Mac UTC 00:23:29)
+=== R1 memory with everything running
+  Mac physical: 16 GB
+  used (app 4.17 + wired 2.36 + compressed 6.45) = 12.98 GB; file cache 2.31 GB; free 0.07 GB
+  System-wide memory free percentage: 42%
+  RSS UTM app: 0.01 GB
+  RSS UTM/QEMU VMs: 0.15 GB
+  RSS Docker Desktop app: 0.48 GB
+  RSS Virtualization (Docker VM and others): 4.02 GB
+  docker stats: m1-splunk 1.239GiB / 3GiB | virustotal_v3_1-1-0.1.x97yo3oamywyuqlqys78uhows 33.51MiB / 5.783GiB | shuffle-ai_1-1-0.1.o5oyy2zmzt50f5g6ldry5juex 35.98MiB / 5.783GiB | shuffle-tools_1-2-0.1.9h6ua9gpj72udr76pokmqpdbv 82.48MiB / 5.783GiB | http_1-4-0.1.pwgcskgc4w0dpxadhx9c83y6m 29.38MiB / 5.783GiB | shuffle-subflow_1-1-0.1.u76y4xvpgjnppc8mjf0vk3okd 31.11MiB / 5.783GiB | email_1-3-0.1.97sloi3zw6gpklfu062jcp5z2 35.88MiB / 5.783GiB | shuffle-workers.1.jvkny2ana9yu80vqjwbd65ls1 18.18MiB / 5.783GiB | shufflehealthcheck_1-1-0.1.7toq6hkqr9aoaz63xtjawpmab 36.44MiB / 5.783GiB
+  inside m1-splunk, largest processes (RSS): splunkd 295 MB, spl-lang-server 177 MB, compsup 152 MB, spotlight-colle 151 MB, splunkd 108 MB, cmp-orchestrato 102 MB, splunkd 99 MB, python3.9 89 MB
+[R1 memory under 12 GB] FAIL: 12.98 GB used
+
+summary: R1 memory under 12 GB FAIL
+R1 exit=0
+--- Mac top 12 by memory
+COMMAND          MEM  
+com.apple.Virtua 6159M
+QEMULauncher     1921M
+Brave Browser He 1038M
+QEMULauncher     1000M
+QEMULauncher     996M 
+Brave Browser He 730M 
+WindowServer     593M 
+Brave Browser He 483M 
+Brave Browser He 416M 
+Brave Browser He 397M 
+Discord Helper ( 391M 
+Brave Browser He 387M 
+
+=== CFG RE-RUN after fixing MY test criteria (Mac UTC 00:24:53): D1's saved-search query had two '?' (non-JSON reply, counted as 'unreadable'); D2 expected a 'disabled' flag, but a disabled KV store answers 503 'KVStore is unavailable'. Splunk config unchanged since the run above. R1 rerun with a lab/other split.
+check at Mac 00:24:54.88 UTC, tolerance 3 s
+  ok   FortiGate         +0.6 s   (HTTPS Date header, 1 s resolution; identity not verified, no secret sent)
+  ok   m1-attacker       +0.1 s   (guest agent, round trip 0.2 s)
+  ok   m1-victim         -0.2 s   (guest agent, round trip 0.7 s)
+  ok   Splunk            +0.0 s   (container clock (Docker Desktop VM), docker exec round trip 0.1 s)
+RESULT: pass
+check exit=0
+=== CFG effective configuration (btool --debug: which file wins), version, KV store, telemetry
+  VERSION=10.0.13  BUILD=38e81bf8ffc4  PRODUCT=splunk  PLATFORM=Linux-x86_64  
+  btool inputs [tcp://5514]:
+    apps/lab_m1/default/inputs.conf                         [tcp://5514]
+    system/default/inputs.conf                              _rcvbuf = 1572864
+    apps/lab_m1/default/inputs.conf                         connection_host = ip
+    apps/lab_m1/default/inputs.conf                         disabled = 0
+    system/default/inputs.conf                              host = $decideOnStartup
+    apps/lab_m1/default/inputs.conf                         index = lab_victim
+    apps/lab_m1/default/inputs.conf                         sourcetype = syslog
+  btool inputs [splunktcp://9997]:
+    system/local/inputs.conf                                [splunktcp://9997]
+    system/local/inputs.conf                                disabled = 1
+  btool inputs [http]:
+    apps/splunk_httpinput/local/inputs.conf                 [http]
+    apps/splunk_httpinput/default/inputs.conf               disabled = 1
+    apps/splunk_httpinput/default/inputs.conf               port = 8088
+  btool indexes [lab_victim]:
+    apps/lab_m1/default/indexes.conf                        [lab_victim]
+    system/default/indexes.conf                             assureUTF8 = false
+    system/default/indexes.conf                             bucketMerge.maxMergeSizeMB = 1000
+    system/default/indexes.conf                             bucketMerge.maxMergeTimeSpanSecs = 7776000
+    system/default/indexes.conf                             bucketMerge.minMergeSizeMB = 750
+    system/default/indexes.conf                             bucketMerging = false
+    system/default/indexes.conf                             bucketRebuildMemoryHint = auto
+    apps/lab_m1/default/indexes.conf                        coldPath = $SPLUNK_DB/lab_victim/colddb
+    system/default/indexes.conf                             coldPath.maxDataSizeMB = 0
+    system/default/indexes.conf                             coldToFrozenDir =
+    system/default/indexes.conf                             coldToFrozenScript =
+    system/default/indexes.conf                             compressRawdata = true
+    system/default/indexes.conf                             datatype = event
+    system/default/indexes.conf                             defaultDatabase = main
+    system/default/indexes.conf                             enableDataIntegrityControl = false
+    system/default/indexes.conf                             enableOnlineBucketRepair = true
+    system/default/indexes.conf                             enableRealtimeSearch = true
+    system/default/indexes.conf                             enableTsidxReduction = false
+    system/default/indexes.conf                             federated.dataset =
+    system/default/indexes.conf                             federated.provider =
+    system/default/indexes.conf                             fileSystemExecutorWorkers = 5
+    apps/lab_m1/default/indexes.conf                        frozenTimePeriodInSecs = 7776000
+    apps/lab_m1/default/indexes.conf                        homePath = $SPLUNK_DB/lab_victim/db
+    system/default/indexes.conf                             homePath.maxDataSizeMB = 0
+    system/default/indexes.conf                             hotBucketStreaming.deleteHotsAfterRestart = false
+    system/default/indexes.conf                             hotBucketStreaming.extraBucketBuildingCmdlineArgs =
+    system/default/indexes.conf                             hotBucketStreaming.removeRemoteSlicesOnRoll = false
+    system/default/indexes.conf                             hotBucketStreaming.reportStatus = false
+    system/default/indexes.conf                             hotBucketStreaming.sendSlices = false
+    system/default/indexes.conf                             hotBucketTimeRefreshInterval = 10
+    system/default/indexes.conf                             indexThreads = auto
+    system/default/indexes.conf                             journalCompression = zstd
+    system/default/indexes.conf                             maxBloomBackfillBucketAge = 30d
+    system/default/indexes.conf                             maxBucketSizeCacheEntries = 0
+    system/default/indexes.conf                             maxConcurrentOptimizes = 6
+    system/default/indexes.conf                             maxDataSize = auto
+    system/default/indexes.conf                             maxGlobalDataSizeMB = 0
+    system/default/indexes.conf                             maxGlobalRawDataSizeMB = 0
+    system/default/indexes.conf                             maxHotBuckets = auto
+    system/default/indexes.conf                             maxHotIdleSecs = 0
+    system/default/indexes.conf                             maxHotSpanSecs = 7776000
+    system/default/indexes.conf                             maxMemMB = 5
+    system/default/indexes.conf                             maxMetaEntries = 1000000
+    system/default/indexes.conf                             maxRunningProcessGroups = auto
+    system/default/indexes.conf                             maxRunningProcessGroupsLowPriority = 1
+    system/default/indexes.conf                             maxTimeUnreplicatedNoAcks = 300
+    system/default/indexes.conf                             maxTimeUnreplicatedWithAcks = 60
+    apps/lab_m1/default/indexes.conf                        maxTotalDataSizeMB = 2048
+    system/default/indexes.conf                             maxWarmDBCount = 300
+    system/default/indexes.conf                             memPoolMB = auto
+    system/default/indexes.conf                             metric.compressionBlockSize = 1024
+    system/default/indexes.conf                             metric.enableFloatingPointCompression = true
+    system/default/indexes.conf                             metric.maxHotBuckets = auto
+    system/default/indexes.conf                             metric.splitByIndexKeys =
+    system/default/indexes.conf                             metric.stubOutRawdataJournal = true
+    system/default/indexes.conf                             metric.timestampResolution = s
+    system/default/indexes.conf                             metric.tsidxTargetSizeMB = 1500
+    system/default/indexes.conf                             minHotIdleSecsBeforeForceRoll = auto
+    system/default/indexes.conf                             minRawFileSyncSecs = disable
+    system/default/indexes.conf                             minStreamGroupQueueSize = 2000
+    system/default/indexes.conf                             partialServiceMetaPeriod = 0
+    system/default/indexes.conf                             processTrackerServiceInterval = 1
+    system/default/indexes.conf                             quarantineFutureSecs = 2592000
+    system/default/indexes.conf                             quarantinePastSecs = 77760000
+    system/default/indexes.conf                             rawChunkSizeBytes = 131072
+    system/default/indexes.conf                             repFactor = 0
+    system/default/indexes.conf                             rotatePeriodInSecs = 60
+    system/default/indexes.conf                             rtRouterQueueSize = 10000
+    system/default/indexes.conf                             rtRouterThreads = 0
+    system/default/indexes.conf                             selfStorageThreads = 2
+    system/default/indexes.conf                             serviceInactiveIndexesPeriod = 60
+    system/default/indexes.conf                             serviceMetaPeriod = 25
+    system/default/indexes.conf                             serviceOnlyAsNeeded = true
+    system/default/indexes.conf                             serviceSubtaskTimingPeriod = 30
+    system/default/indexes.conf                             splitByIndexKeys =
+    system/default/indexes.conf                             streamingTargetTsidxSyncPeriodMsec = 5000
+    system/default/indexes.conf                             suppressBannerList =
+    system/default/indexes.conf                             suspendHotRollByDeleteQuery = false
+    system/default/indexes.conf                             sync = 0
+    system/default/indexes.conf                             syncMeta = true
+    apps/lab_m1/default/indexes.conf                        thawedPath = $SPLUNK_DB/lab_victim/thaweddb
+    system/default/indexes.conf                             throttleCheckPeriod = 15
+    system/default/indexes.conf                             timePeriodInSecBeforeTsidxReduction = 604800
+    system/default/indexes.conf                             tsidxDedupPostingsListMaxTermsLimit = 8388608
+    system/default/indexes.conf                             tsidxReductionCheckPeriodInSec = 600
+    system/default/indexes.conf                             tsidxTargetSizeMB = 1500
+    system/default/indexes.conf                             tsidxWritingLevel = 3
+    system/default/indexes.conf                             tstatsHomePath = volume:_splunk_summaries/$_index_name/datamodel_summary
+    system/default/indexes.conf                             waitPeriodInSecsForManifestWrite = 60
+    system/default/indexes.conf                             warmToColdScript =
+    system/default/indexes.conf                             zstdCompressionStrategy = 2
+  btool server [sslConfig]:
+    apps/lab_m1/default/server.conf                         [sslConfig]
+    apps/lab_m1/default/server.conf                         serverCert = $SPLUNK_HOME/etc/auth/lab_server.pem
+    system/local/server.conf                                sslPassword = <set, not shown>
+    apps/lab_m1/default/server.conf                         sslVersions = tls1.2
+    apps/lab_m1/default/server.conf                         sslVersionsForClient = tls1.2
+  btool server [dataplaneSslConfig]:
+    system/default/server.conf                              [dataplaneSslConfig]
+    system/default/server.conf                              certDPCreateScript = $SPLUNK_HOME/bin/splunk, createssl, server-cert-dp
+    system/default/server.conf                              serverCertDataplane = $SPLUNK_HOME/etc/auth/server_dp.pem
+  btool web [settings]:
+    apps/lab_m1/default/web.conf                            [settings]
+    apps/lab_m1/default/web.conf                            enableSplunkWebSSL = true
+    apps/lab_m1/default/web.conf                            privKeyPath = /opt/lab-tls/key.pem
+    apps/lab_m1/default/web.conf                            serverCert = /opt/lab-tls/cert.pem
+    apps/lab_m1/default/web.conf                            sslVersions = tls1.2
+    apps/lab_m1/default/web.conf                            updateCheckerBaseURL = 0
+  btool telemetry [general]:
+  etc/auth certificate files (owner mode bytes name):
+    splunk 400 3144 lab_server.pem
+    splunk 600 3046 dp_ca.pem
+    splunk 600 4088 server_dp.pem
+    stat: cannot statx 'server.pem': No such file or directory
+  btool app [install] in the splunk_instrumentation app context:
+    apps/splunk_instrumentation/local/app.conf   [install]
+    apps/splunk_instrumentation/local/app.conf   state = disabled
+  REST apps/local/splunk_instrumentation HTTP 200: disabled=True
+  REST telemetry/general (the app's own endpoint) HTTP 404
+  enabled scheduled searches from splunk_instrumentation (all apps listed): HTTP 200, 0 []
+    apps/lab_m1/default/server.conf [kvstore]
+    apps/lab_m1/default/server.conf disabled = true
+  REST kvstore/status HTTP 503: {"messages":[{"type":"ERROR","text":"KVStore is unavailable."}]}
+  REST server/info kvStoreStatus: unavailable
+  mongod processes in the container: none
+  'Starting mongod' lines in splunkd.log since splunkd's last start: 0
+  Splunk messages (bulletin) HTTP 200: 0
+  splunkd health report HTTP 200: overall=green; not green: 0
+[CFG D1 usage reporting off] PASS
+[CFG D2 KV store disabled] PASS
+[CFG health clean] PASS
+
+=== R1 memory with everything running
+  Mac physical: 16 GB
+  used (app 3.70 + wired 2.38 + compressed 7.14) = 13.22 GB; file cache 2.07 GB; free 0.07 GB
+  System-wide memory free percentage: 37%
+  RSS UTM app: 0.02 GB
+  RSS UTM/QEMU VMs: 0.21 GB
+  RSS Docker Desktop app: 0.47 GB
+  RSS Virtualization (Docker VM and others): 1.45 GB
+  docker stats: m1-splunk 1.406GiB / 3GiB | virustotal_v3_1-1-0.1.x97yo3oamywyuqlqys78uhows 33.51MiB / 5.783GiB | shuffle-ai_1-1-0.1.o5oyy2zmzt50f5g6ldry5juex 35.98MiB / 5.783GiB | shuffle-tools_1-2-0.1.9h6ua9gpj72udr76pokmqpdbv 82.48MiB / 5.783GiB | http_1-4-0.1.pwgcskgc4w0dpxadhx9c83y6m 29.38MiB / 5.783GiB | shuffle-subflow_1-1-0.1.u76y4xvpgjnppc8mjf0vk3okd 31.11MiB / 5.783GiB | email_1-3-0.1.97sloi3zw6gpklfu062jcp5z2 35.88MiB / 5.783GiB | shuffle-workers.1.jvkny2ana9yu80vqjwbd65ls1 17.93MiB / 5.783GiB | shufflehealthcheck_1-1-0.1.7toq6hkqr9aoaz63xtjawpmab 36.44MiB / 5.783GiB
+  inside m1-splunk, largest processes (RSS): splunkd 301 MB, spl-lang-server 168 MB, spotlight-colle 158 MB, compsup 154 MB, splunkd 119 MB, cmp-orchestrato 106 MB, splunkd 99 MB, python3.9 88 MB
+[R1 memory under 12 GB] FAIL: 13.22 GB used
+
+summary: CFG D1 usage reporting off PASS, CFG D2 KV store disabled PASS, CFG health clean PASS, R1 memory under 12 GB FAIL
+tests exit=0
+
+=== R1 again with the lab/other split from top (Mac UTC 00:25:15)
+=== R1 memory with everything running
+  Mac physical: 16 GB
+  used (app 3.78 + wired 2.47 + compressed 6.96) = 13.21 GB; file cache 2.07 GB; free 0.07 GB
+  System-wide memory free percentage: 38%
+  RSS UTM app: 0.01 GB
+  RSS UTM/QEMU VMs: 0.18 GB
+  RSS Docker Desktop app: 0.43 GB
+  RSS Virtualization (Docker VM and others): 2.05 GB
+  docker stats: m1-splunk 1.409GiB / 3GiB | virustotal_v3_1-1-0.1.x97yo3oamywyuqlqys78uhows 33.51MiB / 5.783GiB | shuffle-ai_1-1-0.1.o5oyy2zmzt50f5g6ldry5juex 35.98MiB / 5.783GiB | shuffle-tools_1-2-0.1.9h6ua9gpj72udr76pokmqpdbv 82.48MiB / 5.783GiB | http_1-4-0.1.pwgcskgc4w0dpxadhx9c83y6m 29.38MiB / 5.783GiB | shuffle-subflow_1-1-0.1.u76y4xvpgjnppc8mjf0vk3okd 31.11MiB / 5.783GiB | email_1-3-0.1.97sloi3zw6gpklfu062jcp5z2 35.88MiB / 5.783GiB | shuffle-workers.1.jvkny2ana9yu80vqjwbd65ls1 17.93MiB / 5.783GiB | shufflehealthcheck_1-1-0.1.7toq6hkqr9aoaz63xtjawpmab 36.44MiB / 5.783GiB
+  inside m1-splunk, largest processes (RSS): splunkd 306 MB, spl-lang-server 167 MB, spotlight-colle 160 MB, compsup 154 MB, splunkd 119 MB, cmp-orchestrato 107 MB, splunkd 99 MB, python3.9 88 MB
+  top MEM (incl. compressed): lab processes 10.26 GB [com.apple.Virtualization.Vir 6.01, QEMULauncher 1.88, QEMULauncher 0.98, QEMULauncher 0.97, com.docker.backend 0.14, Docker Desktop Helper (Rende 0.11, UTM 0.08, Docker Desktop 0.08]; all other processes 14.54 GB
+[R1 memory under 12 GB] FAIL: 13.21 GB used
+
+summary: R1 memory under 12 GB FAIL
+R1 exit=0

@@ -1,0 +1,4 @@
+# Export everything in this app to the whole system, so its index, input and TLS settings apply globally.
+[]
+access = read : [ * ], write : [ admin ]
+export = system

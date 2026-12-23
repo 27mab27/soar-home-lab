@@ -1,0 +1,22 @@
+K4 revised, run 20261208T144045Z (UTC) as lab-ops from the Mac
+FGT $ show firewall policy
+Unknown action 0
+
+FGT $ config firewall address
+
+command parse error before 'firewall'
+Command fail. Return code 1
+
+FGT $ edit "k4_probe"
+Unknown action 0
+
+FGT $ set subnet 10.99.99.99 255.255.255.255
+Unknown action 0
+
+FGT $ next
+Unknown action 0
+
+FGT $ end
+Unknown action 0
+
+FGT $ exit

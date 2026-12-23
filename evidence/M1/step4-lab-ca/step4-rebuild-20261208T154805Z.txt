@@ -1,0 +1,149 @@
+M1 step 4 rebuild with name constraints, run 20261208T154805Z
+
+=== 1. old root and certificates, before destruction
+old root serial 676f0a85f4a798bddae7f25214a6682bca337ca5, sha256 60:C6:29:B5:6D:F9:08:68:10:D8:C1:E3:27:B2:73:07:EE:E5:9D:A4:99:57:1E:3F:77:85:17:C7:C5:6D:7A:5A, no name constraints
+old fgt.lab.internal: serial 183f51525fdfd57daf8e703aa5193331
+old splunk.lab.internal: serial 4b9104dfbaa8833a23ac3110b0bc3a22
+
+=== 2. destroy old root key + certificate, both old certificates + keys, old Keychain item
+deleted ~/VMs/lab-ca/root/root.key: GONE
+deleted ~/VMs/lab-ca/root/root.crt: GONE
+deleted ~/VMs/lab-ca/issued/fgt.lab.internal/key.pem: GONE
+deleted ~/VMs/lab-ca/issued/fgt.lab.internal/cert.pem: GONE
+deleted ~/VMs/lab-ca/issued/splunk.lab.internal/key.pem: GONE
+deleted ~/VMs/lab-ca/issued/splunk.lab.internal/cert.pem: GONE
+Keychain item soar-lab-ca-root-key: removed
+
+=== 3. index: mark old entries superseded
+serial	name	not_after_utc	san	sha256	issued_utc	status
+183f51525fdfd57daf8e703aa5193331	fgt.lab.internal	2027-12-08T15:40:49Z	DNS:fgt.lab.internal, IP Address:192.168.64.4	C5:71:37:13:03:0C:50:C3:0F:15:95:37:C0:2F:E6:98:F7:4F:2A:7D:24:00:7C:1B:2E:46:D7:E8:2F:F7:49:65	2026-12-08T15:40:49Z	superseded
+4b9104dfbaa8833a23ac3110b0bc3a22	splunk.lab.internal	2027-12-08T15:40:49Z	DNS:splunk.lab.internal, IP Address:192.168.64.1	38:73:F9:53:D4:97:9F:15:7C:F0:02:FE:4A:4E:5B:0F:D0:D7:49:D8:A0:97:A4:1A:15:28:F4:95:AE:5E:C2:E6	2026-12-08T15:40:49Z	superseded
+676f0a85f4a798bddae7f25214a6682bca337ca5	root	2028-12-07T15:40:49Z	no name constraints	60:C6:29:B5:6D:F9:08:68:10:D8:C1:E3:27:B2:73:07:EE:E5:9D:A4:99:57:1E:3F:77:85:17:C7:C5:6D:7A:5A	2026-12-08T15:48:05Z	superseded
+
+=== 4. new root (with name constraints) and reissue
+init: root created in ~/VMs/lab-ca/root
+  subject     O=SOAR home lab, CN=SOAR Home Lab Root CA
+  name constraints (critical): permitted DNS lab.internal; IP 192.168.64.0/24, 10.77.0.0/16
+  valid until 2028-12-07 15:48 UTC (730 days)
+  sha256      8D:F8:AB:E8:C3:EB:C6:6A:65:4B:28:47:FD:9A:99:9E:87:F5:0F:2F:8B:29:66:F4:C9:0A:31:3D:D3:28:CC:19
+  key         ~/VMs/lab-ca/root/root.key (RSA 3072, AES-256 encrypted, mode 400)
+  passphrase  login Keychain, item soar-lab-ca-root-key (not shown)
+  not added to any macOS trust store
+[init exit=0]
+
+issue: fgt.lab.internal
+  serial      5279084fd9f986b8b02f9d78e6150a06
+  SAN         DNS:fgt.lab.internal, IP Address:192.168.64.4
+  valid until 2027-12-08 15:48 UTC (365 days)
+  sha256      33:1C:66:44:33:B7:0A:66:2E:43:18:2C:9D:DC:7F:7A:AF:B4:44:DB:AE:52:4C:01:DF:6F:55:A6:91:A4:CD:FA
+  files       ~/VMs/lab-ca/issued/fgt.lab.internal/cert.pem (644), ~/VMs/lab-ca/issued/fgt.lab.internal/key.pem (RSA 2048, mode 400)
+  chain check against the root: OK
+[issue fgt.lab.internal exit=0]
+
+issue: splunk.lab.internal
+  serial      0a8d2c1ca4f3169757d63db9cfebbfb2
+  SAN         DNS:splunk.lab.internal, IP Address:192.168.64.1
+  valid until 2027-12-08 15:48 UTC (365 days)
+  sha256      43:47:7A:4C:07:B3:58:17:20:DA:2B:A2:67:4C:D0:36:41:AB:7B:57:ED:95:69:CD:17:60:F3:51:41:A5:25:F3
+  files       ~/VMs/lab-ca/issued/splunk.lab.internal/cert.pem (644), ~/VMs/lab-ca/issued/splunk.lab.internal/key.pem (RSA 2048, mode 400)
+  chain check against the root: OK
+[issue splunk.lab.internal exit=0]
+
+name                   serial                             expires (UTC)      days  key on Mac status
+fgt.lab.internal       183f51525fdfd57daf8e703aa5193331   2027-12-08 15:40   365  no         superseded
+splunk.lab.internal    4b9104dfbaa8833a23ac3110b0bc3a22   2027-12-08 15:40   365  no         superseded
+root                   676f0a85f4a798bddae7f25214a6682bca337ca5 2028-12-07 15:40   730  no         superseded
+root                   0a64f8bcea1b2b9a03d35d658d3960708cd9f815 2028-12-07 15:48   730  yes        active
+fgt.lab.internal       5279084fd9f986b8b02f9d78e6150a06   2027-12-08 15:48   365  yes        issued
+splunk.lab.internal    0a8d2c1ca4f3169757d63db9cfebbfb2   2027-12-08 15:48   365  yes        issued
+[list exit=0]
+
+verify: fgt.lab.internal (certificate file)
+  chain       OK
+  SAN         DNS:fgt.lab.internal, IP Address:192.168.64.4   name listed: yes
+  valid until 2027-12-08 15:48 UTC (365 days left)
+  key file    present; matches the certificate: yes
+[verify fgt.lab.internal exit=0]
+
+verify: splunk.lab.internal (certificate file)
+  chain       OK
+  SAN         DNS:splunk.lab.internal, IP Address:192.168.64.1   name listed: yes
+  valid until 2027-12-08 15:48 UTC (365 days left)
+  key file    present; matches the certificate: yes
+[verify splunk.lab.internal exit=0]
+
+=== 5. root extensions
+X509v3 Basic Constraints: critical
+    CA:TRUE, pathlen:0
+X509v3 Key Usage: critical
+    Certificate Sign, CRL Sign
+X509v3 Name Constraints: critical
+    Permitted:
+      DNS:lab.internal
+      IP:192.168.64.0/255.255.255.0
+      IP:10.77.0.0/255.255.0.0
+
+=== 6. constraint test: throwaway certificates signed by the new root (never in the index)
+[outside.example.com] SAN DNS:outside.example.com (required by the brief); signing succeeded (constraints are enforced by the verifier)
+CN=outside.example.com
+error 47 at 0 depth lookup: permitted subtree violation
+error <scratch>/nc-test-3smcnsj9/outside.example.com.crt: verification failed
+[outside.example.com] chain verification exit=2: FAILED as required
+
+[ip-outside.lab.internal] SAN DNS:ip-outside.lab.internal, IP:8.8.8.8 (extra: lab name, outside IP); signing succeeded (constraints are enforced by the verifier)
+CN=ip-outside.lab.internal
+error 47 at 0 depth lookup: permitted subtree violation
+error <scratch>/nc-test-3smcnsj9/ip-outside.lab.internal.crt: verification failed
+[ip-outside.lab.internal] chain verification exit=2: FAILED as required
+
+throwaway folder deleted: yes
+
+=== 7. permissions
+drwx------ ~/VMs/lab-ca
+-rw------- ~/VMs/lab-ca/index.tsv
+drwx------ ~/VMs/lab-ca/issued
+drwx------ ~/VMs/lab-ca/root
+drwx------ ~/VMs/lab-ca/export
+drwx------ ~/VMs/lab-ca/issued/splunk.lab.internal
+drwx------ ~/VMs/lab-ca/issued/fgt.lab.internal
+-rw-r--r-- ~/VMs/lab-ca/root/root.crt
+-r-------- ~/VMs/lab-ca/root/root.key
+-r-------- ~/VMs/lab-ca/issued/splunk.lab.internal/key.pem
+-rw-r--r-- ~/VMs/lab-ca/issued/splunk.lab.internal/cert.pem
+-r-------- ~/VMs/lab-ca/issued/fgt.lab.internal/key.pem
+-rw-r--r-- ~/VMs/lab-ca/issued/fgt.lab.internal/cert.pem
+
+=== 8. not in any macOS trust store
+~/Library/Keychains/login.keychain-db: 0
+/Library/Keychains/System.keychain: 0
+trust settings naming it: 0
+
+=== 9. new passphrase leak search (compared in memory, never printed)
+passphrase length: 64 hex chars
+files containing it: 0
+Keychain items named soar-lab-ca-root-key: 1
+
+=== 10. lab-session reads the FortiGate address from tools/lab-hosts; unreachable-address message
+FGT_IP from tools/lab-hosts: 192.168.64.4; DHCP lease for port1 MAC: 192.168.64.4
+-- case A: listed address, FortiGate off (no answer)
+start: not ready after 0 minutes: FortiGate-7.6.9
+start: the FortiGate does not answer at 192.168.64.4, the address of fgt.lab.internal in tools/lab-hosts.
+start: its DHCP lease says 192.168.64.4. It may still be booting: look at its console.
+-- case B: simulated wrong listed address 192.168.64.99 (in memory only; the file is unchanged)
+start: not ready after 0 minutes: FortiGate-7.6.9
+start: the FortiGate does not answer at 192.168.64.99, the address of fgt.lab.internal in tools/lab-hosts.
+start: the Mac's DHCP server gave the FortiGate 192.168.64.4 instead. port1 uses DHCP, so its
+start: address changed. Fix: put 192.168.64.4 on the fgt.lab.internal line in tools/lab-hosts, then
+start: run start again. No certificate reissue is needed: scripts verify the name.
+
+=== 11. lab-ca list
+name                   serial                                   expires (UTC)      days  key on Mac status
+fgt.lab.internal       183f51525fdfd57daf8e703aa5193331         2027-12-08 15:40   365  no         superseded
+splunk.lab.internal    4b9104dfbaa8833a23ac3110b0bc3a22         2027-12-08 15:40   365  no         superseded
+root                   676f0a85f4a798bddae7f25214a6682bca337ca5 2028-12-07 15:40   730  no         superseded
+root                   0a64f8bcea1b2b9a03d35d658d3960708cd9f815 2028-12-07 15:48   730  yes        active
+fgt.lab.internal       5279084fd9f986b8b02f9d78e6150a06         2027-12-08 15:48   365  yes        issued
+splunk.lab.internal    0a8d2c1ca4f3169757d63db9cfebbfb2         2027-12-08 15:48   365  yes        issued
+
+=== 12. install attempt 1 (user, 16:10 UTC): FortiGate GUI PKCS#12 import -> "Parse PKCS12 certificate file error."
+Rejected file: default OpenSSL 3.6 export (AES-256 / SHA-256 MAC). Deleted by Claude Code; next: export-p12 --legacy (3DES).

@@ -1,0 +1,5 @@
+check at Mac 14:42:14.72 UTC, tolerance 3 s
+  ok   FortiGate         +1.1 s   (HTTPS Date header, 1 s resolution)
+  ok   m1-attacker       -1.4 s   (guest agent, round trip 0.7 s)
+  ok   m1-victim         +0.2 s   (guest agent, round trip 0.7 s)
+RESULT: pass

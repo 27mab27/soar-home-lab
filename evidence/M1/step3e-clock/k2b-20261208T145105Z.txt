@@ -1,0 +1,56 @@
+K2b run 20261208T145105Z. Step 1: as lab-ops, ntpsync disable, then execute time 14:46:05 (Mac minus 300 s)
+Mac UTC at send: 14:51:05
+FGT $ 
+FGT (ntp) $ 
+FGT (ntp) $ 
+FGT $ current time is: 14:51:05
+
+FGT $ current time is: 14:51:05
+
+FGT $ Mac UTC after: 14:51:05
+
+--- diagnose: read ntp config as lab-ops (read-only) at Mac 14:53:23
+FGT $ 
+FGT (ntp) $ Unknown action 0
+
+FGT (ntp) $ 
+FGT $ 
+--- retry: execute time 14:48:30 alone (Mac minus 300 s), Mac UTC at send 14:53:30
+FGT $ current time is: 14:53:31
+
+FGT $ --- read back, Mac UTC 14:53:32
+FGT $ current time is: 14:53:33
+
+FGT $ --- Date header: date: Tue, 08 Dec 2026 14:53:33 GMT   Mac UTC 14:53:33
+
+--- restore: as lab-ops, ntpsync enable, Mac UTC 14:53:59
+FGT $ 
+FGT (ntp) $ 
+FGT (ntp) $ 
+FGT $ --- execute time, Mac UTC 14:54:10
+FGT $ current time is: 14:54:10
+last ntp sync:Tue Dec  8 14:47:49 2026
+
+
+FGT $ 
+--- Mac UTC 14:54:32: FGT $ current time is: 14:54:33 last ntp sync:Tue Dec  8 14:54:13 2026 
+
+--- lab-session check, Mac UTC 14:54:32
+check at Mac 14:54:34.02 UTC, tolerance 3 s
+  ok   FortiGate         +0.8 s   (HTTPS Date header, 1 s resolution)
+  ok   m1-attacker       -0.2 s   (guest agent, round trip 0.7 s)
+  ok   m1-victim         -0.1 s   (guest agent, round trip 0.7 s)
+RESULT: pass
+check exit=0
+
+--- K2b summary
+Step 1 NOT achieved. As lab-ops, "set ntpsync disable" took effect (the "last ntp sync" line disappeared
+from "execute time" output, and came back after "set ntpsync enable"). But "execute time HH:MM:SS" was
+ignored twice, with no error: once in the same session as the disable (14:51:05, target 14:46:05) and once
+as its own command (14:53:30, target 14:48:30). The clock never moved; the Date header agreed with the Mac.
+lab-ops cannot run get/show (cli-get, cli-show disabled), so the stored ntp config could not be read.
+Not tested: whether admin (super_admin) can set the time. Unknown whether the cause is the lab_ops profile
+or FortiOS on this VM.
+Steps 2-4 not run (nothing to detect or recover). Restored: ntpsync enable as lab-ops at 14:53:59;
+fresh "last ntp sync" 14:54:13; lab-session check 14:54:34 passed (FGT +0.8 s, guests -0.2/-0.1 s).
+K2b: NOT PASSED, blocked at step 1. Awaiting the reviewer's decision.

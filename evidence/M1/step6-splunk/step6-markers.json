@@ -1,0 +1,8 @@
+{
+ "s3": {
+  "marker": "M1S3-0b7e96abfaca",
+  "host": "m1-victim",
+  "source": "tcp:5514",
+  "sent": 1797958675.1485891
+ }
+}

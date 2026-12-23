@@ -1,0 +1,264 @@
+M1 step 4 closing, run 20261216T192349Z
+
+=== A. valid-from parser vs openssl (saved FortiGate certificates)
+  step4-fgt-cert-after-restart-2min.pem: labtls Dec 08 16:23:03 2026 | openssl Dec  8 16:23:03 2026 GMT | key pin sha256//iunVkmoO6n7r...
+  step4-fgt-cert-after-restart.pem: labtls Dec 08 15:52:20 2026 | openssl Dec  8 15:52:20 2026 GMT | key pin sha256//MMDXV0CR48Ui...
+  step4-fgt-cert-before-restart-2.pem: labtls Dec 08 15:52:20 2026 | openssl Dec  8 15:52:20 2026 GMT | key pin sha256//MMDXV0CR48Ui...
+  step4-fgt-cert-before-restart.pem: labtls Dec 08 15:52:20 2026 | openssl Dec  8 15:52:20 2026 GMT | key pin sha256//MMDXV0CR48Ui...
+
+=== B. tools/test_secret_path.py
+[PASS] S1 static: labtls does not import lab_session or reference the unverified read; PinnedHTTPSConnection.connect() only uses pinned_socket()
+[PASS] S2 signature: read_fgt_clock_unverified takes 0 parameters; called with headers -> TypeError
+[PASS] D1 wrong pin, no fallback: PinError; server saw 1 connection(s), 0 bytes; token reached it: False
+[PASS] D2 no pin: PinError; server saw 0 connection(s), 0 bytes
+[PASS] D3 unverified read sends no secret: request line 'HEAD /login HTTP/1.1'; headers ['accept-encoding', 'host']; read ok
+temporary certificate folder deleted: True
+RESULT: pass
+test exit=0
+
+=== C. search tools/ for verification bypasses
+labtls.py:122:    ctx.check_hostname = False
+labtls.py:123:    ctx.verify_mode = ssl.CERT_NONE
+lab-session/lab_session.py:146:    ctx.check_hostname = False
+lab-session/lab_session.py:147:    ctx.verify_mode = ssl.CERT_NONE  # identity not verified: see the docstring
+test_secret_path.py:94:              and "_create_unverified_context" not in names
+
+=== D. lab-session start (Mac UTC 19:24:26), first run of the key-settled wait
+start: cannot query Docker; continuing
+start: keep the Mac awake: on (pid 85338)
+start: FortiGate-7.6.9 starting
+start: m1-attacker starting
+start: m1-victim starting
+start: FortiGate answers on HTTPS (identity not verified, no secret sent)
+start: FortiGate key settled: 60 s since the VM start 19:24:26; certificate valid-from 16:23:03 predates it (no new certificate this boot)
+start: m1-attacker guest agent answers
+start: m1-victim guest agent answers
+
+check at Mac 19:25:28.18 UTC, tolerance 3 s
+  FAIL FortiGate    -495335.4 s   (HTTPS Date header, 1 s resolution; identity not verified, no secret sent)
+  ok   m1-attacker       +0.0 s   (guest agent, round trip 0.1 s)
+  ok   m1-victim         +0.1 s   (guest agent, round trip 0.1 s)
+RESULT: FAIL - clock off: FortiGate   (run: lab-session recover)
+start exit=1
+recorded FortiGate VM start: 19:24:26.798 UTC
+
+=== E. why the clock was off: the VMs were RESUMED from a saved state, not booted
+UTM status before start: all three 'stopped'. Guests after start report up since ~08:49 today (about 10.6 h of running time), not a fresh boot.
+FortiGate: certificate still valid-from Dec 8 16:23:03 (no regeneration = no boot); clock -495335 s (about 5.7 days, the time it was not running).
+
+=== F. recover (Mac UTC 19:26:26): restart the FortiGate
+recover: FortiGate off by -495336.0 s; restarting it (a fresh boot takes the right time)
+recover: type this on the FortiGate console:
+    execute shutdown      (answer y)
+recover: waiting up to 5 minutes for the FortiGate to power off
+recover: FortiGate stopped
+recover: FortiGate-7.6.9 starting
+recover: FortiGate answers on HTTPS (identity not verified, no secret sent)
+recover: FortiGate key settled: certificate valid-from 19:29:46 is after the VM start 19:29:16
+recover: m1-attacker within tolerance (+0.1 s), nothing to do
+recover: m1-victim within tolerance (+0.1 s), nothing to do
+
+check at Mac 19:29:51.78 UTC, tolerance 3 s
+  ok   FortiGate         -0.1 s   (HTTPS Date header, 1 s resolution; identity not verified, no secret sent)
+  ok   m1-attacker       +0.0 s   (guest agent, round trip 0.1 s)
+  ok   m1-victim         +0.1 s   (guest agent, round trip 0.1 s)
+RESULT: pass
+recover exit=0
+
+=== G. certificate the FortiGate presents now (Mac UTC 19:30:10); reading only, nothing sent
+fgt.lab.internal: what the server presents now (NOT verified; compare with the console)
+  certificate SHA-256  7D:B5:1C:55:A3:7D:F3:A5:F2:3E:4F:4C:BF:8E:F8:DC:ED:6B:E2:0F:25:25:A9:CB:E5:27:EF:E3:7B:7B:01:FE
+  valid from           2026-12-16 19:29:46 UTC
+  key pin              sha256//3+mm48SmOLbQWpfUWLO703/5T5S58S7TmSUo2KMSy+M=
+  pinned in lab-pins   (none)
+show exit=0
+
+=== H. console output from the user, pasted at Mac UTC 19:35:05 (device serial and certificate serial numbers removed)
+<serial> # get vpn certificate local details
+== [ Fortinet_CA_SSL ]
+        Name:        Fortinet_CA_SSL
+        Subject:     C = US, ST = California, L = Sunnyvale, O = Fortinet, OU = Certificate Authority, CN = <serial>, emailAddress = support@fortinet.com
+        Issuer:      C = US, ST = California, L = Sunnyvale, O = Fortinet, OU = Certificate Authority, CN = <serial>, emailAddress = support@fortinet.com
+        Valid from:  2026-12-16 19:29:28  GMT
+        Valid to:    2036-12-16 19:29:28  GMT
+        Fingerprint: 52:FB:D3:90:BA:32:7E:F3:33:0C:A0:D7:0B:D2:9F:37:69:9B:0F:D2:A0:1D:61:D1:5C:9E:5D:B8:74:40:A2:FF
+        Serial Num:  <removed>
+== [ Fortinet_CA_Untrusted ]
+        Name:        Fortinet_CA_Untrusted
+        Subject:     C = US, ST = California, L = Sunnyvale, O = Fortinet, OU = Certificate Authority, CN = Fortinet Untrusted CA, emailAddress = support@fortinet.com
+        Issuer:      C = US, ST = California, L = Sunnyvale, O = Fortinet, OU = Certificate Authority, CN = Fortinet Untrusted CA, emailAddress = support@fortinet.com
+        Valid from:  2026-12-07 13:38:45  GMT
+        Valid to:    2036-12-07 13:38:45  GMT
+        Fingerprint: 98:32:8C:EB:BC:1D:3F:02:39:F1:59:E5:3E:6E:D5:3F:0F:46:06:DC:FF:B4:09:9B:73:0A:B8:0E:AF:55:D8:FC
+        Serial Num:  <removed>
+== [ Fortinet_Factory ]
+        Name:        Fortinet_Factory
+        Subject:     C = US, ST = California, L = Sunnyvale, O = Fortinet, OU = FortiGate, CN = FortiGate, emailAddress = support@fortinet.com
+        Issuer:      C = US, ST = California, L = Sunnyvale, O = Fortinet, OU = Certificate Authority, CN = fortinet-subca2003
+        Valid from:  2025-12-05 18:38:59  GMT
+        Valid to:    2056-05-24 18:38:59  GMT
+        Fingerprint: 6A:F8:3A:93:0D:46:5D:EA:C6:07:D1:29:2F:07:60:91:DF:01:8C:0E:10:8F:B4:FE:A2:2E:D4:CD:5B:00:94:87
+        Serial Num:  <removed>
+== [ Fortinet_GUI_Server ]
+        Name:        Fortinet_GUI_Server
+        Subject:     C = US, ST = California, L = Sunnyvale, O = Fortinet Ltd., OU = FortiGate, CN = FortiGate
+        Issuer:      C = US, ST = California, L = Sunnyvale, O = Fortinet, OU = Certificate Authority, CN = <serial>, emailAddress = support@fortinet.com
+        Valid from:  2026-12-16 19:29:46  GMT
+        Valid to:    2029-03-20 19:29:46  GMT
+        Fingerprint: 7D:B5:1C:55:A3:7D:F3:A5:F2:3E:4F:4C:BF:8E:F8:DC:ED:6B:E2:0F:25:25:A9:CB:E5:27:EF:E3:7B:7B:01:FE
+        Serial Num:  <removed>
+== [ Fortinet_SSL ]
+        Name:        Fortinet_SSL
+        Subject:     C = US, ST = California, L = Sunnyvale, O = Fortinet, OU = FortiGate, CN = <serial>, emailAddress = support@fortinet.com
+        Issuer:      C = US, ST = California, L = Sunnyvale, O = Fortinet, OU = FortiGate, CN = <serial>, emailAddress = support@fortinet.com
+        Valid from:  2026-12-16 19:29:28  GMT
+        Valid to:    2029-03-20 19:29:28  GMT
+        Fingerprint: A6:3F:15:95:9C:93:03:9E:82:CB:3F:5A:18:E0:3E:70:16:86:C1:1E:DA:04:BC:A1:09:35:99:B6:BE:E1:A2:F7
+        Serial Num:  <removed>
+== [ Fortinet_SSL_DSA1024 ]
+        Name:        Fortinet_SSL_DSA1024
+        Subject:     C = US, ST = California, L = Sunnyvale, O = Fortinet, OU = FortiGate, CN = <serial>, emailAddress = support@fortinet.com
+        Issuer:      C = US, ST = California, L = Sunnyvale, O = Fortinet, OU = FortiGate, CN = <serial>, emailAddress = support@fortinet.com
+        Valid from:  2026-12-16 19:29:27  GMT
+        Valid to:    2029-03-20 19:29:27  GMT
+        Fingerprint: AD:6B:E3:DF:3A:B4:B1:B8:FD:7F:3F:FD:56:D7:F0:55:2D:8E:CE:AE:00:7C:9C:8B:04:92:62:15:57:5A:66:D6
+        Serial Num:  <removed>
+== [ Fortinet_SSL_DSA2048 ]
+        Name:        Fortinet_SSL_DSA2048
+        Subject:     C = US, ST = California, L = Sunnyvale, O = Fortinet, OU = FortiGate, CN = <serial>, emailAddress = support@fortinet.com
+        Issuer:      C = US, ST = California, L = Sunnyvale, O = Fortinet, OU = FortiGate, CN = <serial>, emailAddress = support@fortinet.com
+        Valid from:  2026-12-16 19:29:27  GMT
+        Valid to:    2029-03-20 19:29:27  GMT
+        Fingerprint: E0:C3:53:C6:64:F5:F7:AD:C2:CA:A6:71:BC:05:AD:64:2D:DF:8A:EB:6E:84:2C:83:2E:7D:86:7D:2E:43:82:C6
+        Serial Num:  <removed>
+== [ Fortinet_SSL_ECDSA256 ]
+        Name:        Fortinet_SSL_ECDSA256
+        Subject:     C = US, ST = California, L = Sunnyvale, O = Fortinet, OU = FortiGate, CN = <serial>, emailAddress = support@fortinet.com
+        Issuer:      C = US, ST = California, L = Sunnyvale, O = Fortinet, OU = FortiGate, CN = <serial>, emailAddress = support@fortinet.com
+        Valid from:  2026-12-16 19:29:27  GMT
+        Valid to:    2029-03-20 19:29:27  GMT
+        Fingerprint: 99:2F:A6:EA:20:81:C8:EE:1C:4D:48:11:7A:46:F3:22:86:7F:4B:61:4A:A2:A9:75:40:58:EC:B9:95:F2:B9:80
+        Serial Num:  <removed>
+== [ Fortinet_SSL_ECDSA384 ]
+        Name:        Fortinet_SSL_ECDSA384
+        Subject:     C = US, ST = California, L = Sunnyvale, O = Fortinet, OU = FortiGate, CN = <serial>, emailAddress = support@fortinet.com
+        Issuer:      C = US, ST = California, L = Sunnyvale, O = Fortinet, OU = FortiGate, CN = <serial>, emailAddress = support@fortinet.com
+        Valid from:  2026-12-16 19:29:27  GMT
+        Valid to:    2029-03-20 19:29:27  GMT
+        Fingerprint: DE:BC:63:FB:D5:6B:A0:F9:82:A6:04:74:02:46:56:3E:7A:0B:4D:99:D9:14:C4:F4:C7:2A:04:2B:40:E3:37:66
+        Serial Num:  <removed>
+== [ Fortinet_SSL_ECDSA521 ]
+        Name:        Fortinet_SSL_ECDSA521
+        Subject:     C = US, ST = California, L = Sunnyvale, O = Fortinet, OU = FortiGate, CN = <serial>, emailAddress = support@fortinet.com
+        Issuer:      C = US, ST = California, L = Sunnyvale, O = Fortinet, OU = FortiGate, CN = <serial>, emailAddress = support@fortinet.com
+        Valid from:  2026-12-16 19:29:27  GMT
+        Valid to:    2029-03-20 19:29:27  GMT
+        Fingerprint: 47:06:B7:D1:73:7B:8A:49:42:1F:E0:0E:4A:71:33:30:D8:D9:D0:20:5F:8E:52:DF:5E:AA:F7:A1:4A:75:4D:47
+        Serial Num:  <removed>
+== [ Fortinet_SSL_ED448 ]
+        Name:        Fortinet_SSL_ED448
+        Subject:     C = US, ST = California, L = Sunnyvale, O = Fortinet, OU = FortiGate, CN = <serial>, emailAddress = support@fortinet.com
+        Issuer:      C = US, ST = California, L = Sunnyvale, O = Fortinet, OU = FortiGate, CN = <serial>, emailAddress = support@fortinet.com
+        Valid from:  2026-12-16 19:29:27  GMT
+        Valid to:    2029-03-20 19:29:27  GMT
+        Fingerprint: 60:C8:DC:23:A2:A3:E8:FB:AF:9D:99:00:62:FB:73:EE:61:1C:EC:71:4C:02:AB:A8:B5:ED:9C:20:3C:C0:55:8F
+        Serial Num:  <removed>
+== [ Fortinet_SSL_ED25519 ]
+        Name:        Fortinet_SSL_ED25519
+        Subject:     C = US, ST = California, L = Sunnyvale, O = Fortinet, OU = FortiGate, CN = <serial>, emailAddress = support@fortinet.com
+        Issuer:      C = US, ST = California, L = Sunnyvale, O = Fortinet, OU = FortiGate, CN = <serial>, emailAddress = support@fortinet.com
+        Valid from:  2026-12-16 19:29:27  GMT
+        Valid to:    2029-03-20 19:29:27  GMT
+        Fingerprint: 9A:84:F8:FA:5B:0C:1B:8C:93:B2:5F:A3:A2:04:7A:2E:06:38:EE:54:0B:CB:16:3F:F0:A9:47:E1:E9:7E:3F:3E
+        Serial Num:  <removed>
+== [ Fortinet_SSL_RSA1024 ]
+        Name:        Fortinet_SSL_RSA1024
+        Subject:     C = US, ST = California, L = Sunnyvale, O = Fortinet, OU = FortiGate, CN = <serial>, emailAddress = support@fortinet.com
+        Issuer:      C = US, ST = California, L = Sunnyvale, O = Fortinet, OU = FortiGate, CN = <serial>, emailAddress = support@fortinet.com
+        Valid from:  2026-12-16 19:29:27  GMT
+        Valid to:    2029-03-20 19:29:27  GMT
+        Fingerprint: 17:53:70:95:66:97:DD:BF:E7:F9:70:84:4D:55:B7:4E:4C:7F:E8:63:60:1A:EF:31:FB:3E:E9:19:0C:D7:FD:4E
+        Serial Num:  <removed>
+== [ Fortinet_SSL_RSA2048 ]
+        Name:        Fortinet_SSL_RSA2048
+        Subject:     C = US, ST = California, L = Sunnyvale, O = Fortinet, OU = FortiGate, CN = <serial>, emailAddress = support@fortinet.com
+        Issuer:      C = US, ST = California, L = Sunnyvale, O = Fortinet, OU = FortiGate, CN = <serial>, emailAddress = support@fortinet.com
+        Valid from:  2026-12-16 19:29:27  GMT
+        Valid to:    2029-03-20 19:29:27  GMT
+        Fingerprint: 4C:47:34:E4:B9:63:87:82:1E:F1:D8:46:A8:CA:08:40:30:01:5D:9F:78:47:10:D5:08:72:83:41:F9:58:0F:DF
+        Serial Num:  <removed>
+== [ Fortinet_SSL_RSA4096 ]
+        Name:        Fortinet_SSL_RSA4096
+        Subject:     C = US, ST = California, L = Sunnyvale, O = Fortinet, OU = FortiGate, CN = <serial>, emailAddress = support@fortinet.com
+        Issuer:      C = US, ST = California, L = Sunnyvale, O = Fortinet, OU = FortiGate, CN = <serial>, emailAddress = support@fortinet.com
+        Valid from:  2026-12-16 19:29:27  GMT
+        Valid to:    2029-03-20 19:29:27  GMT
+        Fingerprint: 92:07:14:4D:08:07:82:9F:F9:17:AE:DE:F1:2F:6B:33:97:16:4B:F1:41:5E:02:24:BA:CE:92:E5:98:1C:C2:72
+        Serial Num:  <removed>
+
+=== I. item 1: session-only pin and right-pin test (Mac UTC 19:35:25)
+lab-pins entry for fgt.lab.internal before: (none)
+=== 1a. console fingerprint vs the certificate presented now
+  console   Fortinet_GUI_Server  7D:B5:1C:55:A3:7D:F3:A5:F2:3E:4F:4C:BF:8E:F8:DC:ED:6B:E2:0F:25:25:A9:CB:E5:27:EF:E3:7B:7B:01:FE   valid from 2026-12-16 19:29:46
+  presented                      7D:B5:1C:55:A3:7D:F3:A5:F2:3E:4F:4C:BF:8E:F8:DC:ED:6B:E2:0F:25:25:A9:CB:E5:27:EF:E3:7B:7B:01:FE   valid from 19:29:46
+[1a] PASS: identical
+=== 1b. key pin of the console-verified certificate
+  labtls   sha256//3+mm48SmOLbQWpfUWLO703/5T5S58S7TmSUo2KMSy+M=
+  openssl  sha256//3+mm48SmOLbQWpfUWLO703/5T5S58S7TmSUo2KMSy+M=
+[1b] PASS
+session pin (memory only): fgt.lab.internal sha256//3+mm48SmOLbQWpfUWLO703/5T5S58S7TmSUo2KMSy+M=
+=== 1c. right pin: pinned TLS to the real FortiGate
+  connected to 192.168.64.4:443, TLS TLSv1.2, ECDHE-RSA-AES256-GCM-SHA384 (256-bit)
+  certificate on the pinned connection 7D:B5:1C:55:A3:7D:F3:A5:F2:3E:4F:4C:BF:8E:F8:DC:ED:6B:E2:0F:25:25:A9:CB:E5:27:EF:E3:7B:7B:01:FE
+  over the pinned connection: HEAD /login -> HTTP 405 Method Not Allowed (no credentials sent)
+[1c] PASS: pin matched, connection allowed
+=== 1d. control: session pin with one character changed (memory only)
+[1d] PASS: refused: fgt.lab.internal presented a different key. Assume an impostor until proven otherwise.
+lab-pins entry for fgt.lab.internal after: (none); file unchanged: True
+item 1 summary: 1a fingerprint match PASS, 1b extraction agrees PASS, 1c right pin PASS, 1d wrong pin refused PASS, lab-pins unchanged PASS
+item 1 exit=0
+
+=== J. key type and size, measured from the TLS handshake (Mac UTC 19:35:40); nothing sent
+certificates sent by the FortiGate in the handshake: 1
+ 0 s:C=US, ST=California, L=Sunnyvale, O=Fortinet Ltd., OU=FortiGate, CN=FortiGate
+   i:C=US, ST=California, L=Sunnyvale, O=Fortinet, OU=Certificate Authority, CN=<serial>, emailAddress=support@fortinet.com
+   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption
+Fortinet_GUI_Server (presented):
+sha256 Fingerprint=7D:B5:1C:55:A3:7D:F3:A5:F2:3E:4F:4C:BF:8E:F8:DC:ED:6B:E2:0F:25:25:A9:CB:E5:27:EF:E3:7B:7B:01:FE
+                Public-Key: (2048 bit)
+            Not Before: Dec 16 19:29:46 2026 GMT
+            Public Key Algorithm: rsaEncryption
+        Signature Algorithm: sha256WithRSAEncryption
+    Signature Algorithm: sha256WithRSAEncryption
+signature length: 512 bits (for an RSA signature this equals the issuing CA's key size)
+
+=== J2. issuing CA key size, second check (Mac UTC 19:35:53); nothing sent
+certificate SHA-256 7D:B5:1C:55:A3:7D:F3:A5:F2:3E:4F:4C:BF:8E:F8:DC:ED:6B:E2:0F:25:25:A9:CB:E5:27:EF:E3:7B:7B:01:FE
+way 1 (DER walk): signatureValue BIT STRING, unused bits 0, 64 bytes = 512 bits
+way 2 (openssl asn1parse, top-level elements):
+exit=0
+
+=== J3. rerun after fixing the way-2 line filter (Mac UTC 19:35:58); nothing sent
+certificate SHA-256 7D:B5:1C:55:A3:7D:F3:A5:F2:3E:4F:4C:BF:8E:F8:DC:ED:6B:E2:0F:25:25:A9:CB:E5:27:EF:E3:7B:7B:01:FE
+way 1 (DER walk): signatureValue BIT STRING, unused bits 0, 64 bytes = 512 bits
+way 2 (openssl asn1parse, top-level elements):
+   4:d=1  hl=4 l= 779 cons: SEQUENCE
+   787:d=1  hl=2 l=  13 cons: SEQUENCE
+   802:d=1  hl=2 l=  65 prim: BIT STRING
+exit=0
+
+=== K. final check (Mac UTC 19:36:23)
+check at Mac 19:36:24.06 UTC, tolerance 3 s
+  ok   FortiGate         -0.3 s   (HTTPS Date header, 1 s resolution; identity not verified, no secret sent)
+  ok   m1-attacker       +0.2 s   (guest agent, round trip 0.2 s)
+  ok   m1-victim         +0.3 s   (guest agent, round trip 0.1 s)
+RESULT: pass
+check exit=0
+
+=== L. state left behind
+lab-pins fgt entries: 0
+console-certs.txt
+item1_session_pin.py
+m1s0
+measure_keys.sh
+sig_check.py

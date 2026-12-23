@@ -1,0 +1,71 @@
+FGT $ show firewall policy
+Unknown action 0
+
+FGT $ config firewall policy
+
+command parse error before 'firewall'
+Command fail. Return code 1
+
+FGT $ edit 1
+Unknown action 0
+
+FGT $ set status disable
+Unknown action 0
+
+FGT $ abort
+Unknown action 0
+
+FGT $ 
+FGT $ config firewall address
+
+command parse error before 'firewall'
+Command fail. Return code 1
+
+FGT $ edit "k4_probe"
+Unknown action 0
+
+FGT $ set subnet 10.99.99.99 255.255.255.255
+Unknown action 0
+
+FGT $ abort
+Unknown action 0
+
+FGT $ 
+FGT $ config system admin
+
+command parse error before 'admin'
+Command fail. Return code 1
+
+FGT $ edit "k4-probe"
+Unknown action 0
+
+FGT $ set accprofile "super_admin"
+Unknown action 0
+
+FGT $ abort
+Unknown action 0
+
+FGT $ 
+FGT $ config system interface
+
+command parse error before 'interface'
+Command fail. Return code 1
+
+FGT $ edit "port2"
+Unknown action 0
+
+FGT $ set allowaccess ping
+Unknown action 0
+
+FGT $ abort
+Unknown action 0
+
+FGT $ 
+FGT $ config system global
+
+FGT (global) $ set admintimeout 5
+
+FGT (global) $ abort
+
+FGT $ 
+FGT $ exit

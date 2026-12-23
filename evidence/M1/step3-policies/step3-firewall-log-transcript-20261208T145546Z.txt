@@ -1,0 +1,382 @@
+M1 Step 3 firewall log: TRANSCRIPT, not a log export.
+
+Source: the user's console pastes of "execute log display" on the FortiGate, as pasted into the
+Claude Code conversation on 7-8 Dec 2026, extracted from that conversation's transcript on 20261208T145546Z.
+The FortiGate memory log itself was lost when the FortiGate was shut down for K3 (8 Dec, 14:46 UTC).
+The FortiGate serial (also the console prompt) is replaced by "FGT". Nothing else is changed;
+only the user's chat words around the pastes are removed.
+
+Clock note (log "time=" and "eventtime" are the FortiGate's clock, UTC):
+- 7 Dec entries (19:54-20:53): clock fixed earlier that day (licence work); each log time is 2-4 min
+  before its paste time, so consistent with a correct clock.
+- 8 Dec entries stamped 03:03-03:04: the FortiGate was 10 h 15 min behind after the Mac slept.
+  Real time: 13:18-13:19 UTC. Pasted at 13:22-13:38 UTC.
+- 8 Dec entries stamped 13:35-13:36: after clock recovery; correct.
+
+"pasted at" below is when the paste reached the conversation (UTC).
+
+====================================================================================================
+Step 3b, no policies yet. Attacker nc to victim:22. Expect implicit deny (policyid=0). The display was run twice; both copies kept.
+pasted at 2026-12-07T19:58:17.177Z
+====================================================================================================
+FGT # execute log filter reset
+
+FGT # execute log filter category 0
+
+FGT # execute log display
+3 logs found.
+3 logs returned.
+
+1: date=2026-12-07 time=19:54:05 eventtime=1796673245530572859 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=38006 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1494 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+2: date=2026-12-07 time=19:54:05 eventtime=1796673244506844609 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=38006 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1493 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+3: date=2026-12-07 time=19:54:03 eventtime=1796673243485994317 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=38006 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1492 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+
+FGT # clear
+Unknown action 0
+
+FGT # execute log filter reset
+
+FGT # execute log filter category 0
+
+FGT # execute log display
+3 logs found.
+3 logs returned.
+
+1: date=2026-12-07 time=19:54:05 eventtime=1796673245530572859 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=38006 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1494 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+2: date=2026-12-07 time=19:54:05 eventtime=1796673244506844609 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=38006 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1493 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+3: date=2026-12-07 time=19:54:03 eventtime=1796673243485994317 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=38006 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1492 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+
+FGT #
+
+====================================================================================================
+Test N2, policy 1 enabled. Attacker ssh to victim:22. Expect start+close, policyid=1, no NAT (trandisp=noop).
+pasted at 2026-12-07T20:48:52.693Z
+====================================================================================================
+execute log display
+5 logs found.
+5 logs returned.
+
+1: date=2026-12-07 time=20:45:58 eventtime=1796676358962280656 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=57186 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1574 proto=6 action="close" policyid=1 policytype="policy" poluuid="d954cb2e-f27e-51f1-e898-9a376552b35d" policyname="lab_attacker_to_victim_ssh" service="SSH" trandisp="noop" appcat="unscanned" duration=1 sentbyte=3893 rcvdbyte=3665 sentpkt=14 rcvdpkt=13
+
+2: date=2026-12-07 time=20:45:57 eventtime=1796676357840648780 tz="+0000" logid="0000000015" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=57186 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1574 proto=6 action="start" policyid=1 policytype="policy" poluuid="d954cb2e-f27e-51f1-e898-9a376552b35d" policyname="lab_attacker_to_victim_ssh" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0
+
+3: date=2026-12-07 time=19:54:05 eventtime=1796673245530572859 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=38006 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1494 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+4: date=2026-12-07 time=19:54:05 eventtime=1796673244506844609 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=38006 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1493 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+5: date=2026-12-07 time=19:54:03 eventtime=1796673243485994317 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=38006 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1492 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+
+FGT #
+
+====================================================================================================
+Test N3, policy 1 disabled. Same ssh attempt. Expect implicit deny, one line per SYN retry, same srcport.
+pasted at 2026-12-07T20:53:27.783Z
+====================================================================================================
+execute log display
+10 logs found.
+10 logs returned.
+
+1: date=2026-12-07 time=20:51:16 eventtime=1796676676821990099 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=44674 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1582 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+2: date=2026-12-07 time=20:51:15 eventtime=1796676675797429765 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=44674 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1581 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+3: date=2026-12-07 time=20:51:14 eventtime=1796676674771289306 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=44674 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1580 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+4: date=2026-12-07 time=20:51:13 eventtime=1796676673747769014 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=44674 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1579 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+5: date=2026-12-07 time=20:51:12 eventtime=1796676672732742306 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=44674 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1578 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+6: date=2026-12-07 time=20:45:58 eventtime=1796676358962280656 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=57186 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1574 proto=6 action="close" policyid=1 policytype="policy" poluuid="d954cb2e-f27e-51f1-e898-9a376552b35d" policyname="lab_attacker_to_victim_ssh" service="SSH" trandisp="noop" appcat="unscanned" duration=1 sentbyte=3893 rcvdbyte=3665 sentpkt=14 rcvdpkt=13
+
+7: date=2026-12-07 time=20:45:57 eventtime=1796676357840648780 tz="+0000" logid="0000000015" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=57186 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1574 proto=6 action="start" policyid=1 policytype="policy" poluuid="d954cb2e-f27e-51f1-e898-9a376552b35d" policyname="lab_attacker_to_victim_ssh" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0
+
+8: date=2026-12-07 time=19:54:05 eventtime=1796673245530572859 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=38006 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1494 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+9: date=2026-12-07 time=19:54:05 eventtime=1796673244506844609 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=38006 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1493 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+10: date=2026-12-07 time=19:54:03 eventtime=1796673243485994317 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=38006 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1492 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+====================================================================================================
+Filter dstport 22. Lines 4-5: N3 re-check after policy 1 re-enabled (start+close, 20:53:35-36). Lines 1-3: direction test, victim to attacker:22, denied.
+pasted at 2026-12-08T13:30:38.548Z
+====================================================================================================
+FGT # execute log filter reset
+
+FGT # execute log filter category 0
+
+FGT # execute log filter field dstport 22
+
+FGT # execute log display
+15 logs found.
+10 logs returned.
+
+1: date=2026-12-08 time=03:03:29 eventtime=1796699009462719527 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.20.10 srcport=50714 srcintf="port3" srcintfrole="undefined" dstip=10.77.10.10 dstport=22 dstintf="port2" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1883 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+2: date=2026-12-08 time=03:03:28 eventtime=1796699008440450485 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.20.10 srcport=50714 srcintf="port3" srcintfrole="undefined" dstip=10.77.10.10 dstport=22 dstintf="port2" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1882 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+3: date=2026-12-08 time=03:03:27 eventtime=1796699007425036485 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.20.10 srcport=50714 srcintf="port3" srcintfrole="undefined" dstip=10.77.10.10 dstport=22 dstintf="port2" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1881 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+4: date=2026-12-07 time=20:53:36 eventtime=1796676816450143041 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=57740 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1601 proto=6 action="close" policyid=1 policytype="policy" poluuid="d954cb2e-f27e-51f1-e898-9a376552b35d" policyname="lab_attacker_to_victim_ssh" service="SSH" trandisp="noop" appcat="unscanned" duration=1 sentbyte=3721 rcvdbyte=3549 sentpkt=13 rcvdpkt=11
+
+5: date=2026-12-07 time=20:53:35 eventtime=1796676815345958832 tz="+0000" logid="0000000015" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=57740 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1601 proto=6 action="start" policyid=1 policytype="policy" poluuid="d954cb2e-f27e-51f1-e898-9a376552b35d" policyname="lab_attacker_to_victim_ssh" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0
+
+6: date=2026-12-07 time=20:51:16 eventtime=1796676676821990099 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=44674 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1582 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+7: date=2026-12-07 time=20:51:15 eventtime=1796676675797429765 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=44674 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1581 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+8: date=2026-12-07 time=20:51:14 eventtime=1796676674771289306 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=44674 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1580 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+9: date=2026-12-07 time=20:51:13 eventtime=1796676673747769014 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=44674 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1579 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+10: date=2026-12-07 time=20:51:12 eventtime=1796676672732742306 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=44674 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1578 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+
+FGT #
+
+====================================================================================================
+Step 3d / test N4, policy 2. Victim to Mac:5514. Expect close line with policyid=2 and source NAT to 192.168.64.4 (trandisp=snat).
+pasted at 2026-12-08T13:22:26.647Z
+====================================================================================================
+FGT # execute log filter reset
+
+FGT # execute log filter category 0
+
+FGT # execute log filter field policyid 2
+
+FGT # execute log display
+1 logs found.
+1 logs returned.
+
+1: date=2026-12-08 time=03:03:25 eventtime=1796699005427543859 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.20.10 srcport=39474 srcintf="port3" srcintfrole="undefined" dstip=192.168.64.1 dstport=5514 dstintf="port1" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1877 proto=6 action="close" policyid=2 policytype="policy" poluuid="b6b411b8-f2b2-51f1-2339-5e62be0318f7" policyname="lab_victim_logs_to_splunk" service="lab_syslog_tcp_5514" trandisp="snat" transip=192.168.64.4 transport=39474 appcat="unscanned" duration=1 sentbyte=281 rcvdbyte=272 sentpkt=5 rcvdpkt=5
+
+====================================================================================================
+Test N4, other port: victim to Mac:5515 (lines 4-6). Also attacker to Mac:5515 from N1 (lines 1-3). All implicit deny.
+pasted at 2026-12-08T13:29:33.402Z
+====================================================================================================
+FGT # execute log filter reset
+
+FGT # execute log filter category 0
+
+FGT # execute log filter field dstport 5515
+
+FGT # execute log display
+6 logs found.
+6 logs returned.
+
+1: date=2026-12-08 time=03:04:14 eventtime=1796699053884302673 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=33356 srcintf="port2" srcintfrole="undefined" dstip=192.168.64.1 dstport=5515 dstintf="port1" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1911 proto=6 action="deny" policyid=0 policytype="policy" service="tcp/5515" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+2: date=2026-12-08 time=03:04:13 eventtime=1796699052860039340 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=33356 srcintf="port2" srcintfrole="undefined" dstip=192.168.64.1 dstport=5515 dstintf="port1" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1910 proto=6 action="deny" policyid=0 policytype="policy" service="tcp/5515" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+3: date=2026-12-08 time=03:04:12 eventtime=1796699051831005339 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=33356 srcintf="port2" srcintfrole="undefined" dstip=192.168.64.1 dstport=5515 dstintf="port1" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1909 proto=6 action="deny" policyid=0 policytype="policy" service="tcp/5515" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+4: date=2026-12-08 time=03:03:26 eventtime=1796699006452436692 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.20.10 srcport=35928 srcintf="port3" srcintfrole="undefined" dstip=192.168.64.1 dstport=5515 dstintf="port1" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1880 proto=6 action="deny" policyid=0 policytype="policy" service="tcp/5515" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+5: date=2026-12-08 time=03:03:25 eventtime=1796699005428875150 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.20.10 srcport=35928 srcintf="port3" srcintfrole="undefined" dstip=192.168.64.1 dstport=5515 dstintf="port1" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1879 proto=6 action="deny" policyid=0 policytype="policy" service="tcp/5515" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+6: date=2026-12-08 time=03:03:24 eventtime=1796699004413459942 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.20.10 srcport=35928 srcintf="port3" srcintfrole="undefined" dstip=192.168.64.1 dstport=5515 dstintf="port1" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1878 proto=6 action="deny" policyid=0 policytype="policy" service="tcp/5515" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+
+FGT #
+
+====================================================================================================
+Test N5, first attempt: 0 local logs, because the memory log filter had local-traffic disabled. The user then enabled it.
+pasted at 2026-12-08T13:33:23.254Z
+====================================================================================================
+FGT # execute log filter reset
+
+FGT # execute log filter category 0
+
+FGT # execute log filter field subtype local
+
+FGT # execute log display
+0 logs found.
+0 logs returned.
+
+
+FGT # get log memory filter | grep -i traffic
+forward-traffic     : enable 
+local-traffic       : disable 
+multicast-traffic   : enable 
+sniffer-traffic     : enable 
+ztna-traffic        : enable 
+
+FGT #
+
+====================================================================================================
+Test N5 rerun. Attacker and victim to the firewall's own SSH/HTTPS. Own-gateway attempts: policytype=local-in-policy. Attempts at port1's IP 192.168.64.4 from port2/port3: policytype=policy.
+pasted at 2026-12-08T13:36:38.786Z
+====================================================================================================
+FGT # execute log filter reset
+
+FGT # execute log filter category 0
+
+FGT # execute log filter field subtype local
+
+FGT # execute log filter view-lines 50
+
+FGT # execute log display
+24 logs found.
+24 logs returned.
+
+1: date=2026-12-08 time=13:36:11 eventtime=1796736971633383679 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.10.10 srcport=60286 srcintf="port2" srcintfrole="undefined" dstip=192.168.64.4 dstport=22 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1969 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" app="Console Management(SSH)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+2: date=2026-12-08 time=13:36:11 eventtime=1796736970609850220 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.10.10 srcport=60286 srcintf="port2" srcintfrole="undefined" dstip=192.168.64.4 dstport=22 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1968 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" app="Console Management(SSH)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+3: date=2026-12-08 time=13:36:09 eventtime=1796736969580925719 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.10.10 srcport=60286 srcintf="port2" srcintfrole="undefined" dstip=192.168.64.4 dstport=22 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1967 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" app="Console Management(SSH)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+4: date=2026-12-08 time=13:36:09 eventtime=1796736968625879844 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.10.10 srcport=53724 srcintf="port2" srcintfrole="undefined" dstip=192.168.64.4 dstport=443 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1966 proto=6 action="deny" policyid=0 policytype="policy" service="HTTPS" trandisp="noop" app="Web Management(HTTPS)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+5: date=2026-12-08 time=13:36:07 eventtime=1796736967597612343 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.10.10 srcport=53724 srcintf="port2" srcintfrole="undefined" dstip=192.168.64.4 dstport=443 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1965 proto=6 action="deny" policyid=0 policytype="policy" service="HTTPS" trandisp="noop" app="Web Management(HTTPS)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+6: date=2026-12-08 time=13:36:07 eventtime=1796736966569459010 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.10.10 srcport=53724 srcintf="port2" srcintfrole="undefined" dstip=192.168.64.4 dstport=443 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1964 proto=6 action="deny" policyid=0 policytype="policy" service="HTTPS" trandisp="noop" app="Web Management(HTTPS)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+7: date=2026-12-08 time=13:36:05 eventtime=1796736965617882134 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.10.10 srcport=60980 srcintf="port2" srcintfrole="undefined" dstip=10.77.10.1 dstport=22 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1963 proto=6 action="deny" policyid=0 policytype="local-in-policy" service="SSH" trandisp="noop" app="Console Management(SSH)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+8: date=2026-12-08 time=13:36:05 eventtime=1796736964592353759 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.10.10 srcport=60980 srcintf="port2" srcintfrole="undefined" dstip=10.77.10.1 dstport=22 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1962 proto=6 action="deny" policyid=0 policytype="local-in-policy" service="SSH" trandisp="noop" app="Console Management(SSH)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+9: date=2026-12-08 time=13:36:03 eventtime=1796736963557166717 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.10.10 srcport=60980 srcintf="port2" srcintfrole="undefined" dstip=10.77.10.1 dstport=22 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1961 proto=6 action="deny" policyid=0 policytype="local-in-policy" service="SSH" trandisp="noop" app="Console Management(SSH)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+10: date=2026-12-08 time=13:36:03 eventtime=1796736962575635841 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.10.10 srcport=39726 srcintf="port2" srcintfrole="undefined" dstip=10.77.10.1 dstport=443 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1960 proto=6 action="deny" policyid=0 policytype="local-in-policy" service="HTTPS" trandisp="noop" app="Web Management(HTTPS)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+11: date=2026-12-08 time=13:36:01 eventtime=1796736961550132632 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.10.10 srcport=39726 srcintf="port2" srcintfrole="undefined" dstip=10.77.10.1 dstport=443 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1959 proto=6 action="deny" policyid=0 policytype="local-in-policy" service="HTTPS" trandisp="noop" app="Web Management(HTTPS)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+12: date=2026-12-08 time=13:36:01 eventtime=1796736960548632548 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.10.10 srcport=39726 srcintf="port2" srcintfrole="undefined" dstip=10.77.10.1 dstport=443 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1958 proto=6 action="deny" policyid=0 policytype="local-in-policy" service="HTTPS" trandisp="noop" app="Web Management(HTTPS)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+13: date=2026-12-08 time=13:35:59 eventtime=1796736959261398173 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.20.10 srcport=49782 srcintf="port3" srcintfrole="undefined" dstip=192.168.64.4 dstport=22 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1957 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" app="Console Management(SSH)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+14: date=2026-12-08 time=13:35:58 eventtime=1796736958240947547 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.20.10 srcport=49782 srcintf="port3" srcintfrole="undefined" dstip=192.168.64.4 dstport=22 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1956 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" app="Console Management(SSH)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+15: date=2026-12-08 time=13:35:57 eventtime=1796736957205277463 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.20.10 srcport=49782 srcintf="port3" srcintfrole="undefined" dstip=192.168.64.4 dstport=22 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1955 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" app="Console Management(SSH)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+16: date=2026-12-08 time=13:35:56 eventtime=1796736956253376046 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.20.10 srcport=60506 srcintf="port3" srcintfrole="undefined" dstip=192.168.64.4 dstport=443 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1954 proto=6 action="deny" policyid=0 policytype="policy" service="HTTPS" trandisp="noop" app="Web Management(HTTPS)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+17: date=2026-12-08 time=13:35:55 eventtime=1796736955229678213 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.20.10 srcport=60506 srcintf="port3" srcintfrole="undefined" dstip=192.168.64.4 dstport=443 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1953 proto=6 action="deny" policyid=0 policytype="policy" service="HTTPS" trandisp="noop" app="Web Management(HTTPS)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+18: date=2026-12-08 time=13:35:54 eventtime=1796736954198196754 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.20.10 srcport=60506 srcintf="port3" srcintfrole="undefined" dstip=192.168.64.4 dstport=443 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1952 proto=6 action="deny" policyid=0 policytype="policy" service="HTTPS" trandisp="noop" app="Web Management(HTTPS)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+19: date=2026-12-08 time=13:35:53 eventtime=1796736953249019628 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.20.10 srcport=36752 srcintf="port3" srcintfrole="undefined" dstip=10.77.20.1 dstport=22 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1951 proto=6 action="deny" policyid=0 policytype="local-in-policy" service="SSH" trandisp="noop" app="Console Management(SSH)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+20: date=2026-12-08 time=13:35:52 eventtime=1796736952225776128 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.20.10 srcport=36752 srcintf="port3" srcintfrole="undefined" dstip=10.77.20.1 dstport=22 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1950 proto=6 action="deny" policyid=0 policytype="local-in-policy" service="SSH" trandisp="noop" app="Console Management(SSH)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+21: date=2026-12-08 time=13:35:51 eventtime=1796736951190049586 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.20.10 srcport=36752 srcintf="port3" srcintfrole="undefined" dstip=10.77.20.1 dstport=22 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1949 proto=6 action="deny" policyid=0 policytype="local-in-policy" service="SSH" trandisp="noop" app="Console Management(SSH)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+22: date=2026-12-08 time=13:35:50 eventtime=1796736950209686627 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.20.10 srcport=39536 srcintf="port3" srcintfrole="undefined" dstip=10.77.20.1 dstport=443 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1948 proto=6 action="deny" policyid=0 policytype="local-in-policy" service="HTTPS" trandisp="noop" app="Web Management(HTTPS)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+23: date=2026-12-08 time=13:35:49 eventtime=1796736949184334293 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.20.10 srcport=39536 srcintf="port3" srcintfrole="undefined" dstip=10.77.20.1 dstport=443 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1947 proto=6 action="deny" policyid=0 policytype="local-in-policy" service="HTTPS" trandisp="noop" app="Web Management(HTTPS)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+24: date=2026-12-08 time=13:35:48 eventtime=1796736948179082293 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.20.10 srcport=39536 srcintf="port3" srcintfrole="undefined" dstip=10.77.20.1 dstport=443 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1946 proto=6 action="deny" policyid=0 policytype="local-in-policy" service="HTTPS" trandisp="noop" app="Web Management(HTTPS)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+
+FGT #
+
+====================================================================================================
+Test N1 and all attacker traffic (filter srcip 10.77.10.10). N1 lines 13-31: internet (1.1.1.1 ping/HTTPS), hotspot router (<hotspot-address> ping/DNS), Mac 5514/5515, Mac hotspot IP <hotspot-address>:5514. All implicit deny. Lines 1-12 are N5; 32-43 are N2/N3/3b.
+pasted at 2026-12-08T13:38:48.135Z
+====================================================================================================
+FGT # execute log filter reset
+
+FGT # execute log filter category 0
+
+FGT # execute log filter field srcip 10.77.10.10
+
+FGT # execute log filter view-lines 50
+
+FGT # execute log display
+43 logs found.
+43 logs returned.
+
+1: date=2026-12-08 time=13:36:11 eventtime=1796736971633383679 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.10.10 srcport=60286 srcintf="port2" srcintfrole="undefined" dstip=192.168.64.4 dstport=22 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1969 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" app="Console Management(SSH)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+2: date=2026-12-08 time=13:36:11 eventtime=1796736970609850220 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.10.10 srcport=60286 srcintf="port2" srcintfrole="undefined" dstip=192.168.64.4 dstport=22 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1968 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" app="Console Management(SSH)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+3: date=2026-12-08 time=13:36:09 eventtime=1796736969580925719 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.10.10 srcport=60286 srcintf="port2" srcintfrole="undefined" dstip=192.168.64.4 dstport=22 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1967 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" app="Console Management(SSH)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+4: date=2026-12-08 time=13:36:09 eventtime=1796736968625879844 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.10.10 srcport=53724 srcintf="port2" srcintfrole="undefined" dstip=192.168.64.4 dstport=443 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1966 proto=6 action="deny" policyid=0 policytype="policy" service="HTTPS" trandisp="noop" app="Web Management(HTTPS)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+5: date=2026-12-08 time=13:36:07 eventtime=1796736967597612343 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.10.10 srcport=53724 srcintf="port2" srcintfrole="undefined" dstip=192.168.64.4 dstport=443 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1965 proto=6 action="deny" policyid=0 policytype="policy" service="HTTPS" trandisp="noop" app="Web Management(HTTPS)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+6: date=2026-12-08 time=13:36:07 eventtime=1796736966569459010 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.10.10 srcport=53724 srcintf="port2" srcintfrole="undefined" dstip=192.168.64.4 dstport=443 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1964 proto=6 action="deny" policyid=0 policytype="policy" service="HTTPS" trandisp="noop" app="Web Management(HTTPS)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+7: date=2026-12-08 time=13:36:05 eventtime=1796736965617882134 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.10.10 srcport=60980 srcintf="port2" srcintfrole="undefined" dstip=10.77.10.1 dstport=22 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1963 proto=6 action="deny" policyid=0 policytype="local-in-policy" service="SSH" trandisp="noop" app="Console Management(SSH)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+8: date=2026-12-08 time=13:36:05 eventtime=1796736964592353759 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.10.10 srcport=60980 srcintf="port2" srcintfrole="undefined" dstip=10.77.10.1 dstport=22 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1962 proto=6 action="deny" policyid=0 policytype="local-in-policy" service="SSH" trandisp="noop" app="Console Management(SSH)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+9: date=2026-12-08 time=13:36:03 eventtime=1796736963557166717 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.10.10 srcport=60980 srcintf="port2" srcintfrole="undefined" dstip=10.77.10.1 dstport=22 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1961 proto=6 action="deny" policyid=0 policytype="local-in-policy" service="SSH" trandisp="noop" app="Console Management(SSH)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+10: date=2026-12-08 time=13:36:03 eventtime=1796736962575635841 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.10.10 srcport=39726 srcintf="port2" srcintfrole="undefined" dstip=10.77.10.1 dstport=443 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1960 proto=6 action="deny" policyid=0 policytype="local-in-policy" service="HTTPS" trandisp="noop" app="Web Management(HTTPS)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+11: date=2026-12-08 time=13:36:01 eventtime=1796736961550132632 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.10.10 srcport=39726 srcintf="port2" srcintfrole="undefined" dstip=10.77.10.1 dstport=443 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1959 proto=6 action="deny" policyid=0 policytype="local-in-policy" service="HTTPS" trandisp="noop" app="Web Management(HTTPS)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+12: date=2026-12-08 time=13:36:01 eventtime=1796736960548632548 tz="+0000" logid="0001000014" type="traffic" subtype="local" level="notice" vd="root" srcip=10.77.10.10 srcport=39726 srcintf="port2" srcintfrole="undefined" dstip=10.77.10.1 dstport=443 dstintf="root" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1958 proto=6 action="deny" policyid=0 policytype="local-in-policy" service="HTTPS" trandisp="noop" app="Web Management(HTTPS)" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=5 craction=262144 crlevel="low" msg="Connection Failed"
+
+13: date=2026-12-08 time=03:04:17 eventtime=1796699057212637633 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=47324 srcintf="port2" srcintfrole="undefined" dstip=<hotspot-address> dstport=5514 dstintf="port1" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1914 proto=6 action="deny" policyid=0 policytype="policy" service="lab_syslog_tcp_5514" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+14: date=2026-12-08 time=03:04:16 eventtime=1796699056192547133 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=47324 srcintf="port2" srcintfrole="undefined" dstip=<hotspot-address> dstport=5514 dstintf="port1" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1913 proto=6 action="deny" policyid=0 policytype="policy" service="lab_syslog_tcp_5514" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+15: date=2026-12-08 time=03:04:15 eventtime=1796699055172690757 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=47324 srcintf="port2" srcintfrole="undefined" dstip=<hotspot-address> dstport=5514 dstintf="port1" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1912 proto=6 action="deny" policyid=0 policytype="policy" service="lab_syslog_tcp_5514" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+16: date=2026-12-08 time=03:04:14 eventtime=1796699053884302673 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=33356 srcintf="port2" srcintfrole="undefined" dstip=192.168.64.1 dstport=5515 dstintf="port1" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1911 proto=6 action="deny" policyid=0 policytype="policy" service="tcp/5515" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+17: date=2026-12-08 time=03:04:13 eventtime=1796699052860039340 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=33356 srcintf="port2" srcintfrole="undefined" dstip=192.168.64.1 dstport=5515 dstintf="port1" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1910 proto=6 action="deny" policyid=0 policytype="policy" service="tcp/5515" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+18: date=2026-12-08 time=03:04:12 eventtime=1796699051831005339 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=33356 srcintf="port2" srcintfrole="undefined" dstip=192.168.64.1 dstport=5515 dstintf="port1" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1909 proto=6 action="deny" policyid=0 policytype="policy" service="tcp/5515" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+19: date=2026-12-08 time=03:04:11 eventtime=1796699050880051672 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=46898 srcintf="port2" srcintfrole="undefined" dstip=192.168.64.1 dstport=5514 dstintf="port1" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1908 proto=6 action="deny" policyid=0 policytype="policy" service="lab_syslog_tcp_5514" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+20: date=2026-12-08 time=03:04:10 eventtime=1796699049852272172 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=46898 srcintf="port2" srcintfrole="undefined" dstip=192.168.64.1 dstport=5514 dstintf="port1" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1907 proto=6 action="deny" policyid=0 policytype="policy" service="lab_syslog_tcp_5514" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+21: date=2026-12-08 time=03:04:09 eventtime=1796699048821792171 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=46898 srcintf="port2" srcintfrole="undefined" dstip=192.168.64.1 dstport=5514 dstintf="port1" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1906 proto=6 action="deny" policyid=0 policytype="policy" service="lab_syslog_tcp_5514" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+22: date=2026-12-08 time=03:04:08 eventtime=1796699047868874254 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=35386 srcintf="port2" srcintfrole="undefined" dstip=<hotspot-address> dstport=53 dstintf="port1" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1905 proto=6 action="deny" policyid=0 policytype="policy" service="DNS" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+23: date=2026-12-08 time=03:04:07 eventtime=1796699046848160503 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=35386 srcintf="port2" srcintfrole="undefined" dstip=<hotspot-address> dstport=53 dstintf="port1" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1904 proto=6 action="deny" policyid=0 policytype="policy" service="DNS" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+24: date=2026-12-08 time=03:04:06 eventtime=1796699045813205753 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=35386 srcintf="port2" srcintfrole="undefined" dstip=<hotspot-address> dstport=53 dstintf="port1" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1903 proto=6 action="deny" policyid=0 policytype="policy" service="DNS" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+25: date=2026-12-08 time=03:04:04 eventtime=1796699043803800169 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 identifier=2 srcintf="port2" srcintfrole="undefined" dstip=<hotspot-address> dstintf="port1" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1902 proto=1 action="deny" policyid=0 policytype="policy" service="PING" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+26: date=2026-12-08 time=03:04:03 eventtime=1796699042775925335 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 identifier=2 srcintf="port2" srcintfrole="undefined" dstip=<hotspot-address> dstintf="port1" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1901 proto=1 action="deny" policyid=0 policytype="policy" service="PING" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+27: date=2026-12-08 time=03:04:02 eventtime=1796699041820132793 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=46198 srcintf="port2" srcintfrole="undefined" dstip=1.1.1.1 dstport=443 dstintf="port1" dstintfrole="undefined" srccountry="Reserved" dstcountry="Australia" sessionid=1900 proto=6 action="deny" policyid=0 policytype="policy" service="HTTPS" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+28: date=2026-12-08 time=03:04:01 eventtime=1796699040796193209 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=46198 srcintf="port2" srcintfrole="undefined" dstip=1.1.1.1 dstport=443 dstintf="port1" dstintfrole="undefined" srccountry="Reserved" dstcountry="Australia" sessionid=1899 proto=6 action="deny" policyid=0 policytype="policy" service="HTTPS" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+29: date=2026-12-08 time=03:03:59 eventtime=1796699039766888000 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=46198 srcintf="port2" srcintfrole="undefined" dstip=1.1.1.1 dstport=443 dstintf="port1" dstintfrole="undefined" srccountry="Reserved" dstcountry="Australia" sessionid=1898 proto=6 action="deny" policyid=0 policytype="policy" service="HTTPS" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+30: date=2026-12-08 time=03:03:58 eventtime=1796699037756471499 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 identifier=1 srcintf="port2" srcintfrole="undefined" dstip=1.1.1.1 dstintf="port1" dstintfrole="undefined" srccountry="Reserved" dstcountry="Australia" sessionid=1897 proto=1 action="deny" policyid=0 policytype="policy" service="PING" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+31: date=2026-12-08 time=03:03:56 eventtime=1796699036731403790 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 identifier=1 srcintf="port2" srcintfrole="undefined" dstip=1.1.1.1 dstintf="port1" dstintfrole="undefined" srccountry="Reserved" dstcountry="Australia" sessionid=1896 proto=1 action="deny" policyid=0 policytype="policy" service="PING" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+32: date=2026-12-07 time=20:53:36 eventtime=1796676816450143041 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=57740 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1601 proto=6 action="close" policyid=1 policytype="policy" poluuid="d954cb2e-f27e-51f1-e898-9a376552b35d" policyname="lab_attacker_to_victim_ssh" service="SSH" trandisp="noop" appcat="unscanned" duration=1 sentbyte=3721 rcvdbyte=3549 sentpkt=13 rcvdpkt=11
+
+33: date=2026-12-07 time=20:53:35 eventtime=1796676815345958832 tz="+0000" logid="0000000015" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=57740 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1601 proto=6 action="start" policyid=1 policytype="policy" poluuid="d954cb2e-f27e-51f1-e898-9a376552b35d" policyname="lab_attacker_to_victim_ssh" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0
+
+34: date=2026-12-07 time=20:51:16 eventtime=1796676676821990099 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=44674 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1582 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+35: date=2026-12-07 time=20:51:15 eventtime=1796676675797429765 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=44674 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1581 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+36: date=2026-12-07 time=20:51:14 eventtime=1796676674771289306 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=44674 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1580 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+37: date=2026-12-07 time=20:51:13 eventtime=1796676673747769014 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=44674 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1579 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+38: date=2026-12-07 time=20:51:12 eventtime=1796676672732742306 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=44674 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1578 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+39: date=2026-12-07 time=20:45:58 eventtime=1796676358962280656 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=57186 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1574 proto=6 action="close" policyid=1 policytype="policy" poluuid="d954cb2e-f27e-51f1-e898-9a376552b35d" policyname="lab_attacker_to_victim_ssh" service="SSH" trandisp="noop" appcat="unscanned" duration=1 sentbyte=3893 rcvdbyte=3665 sentpkt=14 rcvdpkt=13
+
+40: date=2026-12-07 time=20:45:57 eventtime=1796676357840648780 tz="+0000" logid="0000000015" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=57186 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1574 proto=6 action="start" policyid=1 policytype="policy" poluuid="d954cb2e-f27e-51f1-e898-9a376552b35d" policyname="lab_attacker_to_victim_ssh" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0
+
+41: date=2026-12-07 time=19:54:05 eventtime=1796673245530572859 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=38006 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1494 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+42: date=2026-12-07 time=19:54:05 eventtime=1796673244506844609 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=38006 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1493 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+43: date=2026-12-07 time=19:54:03 eventtime=1796673243485994317 tz="+0000" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="root" srcip=10.77.10.10 srcport=38006 srcintf="port2" srcintfrole="undefined" dstip=10.77.20.10 dstport=22 dstintf="port3" dstintfrole="undefined" srccountry="Reserved" dstcountry="Reserved" sessionid=1492 proto=6 action="deny" policyid=0 policytype="policy" service="SSH" trandisp="noop" appcat="unscanned" duration=0 sentbyte=0 rcvdbyte=0 sentpkt=0 rcvdpkt=0 crscore=30 craction=131072 crlevel="high"
+
+
+FGT #

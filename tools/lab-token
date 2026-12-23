@@ -1,0 +1,3 @@
+#!/bin/bash
+# FortiGate REST API token in the login Keychain (M1 step 5). See lab_token.py.
+exec python3 -I "$(cd "$(dirname "$0")" && pwd)/lab_token.py" "$@"

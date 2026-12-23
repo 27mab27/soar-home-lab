@@ -1,0 +1,39 @@
+# lab-scan generic rules. Format: name = regex  (Python re; one per line).
+# Personal values (account name, email, home-network addresses) do NOT belong here:
+# they go in the personal rules file outside the repo. See README.md.
+
+# Key material
+private-key-block = -----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----
+pkcs12-or-keystore-name = (?i)\.(?:p12|pfx|jks|keystore)$
+
+# Provider tokens (formats published by each provider)
+aws-access-key-id = \b(?:AKIA|ASIA|ABIA|ACCA)[0-9A-Z]{16}\b
+github-token = \b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36,}\b
+github-fine-grained-token = \bgithub_pat_[A-Za-z0-9_]{60,}\b
+slack-token = \bxox[abposr]-[A-Za-z0-9-]{10,}
+google-api-key = \bAIza[0-9A-Za-z_\-]{35}\b
+anthropic-api-key = \bsk-ant-[A-Za-z0-9_\-]{20,}
+openai-api-key = \bsk-(?:proj-)?[A-Za-z0-9_\-]{32,}
+stripe-live-key = \b[rs]k_live_[0-9A-Za-z]{20,}
+jwt = \beyJ[A-Za-z0-9_\-]{10,}\.eyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}
+
+# Credentials written inline
+bearer-token = (?i)\bbearer\s+[A-Za-z0-9._~+/\-]{20,}
+url-credentials = \b[a-z][a-z0-9+.\-]*://[^/\s:@'"<>{}$]+:[^/\s:@'"<>{}$]{4,}@
+password-assignment = (?i)\b(?:password|passwd|passphrase|secret|api[_-]?key|apikey|access[_-]?token|auth[_-]?token|client[_-]?secret)\b["']?\s*[:=]\s*["'][^"'\s$<{%]{8,}["']
+splunk-password-literal = SPLUNK_PASSWORD\s*[:=]\s*["']?(?![$"'\s{<(])[^\s"'{}()<>]{6,}
+docker-auth = "auth"\s*:\s*"[A-Za-z0-9+/=]{20,}"
+
+# FortiGate
+fortigate-serial = \bFGVM[A-Z0-9]{8,}\b
+fortios-enc-secret = \bENC\s+[A-Za-z0-9+/]{20,}
+fortios-sh2-hash = \bSH2[A-Za-z0-9+/]{40,}
+
+# Splunk licence content (the licence file carries the owner's email)
+splunk-licence-signature = <signature>\s*[A-Za-z0-9+/=]{40,}
+
+# Machine details that identify any owner
+macos-temp-path = /(?:private/)?var/folders/[^/\s]+/[^/\s]+/[A-Za-z]/
+claude-scratch-path = /(?:private/)?tmp/claude-[0-9]+(?:/s/[0-9]+/scratchpad)?
+home-path = /(?:Users|home)/(?!(?:Shared|runner|<|\$|\{|\.\.\.|USER\b|you\b|me\b|name\b))[A-Za-z0-9._-]{2,}/
+cgnat-address = \b100\.(?:6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.\d{1,3}\.\d{1,3}\b

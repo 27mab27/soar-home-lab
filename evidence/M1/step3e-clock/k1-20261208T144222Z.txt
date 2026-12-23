@@ -1,0 +1,21 @@
+K1 run 20261208T144222Z
+Mac before SSH attempt : 14:42:22.331
+exit=0
+attacker clock at start: 14:42:21.191
+nouser@10.77.20.10: Permission denied (publickey,password).
+attacker clock at end:   14:42:21.293
+
+Mac after SSH attempt  : 14:42:23.007
+--- victim sshd log (precise timestamps)
+exit=0
+2026-12-08T14:42:22.948373+00:00 victim sshd-session[1715]: Invalid user nouser from 10.77.10.10 port 33708
+2026-12-08T14:42:22.954721+00:00 victim sshd-session[1715]: Connection closed by invalid user nouser 10.77.10.10 port 33708 [preauth]
+
+--- FortiGate log (read by the user on the console; lab-ops cannot read logs)
+start  sessionid=2089 srcport=33708 policyid=1  time=14:42:23  eventtime=1796740943175661416 -> 14:42:23.175 UTC
+close  sessionid=2089 srcport=33708 policyid=1  time=14:42:24  eventtime=1796740944276922083 -> 14:42:24.276 UTC
+--- K1 result
+Mac window of the attempt 14:42:22.331-14:42:23.007; victim logged 14:42:22.948; FortiGate session start 14:42:23.175.
+All within 0.9 s of each other -> PASS (tolerance 3 s).
+Ordering: FortiGate start is 0.23 s after the victim's "Connection closed" (22.954), so the FortiGate clock runs about 0.3-0.5 s ahead.
+The close line is written about 1.1 s after start, after the victim saw the connection end: use "start" for correlation.

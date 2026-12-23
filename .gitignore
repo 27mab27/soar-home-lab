@@ -16,3 +16,6 @@ __pycache__/
 
 # macOS
 .DS_Store
+# lab-scan personal rules belong outside the repo (~/.config/lab-scan/); never commit a copy
+personal.rules
+*.personal.rules

@@ -1,0 +1,117 @@
+M1 step 4 build, run 20261208T154048Z
+
+init: root created in ~/VMs/lab-ca/root
+  subject     O=SOAR home lab, CN=SOAR Home Lab Root CA
+  valid until 2028-12-07 15:40 UTC (730 days)
+  sha256      60:C6:29:B5:6D:F9:08:68:10:D8:C1:E3:27:B2:73:07:EE:E5:9D:A4:99:57:1E:3F:77:85:17:C7:C5:6D:7A:5A
+  key         ~/VMs/lab-ca/root/root.key (RSA 3072, AES-256 encrypted, mode 400)
+  passphrase  login Keychain, item soar-lab-ca-root-key (not shown)
+  not added to any macOS trust store
+init exit=0
+
+issue: fgt.lab.internal
+  serial      183f51525fdfd57daf8e703aa5193331
+  SAN         DNS:fgt.lab.internal, IP Address:192.168.64.4
+  valid until 2027-12-08 15:40 UTC (365 days)
+  sha256      C5:71:37:13:03:0C:50:C3:0F:15:95:37:C0:2F:E6:98:F7:4F:2A:7D:24:00:7C:1B:2E:46:D7:E8:2F:F7:49:65
+  files       ~/VMs/lab-ca/issued/fgt.lab.internal/cert.pem (644), ~/VMs/lab-ca/issued/fgt.lab.internal/key.pem (RSA 2048, mode 400)
+  chain check against the root: OK
+issue exit=0
+
+issue: splunk.lab.internal
+  serial      4b9104dfbaa8833a23ac3110b0bc3a22
+  SAN         DNS:splunk.lab.internal, IP Address:192.168.64.1
+  valid until 2027-12-08 15:40 UTC (365 days)
+  sha256      38:73:F9:53:D4:97:9F:15:7C:F0:02:FE:4A:4E:5B:0F:D0:D7:49:D8:A0:97:A4:1A:15:28:F4:95:AE:5E:C2:E6
+  files       ~/VMs/lab-ca/issued/splunk.lab.internal/cert.pem (644), ~/VMs/lab-ca/issued/splunk.lab.internal/key.pem (RSA 2048, mode 400)
+  chain check against the root: OK
+issue exit=0
+
+name                   serial                             expires (UTC)      days  key on Mac status
+fgt.lab.internal       183f51525fdfd57daf8e703aa5193331   2027-12-08 15:40   365  yes        issued
+splunk.lab.internal    4b9104dfbaa8833a23ac3110b0bc3a22   2027-12-08 15:40   365  yes        issued
+
+verify: fgt.lab.internal (certificate file)
+  chain       OK
+  SAN         DNS:fgt.lab.internal, IP Address:192.168.64.4   name listed: yes
+  valid until 2027-12-08 15:40 UTC (365 days left)
+  key file    present; matches the certificate: yes
+verify exit=0
+verify: splunk.lab.internal (certificate file)
+  chain       OK
+  SAN         DNS:splunk.lab.internal, IP Address:192.168.64.1   name listed: yes
+  valid until 2027-12-08 15:40 UTC (365 days left)
+  key file    present; matches the certificate: yes
+verify exit=0
+
+--- extensions (public parts only)
+[root/root.crt]
+                Public-Key: (3072 bit)
+        Signature Algorithm: sha256WithRSAEncryption
+    Signature Algorithm: sha256WithRSAEncryption
+X509v3 Basic Constraints: critical
+    CA:TRUE, pathlen:0
+X509v3 Key Usage: critical
+    Certificate Sign, CRL Sign
+[issued/fgt.lab.internal/cert.pem]
+                Public-Key: (2048 bit)
+        Signature Algorithm: sha256WithRSAEncryption
+    Signature Algorithm: sha256WithRSAEncryption
+X509v3 Basic Constraints: critical
+    CA:FALSE
+X509v3 Key Usage: critical
+    Digital Signature, Key Encipherment
+X509v3 Extended Key Usage: 
+    TLS Web Server Authentication
+X509v3 Subject Alternative Name: 
+    DNS:fgt.lab.internal, IP Address:192.168.64.4
+
+--- root key is encrypted (header only)
+(header line: BEGIN ENCRYPTED PRIVATE KEY)
+
+--- permissions
+drwx------ ~/VMs/lab-ca
+-rw------- ~/VMs/lab-ca/index.tsv
+drwx------ ~/VMs/lab-ca/issued
+drwx------ ~/VMs/lab-ca/root
+drwx------ ~/VMs/lab-ca/export
+drwx------ ~/VMs/lab-ca/issued/splunk.lab.internal
+drwx------ ~/VMs/lab-ca/issued/fgt.lab.internal
+-rw-r--r-- ~/VMs/lab-ca/root/root.crt
+-r-------- ~/VMs/lab-ca/root/root.key
+-r-------- ~/VMs/lab-ca/issued/splunk.lab.internal/key.pem
+-rw-r--r-- ~/VMs/lab-ca/issued/splunk.lab.internal/cert.pem
+-r-------- ~/VMs/lab-ca/issued/fgt.lab.internal/key.pem
+-rw-r--r-- ~/VMs/lab-ca/issued/fgt.lab.internal/cert.pem
+
+--- Keychain item exists (value not shown)
+keychain: "~/Library/Keychains/login.keychain-db"
+    "acct"<blob>="lab-ca"
+    "svce"<blob>="soar-lab-ca-root-key"
+
+--- not in any macOS trust store
+~/Library/Keychains/login.keychain-db: 0
+/Library/Keychains/System.keychain: 0
+trust settings (user/admin) naming it: 0
+
+--- root key without its passphrase (empty passphrase given)
+openssl pkey exit=1 (non-zero = refused)
+
+--- export-p12 without a terminal (as Claude Code runs it)
+lab-ca: run export-p12 in your own terminal: openssl asks you for a one-time export password there
+exit=2
+export folder files: 0
+
+--- verify --live while the VMs are off
+verify --live: connect 192.168.64.4:443 (fgt.lab.internal), expect name fgt.lab.internal
+  trust       lab root only (~/VMs/lab-ca/root/root.crt)
+  RESULT      cannot connect: timed out
+exit=2
+
+--- leftovers
+~/VMs/lab-ca/issued/fgt.lab.internal/: cert.pem key.pem  ~/VMs/lab-ca/issued/splunk.lab.internal/: cert.pem key.pem  ~/VMs/lab-ca/root/: root.crt root.key 
+no security history or .rnd file in ~
+
+--- passphrase leak search (value compared in memory, never printed)
+passphrase length: 64 hex chars
+files containing it (repo, ~/VMs, Claude temp + transcripts, shell histories): 0

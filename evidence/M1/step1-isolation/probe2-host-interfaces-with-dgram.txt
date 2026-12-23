@@ -1,0 +1,7 @@
+FortiGate-7.6.9: stopped
+m1-attacker: started
+m1-victim: started
+== host interfaces added since snapshot:
+== all IPv4 addresses on the host:
+  lo0: 127.0.0.1
+  en0: <hotspot-address>

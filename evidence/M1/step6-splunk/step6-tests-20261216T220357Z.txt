@@ -1,0 +1,443 @@
+=== lab-session check (Mac UTC 22:03:57)
+check at Mac 22:03:58.42 UTC, tolerance 3 s
+  ok   FortiGate         +0.6 s   (HTTPS Date header, 1 s resolution; identity not verified, no secret sent)
+  ok   m1-attacker       +0.1 s   (guest agent, round trip 0.3 s)
+  ok   m1-victim         +2.8 s   (guest agent, round trip 0.2 s)
+  ok   Splunk            +0.0 s   (container clock (Docker Desktop VM), docker exec round trip 0.0 s)
+RESULT: pass
+check exit=0
+
+=== CFG effective configuration (btool --debug: which file wins), version, KV store, telemetry
+  VERSION=10.0.13  BUILD=38e81bf8ffc4  PRODUCT=splunk  PLATFORM=Linux-x86_64  
+  btool inputs [tcp://5514]:
+    apps/lab_m1/default/inputs.conf                         [tcp://5514]
+    system/default/inputs.conf                              _rcvbuf = 1572864
+    apps/lab_m1/default/inputs.conf                         connection_host = ip
+    apps/lab_m1/default/inputs.conf                         disabled = 0
+    system/default/inputs.conf                              host = $decideOnStartup
+    apps/lab_m1/default/inputs.conf                         index = lab_victim
+    apps/lab_m1/default/inputs.conf                         sourcetype = syslog
+  btool inputs [splunktcp://9997]:
+    system/local/inputs.conf                                [splunktcp://9997]
+    system/local/inputs.conf                                disabled = 1
+  btool inputs [http]:
+    apps/splunk_httpinput/local/inputs.conf                 [http]
+    apps/splunk_httpinput/default/inputs.conf               disabled = 1
+    apps/splunk_httpinput/default/inputs.conf               port = 8088
+  btool indexes [lab_victim]:
+    apps/lab_m1/default/indexes.conf                        [lab_victim]
+    system/default/indexes.conf                             assureUTF8 = false
+    system/default/indexes.conf                             bucketMerge.maxMergeSizeMB = 1000
+    system/default/indexes.conf                             bucketMerge.maxMergeTimeSpanSecs = 7776000
+    system/default/indexes.conf                             bucketMerge.minMergeSizeMB = 750
+    system/default/indexes.conf                             bucketMerging = false
+    system/default/indexes.conf                             bucketRebuildMemoryHint = auto
+    apps/lab_m1/default/indexes.conf                        coldPath = $SPLUNK_DB/lab_victim/colddb
+    system/default/indexes.conf                             coldPath.maxDataSizeMB = 0
+    system/default/indexes.conf                             coldToFrozenDir =
+    system/default/indexes.conf                             coldToFrozenScript =
+    system/default/indexes.conf                             compressRawdata = true
+    system/default/indexes.conf                             datatype = event
+    system/default/indexes.conf                             defaultDatabase = main
+    system/default/indexes.conf                             enableDataIntegrityControl = false
+    system/default/indexes.conf                             enableOnlineBucketRepair = true
+    system/default/indexes.conf                             enableRealtimeSearch = true
+    system/default/indexes.conf                             enableTsidxReduction = false
+    system/default/indexes.conf                             federated.dataset =
+    system/default/indexes.conf                             federated.provider =
+    system/default/indexes.conf                             fileSystemExecutorWorkers = 5
+    apps/lab_m1/default/indexes.conf                        frozenTimePeriodInSecs = 7776000
+    apps/lab_m1/default/indexes.conf                        homePath = $SPLUNK_DB/lab_victim/db
+    system/default/indexes.conf                             homePath.maxDataSizeMB = 0
+    system/default/indexes.conf                             hotBucketStreaming.deleteHotsAfterRestart = false
+    system/default/indexes.conf                             hotBucketStreaming.extraBucketBuildingCmdlineArgs =
+    system/default/indexes.conf                             hotBucketStreaming.removeRemoteSlicesOnRoll = false
+    system/default/indexes.conf                             hotBucketStreaming.reportStatus = false
+    system/default/indexes.conf                             hotBucketStreaming.sendSlices = false
+    system/default/indexes.conf                             hotBucketTimeRefreshInterval = 10
+    system/default/indexes.conf                             indexThreads = auto
+    system/default/indexes.conf                             journalCompression = zstd
+    system/default/indexes.conf                             maxBloomBackfillBucketAge = 30d
+    system/default/indexes.conf                             maxBucketSizeCacheEntries = 0
+    system/default/indexes.conf                             maxConcurrentOptimizes = 6
+    system/default/indexes.conf                             maxDataSize = auto
+    system/default/indexes.conf                             maxGlobalDataSizeMB = 0
+    system/default/indexes.conf                             maxGlobalRawDataSizeMB = 0
+    system/default/indexes.conf                             maxHotBuckets = auto
+    system/default/indexes.conf                             maxHotIdleSecs = 0
+    system/default/indexes.conf                             maxHotSpanSecs = 7776000
+    system/default/indexes.conf                             maxMemMB = 5
+    system/default/indexes.conf                             maxMetaEntries = 1000000
+    system/default/indexes.conf                             maxRunningProcessGroups = auto
+    system/default/indexes.conf                             maxRunningProcessGroupsLowPriority = 1
+    system/default/indexes.conf                             maxTimeUnreplicatedNoAcks = 300
+    system/default/indexes.conf                             maxTimeUnreplicatedWithAcks = 60
+    apps/lab_m1/default/indexes.conf                        maxTotalDataSizeMB = 2048
+    system/default/indexes.conf                             maxWarmDBCount = 300
+    system/default/indexes.conf                             memPoolMB = auto
+    system/default/indexes.conf                             metric.compressionBlockSize = 1024
+    system/default/indexes.conf                             metric.enableFloatingPointCompression = true
+    system/default/indexes.conf                             metric.maxHotBuckets = auto
+    system/default/indexes.conf                             metric.splitByIndexKeys =
+    system/default/indexes.conf                             metric.stubOutRawdataJournal = true
+    system/default/indexes.conf                             metric.timestampResolution = s
+    system/default/indexes.conf                             metric.tsidxTargetSizeMB = 1500
+    system/default/indexes.conf                             minHotIdleSecsBeforeForceRoll = auto
+    system/default/indexes.conf                             minRawFileSyncSecs = disable
+    system/default/indexes.conf                             minStreamGroupQueueSize = 2000
+    system/default/indexes.conf                             partialServiceMetaPeriod = 0
+    system/default/indexes.conf                             processTrackerServiceInterval = 1
+    system/default/indexes.conf                             quarantineFutureSecs = 2592000
+    system/default/indexes.conf                             quarantinePastSecs = 77760000
+    system/default/indexes.conf                             rawChunkSizeBytes = 131072
+    system/default/indexes.conf                             repFactor = 0
+    system/default/indexes.conf                             rotatePeriodInSecs = 60
+    system/default/indexes.conf                             rtRouterQueueSize = 10000
+    system/default/indexes.conf                             rtRouterThreads = 0
+    system/default/indexes.conf                             selfStorageThreads = 2
+    system/default/indexes.conf                             serviceInactiveIndexesPeriod = 60
+    system/default/indexes.conf                             serviceMetaPeriod = 25
+    system/default/indexes.conf                             serviceOnlyAsNeeded = true
+    system/default/indexes.conf                             serviceSubtaskTimingPeriod = 30
+    system/default/indexes.conf                             splitByIndexKeys =
+    system/default/indexes.conf                             streamingTargetTsidxSyncPeriodMsec = 5000
+    system/default/indexes.conf                             suppressBannerList =
+    system/default/indexes.conf                             suspendHotRollByDeleteQuery = false
+    system/default/indexes.conf                             sync = 0
+    system/default/indexes.conf                             syncMeta = true
+    apps/lab_m1/default/indexes.conf                        thawedPath = $SPLUNK_DB/lab_victim/thaweddb
+    system/default/indexes.conf                             throttleCheckPeriod = 15
+    system/default/indexes.conf                             timePeriodInSecBeforeTsidxReduction = 604800
+    system/default/indexes.conf                             tsidxDedupPostingsListMaxTermsLimit = 8388608
+    system/default/indexes.conf                             tsidxReductionCheckPeriodInSec = 600
+    system/default/indexes.conf                             tsidxTargetSizeMB = 1500
+    system/default/indexes.conf                             tsidxWritingLevel = 3
+    system/default/indexes.conf                             tstatsHomePath = volume:_splunk_summaries/$_index_name/datamodel_summary
+    system/default/indexes.conf                             waitPeriodInSecsForManifestWrite = 60
+    system/default/indexes.conf                             warmToColdScript =
+    system/default/indexes.conf                             zstdCompressionStrategy = 2
+  btool server [sslConfig]:
+    apps/lab_m1/default/server.conf                         [sslConfig]
+    apps/lab_m1/default/server.conf                         serverCert = $SPLUNK_HOME/etc/auth/lab_server.pem
+    system/local/server.conf                                sslPassword = <set, not shown>
+    apps/lab_m1/default/server.conf                         sslVersions = tls1.2
+    apps/lab_m1/default/server.conf                         sslVersionsForClient = tls1.2
+  btool server [dataplaneSslConfig]:
+    system/default/server.conf                              [dataplaneSslConfig]
+    system/default/server.conf                              certDPCreateScript = $SPLUNK_HOME/bin/splunk, createssl, server-cert-dp
+    system/default/server.conf                              serverCertDataplane = $SPLUNK_HOME/etc/auth/server_dp.pem
+  btool web [settings]:
+    apps/lab_m1/default/web.conf                            [settings]
+    apps/lab_m1/default/web.conf                            enableSplunkWebSSL = true
+    apps/lab_m1/default/web.conf                            privKeyPath = /opt/lab-tls/key.pem
+    apps/lab_m1/default/web.conf                            serverCert = /opt/lab-tls/cert.pem
+    apps/lab_m1/default/web.conf                            sslVersions = tls1.2
+    apps/lab_m1/default/web.conf                            updateCheckerBaseURL = 0
+  btool telemetry [general]:
+    apps/lab_m1/default/telemetry.conf                      [general]
+    apps/lab_m1/default/telemetry.conf                      sendAnonymizedUsage = false
+    apps/lab_m1/default/telemetry.conf                      sendAnonymizedWebAnalytics = false
+    apps/lab_m1/default/telemetry.conf                      sendLicenseUsage = false
+    apps/lab_m1/default/telemetry.conf                      sendSupportUsage = false
+  etc/auth certificate files (owner mode bytes name):
+    splunk 400 3144 lab_server.pem
+    splunk 600 3046 dp_ca.pem
+    splunk 600 4088 server_dp.pem
+    stat: cannot statx 'server.pem': No such file or directory
+  btool telemetry [general] in the splunk_instrumentation app context:
+    apps/splunk_instrumentation/default/telemetry.conf sendAnonymizedUsage = true
+    apps/splunk_instrumentation/default/telemetry.conf sendAnonymizedWebAnalytics = true
+    apps/splunk_instrumentation/default/telemetry.conf sendLicenseUsage = true
+    apps/splunk_instrumentation/default/telemetry.conf sendSupportUsage = false
+  REST telemetry/general (what the instrumentation app uses) HTTP 200: sendAnonymizedUsage=True, sendLicenseUsage=True, sendAnonymizedWebAnalytics=True, sendSupportUsage=False, showOptInModal=True
+  KV store HTTP 200: status=starting backendType=None disabled=False storageEngine=wiredTiger version=None
+  Splunk messages (bulletin) HTTP 200: 2
+    KVSTORE_AUTOMATIC_UPGRADE_SCHEDULED: KV Store automatic version upgrade scheduled and will start in 20 seconds.
+    NoAllowedDomainsList: Security risk warning: Found an empty value for 'allowedDomainList' in the alert_actions.conf configuration file. If you do not configure this setting, then users can send email alerts with search results to any domain. 
+
+=== S1 TLS on 8000 and 8089 (connect to 127.0.0.1, verify the name)
+  8000 lab root + splunk.lab.internal: OK  TLSv1.2 ECDHE-RSA-AES256-GCM-SHA384  CN=splunk.lab.internal serial=0a8d2c1ca4f3169757d63db9cfebbfb2
+  8000 system trust (no lab root): refused: unable to get local issuer certificate
+  8000 lab root + wrong name fgt.lab.internal: refused: Hostname mismatch, certificate is not valid for 'fgt.lab.internal'.
+  8000 lab root + wrong name localhost: refused: Hostname mismatch, certificate is not valid for 'localhost'.
+  8000 openssl -tls1    -> refused (40EE250302000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer)
+  8000 openssl -tls1_1  -> refused (40EE850402000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer)
+  8000 openssl -tls1_2  -> handshake TLSv1.2 ECDHE-RSA-AES256-GCM-SHA384
+  8000 openssl -tls1_3  -> refused (404EB00202000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer)
+  8089 lab root + splunk.lab.internal: OK  TLSv1.2 ECDHE-RSA-AES256-GCM-SHA384  CN=splunk.lab.internal serial=0a8d2c1ca4f3169757d63db9cfebbfb2
+  8089 system trust (no lab root): refused: unable to get local issuer certificate
+  8089 lab root + wrong name fgt.lab.internal: refused: Hostname mismatch, certificate is not valid for 'fgt.lab.internal'.
+  8089 lab root + wrong name localhost: refused: Hostname mismatch, certificate is not valid for 'localhost'.
+  8089 openssl -tls1    -> refused (40DE9A0002000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer)
+  8089 openssl -tls1_1  -> refused (402E890202000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer)
+  8089 openssl -tls1_2  -> handshake TLSv1.2 ECDHE-RSA-AES256-GCM-SHA384
+  8089 openssl -tls1_3  -> refused (40CE8C0402000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer)
+[S1 TLS] PASS
+
+=== S2 ports
+  Mac IPv4 addresses: 127.0.0.1 (lo0), <hotspot-address> (en0), <tunnel-address> (utun5), 192.168.64.1 (bridge100)
+  docker port: 5514/tcp -> 192.168.64.1:5514 | 8000/tcp -> 127.0.0.1:8000 | 8089/tcp -> 127.0.0.1:8089
+  from the Mac (TCP connect, 2 s):    8000   8089   5514   8088   9997   8065   8191   9887
+    127.0.0.1       lo0                 open   open      -      -      -      -      -      -
+    <hotspot-address>   en0                    -      -      -      -      -      -      -      -
+    <tunnel-address>     utun5                  -      -      -      -      -      -      -      -
+    192.168.64.1    bridge100              -      -   open      -      -      -      -      -
+    ::1             lo0                    -      -      -      -      -      -      -      -
+  listening inside the container: [5432, 5514, 8000, 8065, 8089, 8191, 8194, 33585, 33721, 34879, 36485, 39695, 40117, 42863, 43077, 43301, 43419, 44451, 44857, 44977, 45487]
+  8088 and 9997 not listening inside the container: True
+  from m1-victim to 192.168.64.1 (exit code: 0 = connected, 1 = refused, 124 = timeout): 5514=0, 8000=124, 8089=124, 8088=124, 9997=124
+[S2 ports] PASS
+
+=== S3 real path: m1-victim -> FortiGate (NAT) -> 192.168.64.1:5514 -> Splunk
+  sent at Mac 22:04:17 UTC (guest agent round trip 0.1 s): sent 2
+  line: <13>Dec 16 22:04:17 m1-victim lab-s3: M1S3-68d6fb9177a4 test line from the victim
+[S3 real path] FAIL: not found within 180 s
+
+=== S4 origin limit: a fake 'Failed password' line sent from the Mac to 192.168.64.1:5514
+  sent at Mac 22:07:19 UTC: <38>Dec 16 22:07:19 m1-victim sshd[4242]: Failed password for root from 10.77.10.10 port 50000 ssh2 M1S4-6e8b8c6a9793
+  found after 2.2 s
+  field                 S3 real (victim)                         S4 fake (Mac)
+  _kv                   None                                     1   <-- differs
+  host                  None                                     m1-victim   <-- differs
+  index                 None                                     lab_victim   <-- differs
+  pid                   None                                     4242   <-- differs
+  process               None                                     sshd   <-- differs
+  source                None                                     tcp:5514   <-- differs
+  sourcetype            None                                     syslog   <-- differs
+  splunk_server         None                                     m1-splunk   <-- differs
+  timeendpos            None                                     20   <-- differs
+  timestartpos          None                                     4   <-- differs
+  fields that differ (besides time and message text): ['_kv', 'host', 'index', 'pid', 'process', 'source', 'sourcetype', 'splunk_server', 'timeendpos', 'timestartpos']
+[S4 recorded] PASS: host differs
+
+=== S6 secrets
+  login admin:changeme -> HTTP 401
+  login admin:admin -> HTTP 401
+  login admin:<empty> -> HTTP 401
+  login admin:<Keychain password> -> HTTP 200
+  repo (incl. .git, compose.yml, the lab app): password, key or any PRIVATE KEY block: 0 hits []
+  image (fresh container from the pinned image, patterns on stdin): grep exit 2 (1 = no match), files: none
+  docker inspect Config.Env has SPLUNK_PASSWORD: True; equals the Keychain value: True (expected; value not shown)
+  docker logs contain the password: False
+[S6 secrets] FAIL
+
+=== R1 memory with everything running
+  Mac physical: 16 GB
+  used (app 4.36 + wired 2.37 + compressed 5.69) = 12.42 GB; file cache 2.88 GB; free 0.06 GB
+  System-wide memory free percentage: 47%
+  RSS UTM app: 0.02 GB
+  RSS UTM/QEMU VMs: 0.11 GB
+  RSS Docker Desktop app: 0.44 GB
+  RSS Virtualization (Docker VM and others): 4.86 GB
+  docker stats: m1-splunk 1.634GiB / 3GiB | virustotal_v3_1-1-0.1.x97yo3oamywyuqlqys78uhows 33.51MiB / 5.783GiB | shuffle-ai_1-1-0.1.o5oyy2zmzt50f5g6ldry5juex 35.98MiB / 5.783GiB | shuffle-tools_1-2-0.1.9h6ua9gpj72udr76pokmqpdbv 82.48MiB / 5.783GiB | http_1-4-0.1.pwgcskgc4w0dpxadhx9c83y6m 29.38MiB / 5.783GiB | shuffle-subflow_1-1-0.1.u76y4xvpgjnppc8mjf0vk3okd 31.11MiB / 5.783GiB | email_1-3-0.1.97sloi3zw6gpklfu062jcp5z2 35.88MiB / 5.783GiB | shuffle-workers.1.jvkny2ana9yu80vqjwbd65ls1 17.93MiB / 5.783GiB | shufflehealthcheck_1-1-0.1.7toq6hkqr9aoaz63xtjawpmab 36.44MiB / 5.783GiB
+  inside m1-splunk, largest processes (RSS): splunkd 392 MB, spotlight-colle 169 MB, spl-lang-server 162 MB, splunkd 150 MB, compsup 150 MB, mongod-4.2 140 MB, cmp-orchestrato 102 MB, splunkd 94 MB
+[R1 memory under 12 GB] FAIL: 12.42 GB used
+
+summary: S1 TLS PASS, S2 ports PASS, S3 real path FAIL, S4 recorded PASS, S6 secrets FAIL, R1 memory under 12 GB FAIL
+tests exit=0
+
+=== RE-RUN after two test-script fixes (S3: send with bash, the guest agent shell is dash; S6: grep the image as root) Mac UTC 22:08:35
+=== S3 real path: m1-victim -> FortiGate (NAT) -> 192.168.64.1:5514 -> Splunk
+  sent at Mac 22:08:36 UTC (guest agent round trip 0.7 s): sent 0
+  line: <13>Dec 16 22:08:35 m1-victim lab-s3: M1S3-f09e6d03d30a test line from the victim
+  found by search after 0.5 s; _indextime - sent = -0.2 s
+    index        lab_victim
+    host         m1-victim
+    source       tcp:5514
+    sourcetype   syslog
+Traceback (most recent call last):
+  File "~/VMs/m1-evidence/step6-tests-script.py", line 463, in <module>
+    TESTS[t]()
+  File "~/VMs/m1-evidence/step6-tests-script.py", line 300, in t_s3
+    print(f"    {k:<12} {v}{'  (' + utc(v) + ' UTC)' if k in ('_time', '_indextime') and v else ''}")
+                                    ^^^^^^
+  File "~/VMs/m1-evidence/step6-tests-script.py", line 101, in utc
+    return time.strftime("%H:%M:%S", time.gmtime(float(ts)))
+                                                 ^^^^^^^^^
+ValueError: could not convert string to float: '2026-12-16 22:08:35.000 GMT'
+tests exit=1
+
+=== RE-RUN 2 (S3 printing fix: _time is text in search results; S4b added: sender address seen by the container) Mac UTC 22:09:11
+=== S3 real path: m1-victim -> FortiGate (NAT) -> 192.168.64.1:5514 -> Splunk
+  sent at Mac 22:09:11 UTC (guest agent round trip 0.7 s): sent 0
+  line: <13>Dec 16 22:09:11 m1-victim lab-s3: M1S3-6f8d0bc71233 test line from the victim
+  found by search after 2.6 s; _indextime - sent = -0.7 s
+    index        lab_victim
+    host         m1-victim
+    source       tcp:5514
+    sourcetype   syslog
+    _time        2026-12-16 22:09:11.000 GMT  (2026-12-16 22:09:11.000 GMT UTC)
+    _indextime   1797458951  (22:09:11 UTC)
+    splunk_server m1-splunk
+    _raw         <13>Dec 16 22:09:11 m1-victim lab-s3: M1S3-6f8d0bc71233 test line from the victim
+[S3 real path] PASS
+
+=== S4 origin limit: a fake 'Failed password' line sent from the Mac to 192.168.64.1:5514
+  sent at Mac 22:09:14 UTC: <38>Dec 16 22:09:14 m1-victim sshd[4242]: Failed password for root from 10.77.10.10 port 50000 ssh2 M1S4-5dd754706f8a
+  found after 2.2 s
+  field                 S3 real (victim)                         S4 fake (Mac)
+  _kv                   1                                        1
+  host                  m1-victim                                m1-victim
+  index                 lab_victim                               lab_victim
+  pid                   None                                     4242   <-- differs
+  process               lab-s3                                   sshd   <-- differs
+  source                tcp:5514                                 tcp:5514
+  sourcetype            syslog                                   syslog
+  splunk_server         m1-splunk                                m1-splunk
+  timeendpos            20                                       20
+  timestartpos          4                                        4
+  fields that differ (besides time and message text): ['pid', 'process']
+[S4 recorded] PASS: host is the SAME: Splunk cannot tell them apart by host
+  S4b sender address as the container sees it (held-open TCP connection to 5514, /proc/net/tcp):
+    from the Mac:                                     ['192.168.65.1:41965']
+    from m1-victim (through the FortiGate NAT):     ['192.168.65.1:64772']
+    Splunk's connection_host=ip would record the address above, but sourcetype=syslog sets host from the line's header
+
+=== S6 secrets
+  login admin:changeme -> HTTP 401
+  login admin:admin -> HTTP 401
+  login admin:<empty> -> HTTP 401
+  login admin:<Keychain password> -> HTTP 200
+  repo (incl. .git, compose.yml, the lab app): password, key or any PRIVATE KEY block: 0 hits []
+  image (fresh container from the pinned image, as root, patterns on stdin): grep exit 1 (1 = no match), files: none, errors: 0
+  docker inspect Config.Env has SPLUNK_PASSWORD: True; equals the Keychain value: True (expected; value not shown)
+  docker logs contain the password: False
+[S6 secrets] PASS
+
+=== R1 memory with everything running
+  Mac physical: 16 GB
+  used (app 4.77 + wired 2.44 + compressed 5.55) = 12.76 GB; file cache 2.52 GB; free 0.07 GB
+  System-wide memory free percentage: 47%
+  RSS UTM app: 0.02 GB
+  RSS UTM/QEMU VMs: 0.13 GB
+  RSS Docker Desktop app: 0.42 GB
+  RSS Virtualization (Docker VM and others): 4.62 GB
+  docker stats: m1-splunk 1.539GiB / 3GiB | virustotal_v3_1-1-0.1.x97yo3oamywyuqlqys78uhows 33.51MiB / 5.783GiB | shuffle-ai_1-1-0.1.o5oyy2zmzt50f5g6ldry5juex 35.98MiB / 5.783GiB | shuffle-tools_1-2-0.1.9h6ua9gpj72udr76pokmqpdbv 82.48MiB / 5.783GiB | http_1-4-0.1.pwgcskgc4w0dpxadhx9c83y6m 29.38MiB / 5.783GiB | shuffle-subflow_1-1-0.1.u76y4xvpgjnppc8mjf0vk3okd 31.11MiB / 5.783GiB | email_1-3-0.1.97sloi3zw6gpklfu062jcp5z2 35.88MiB / 5.783GiB | shuffle-workers.1.jvkny2ana9yu80vqjwbd65ls1 17.93MiB / 5.783GiB | shufflehealthcheck_1-1-0.1.7toq6hkqr9aoaz63xtjawpmab 36.44MiB / 5.783GiB
+  inside m1-splunk, largest processes (RSS): splunkd 310 MB, spotlight-colle 171 MB, spl-lang-server 164 MB, compsup 151 MB, splunkd 149 MB, cmp-orchestrato 102 MB, splunkd 95 MB, postgres 91 MB
+[R1 memory under 12 GB] FAIL: 12.76 GB used
+
+summary: S3 real path PASS, S4 recorded PASS, S6 secrets PASS, R1 memory under 12 GB FAIL
+tests exit=0
+
+=== S5 (Mac UTC 22:10:59)
+=== S5 persistence: remove the container (not the volumes), recreate
+  container before: 57d88c752812... created 2026-12-16T22:02:23.48433955Z
+  docker compose rm --stop --force splunk: Going to remove m1-splunk |  Container m1-splunk Stopping  |  Container m1-splunk Stopped  |  Container m1-splunk Removing  |  Container m1-splunk Removed
+  container now: absent
+  volumes still present: ['m1-splunk_etc', 'm1-splunk_var']
+S5 recreate: 192.168.64.1 is on bridge100; docker compose up -d (~/Learning SOAR with hands-on labs/soar-home-lab/splunk/compose.yml)
+S5 recreate:   Container m1-splunk Creating 
+S5 recreate:    Container m1-splunk Created 
+S5 recreate:    Container m1-splunk-prep Starting 
+S5 recreate:    Container m1-splunk-prep Started 
+S5 recreate:    Container m1-splunk-prep Waiting 
+S5 recreate:    Container m1-splunk-prep Exited 
+S5 recreate:    Container m1-splunk Starting 
+S5 recreate:    Container m1-splunk Started
+S5 recreate: m1-splunk running starting (+1 s)
+S5 recreate: m1-splunk running healthy (+81 s)
+  splunk-start exit 0 after 82 s
+  container after: 48377f18bafd... created 2026-12-16T22:11:17.558725256Z (new: True)
+  S3 event M1S3-6f8d0bc71233 still searchable: True
+  Keychain password: HTTP 200; 'changeme': HTTP 401
+  index lab_victim: HTTP 200; licences: [('Splunk Enterprise   Splunk Analytics for Hadoop Download Trial', 'download-trial'), ('Splunk Forwarder', 'forwarder'), ('Splunk Free', 'free')]
+  8089 still presents the lab certificate, serial 0a8d2c1ca4f3169757d63db9cfebbfb2
+  image task 'Hash the password': task not in log
+  image task 'Generate user-seed.conf (Linux)': task not in log
+  image task 'Apply admin password': task not in log
+[S5 persistence] PASS
+
+summary: S5 persistence PASS
+tests exit=0
+
+=== S7 round 1: splunk-stop, splunk-start (Mac UTC 23:31:06)
+splunk-stop: m1-splunk exited unhealthy after 16 s (exit code 143)
+splunk-stop exit=0
+splunk-start: 192.168.64.1 is on bridge100; docker compose up -d (~/Learning SOAR with hands-on labs/soar-home-lab/splunk/compose.yml)
+splunk-start:   Container m1-splunk-prep Starting 
+splunk-start:    Container m1-splunk-prep Started 
+splunk-start:    Container m1-splunk-prep Waiting 
+splunk-start:    Container m1-splunk-prep Exited 
+splunk-start:    Container m1-splunk Starting 
+splunk-start:    Container m1-splunk Started
+splunk-start: m1-splunk running starting (+1 s)
+splunk-start: m1-splunk running healthy (+111 s)
+splunk-start exit=0
+--- image licence tasks in docker logs:
+TASK [splunk_common : Apply licenses] ******************************************
+included: /opt/ansible/roles/splunk_common/tasks/apply_licenses.yml for localhost => (item=/opt/lab-licence/splunk.lic)
+TASK [splunk_common : Ensure license path] *************************************
+ok: [localhost]
+TASK [splunk_common : Apply licenses] ******************************************
+included: /opt/ansible/roles/splunk_common/tasks/apply_licenses.yml for localhost => (item=/opt/lab-licence/splunk.lic)
+TASK [splunk_common : Ensure license path] *************************************
+ok: [localhost]
+TASK [splunk_common : Apply license] *******************************************
+changed: [localhost]
+RUNNING HANDLER [splunk_common : Restart the splunkd service] ******************
+included: /opt/ansible/roles/splunk_common/handlers/../handlers/restart_splunk.yml for localhost
+RUNNING HANDLER [splunk_common : Restart classic splunkd service - Via CLI] ****
+changed: [localhost]
+RUNNING HANDLER [splunk_common : include_tasks] ********************************
+included: /opt/ansible/roles/splunk_common/handlers/../tasks/check_uds_file.yml for localhost
+=== S7 licence
+  'Splunk Developer Personal License DO NOT DISTRIBUTE' type=enterprise status=VALID quota=10.0 GB expires=2027-06-05 06:59:59 UTC group=Enterprise
+  'Splunk Forwarder' type=forwarder status=VALID quota=0.0 GB expires=2038-01-19 03:14:07 UTC group=Forwarder
+  'Splunk Free' type=free status=VALID quota=0.5 GB expires=2038-01-19 03:14:07 UTC group=Free
+  active licence group: ['Enterprise']
+[S7 developer licence active] PASS
+
+summary: S7 developer licence active PASS
+S7 exit=0
+
+=== S7 round 2: splunk-stop, splunk-start (Mac UTC 23:33:15)
+splunk-stop: m1-splunk exited unhealthy after 16 s (exit code 143)
+splunk-stop exit=0
+splunk-start: 192.168.64.1 is on bridge100; docker compose up -d (~/Learning SOAR with hands-on labs/soar-home-lab/splunk/compose.yml)
+splunk-start:   Container m1-splunk-prep Starting 
+splunk-start:    Container m1-splunk-prep Started 
+splunk-start:    Container m1-splunk-prep Waiting 
+splunk-start:    Container m1-splunk-prep Exited 
+splunk-start:    Container m1-splunk Starting 
+splunk-start:    Container m1-splunk Started
+splunk-start: m1-splunk running starting (+1 s)
+splunk-start: m1-splunk running healthy (+71 s)
+splunk-start exit=0
+--- image licence tasks in docker logs:
+TASK [splunk_common : Apply licenses] ******************************************
+included: /opt/ansible/roles/splunk_common/tasks/apply_licenses.yml for localhost => (item=/opt/lab-licence/splunk.lic)
+TASK [splunk_common : Ensure license path] *************************************
+ok: [localhost]
+TASK [splunk_common : Apply licenses] ******************************************
+included: /opt/ansible/roles/splunk_common/tasks/apply_licenses.yml for localhost => (item=/opt/lab-licence/splunk.lic)
+TASK [splunk_common : Ensure license path] *************************************
+ok: [localhost]
+TASK [splunk_common : Apply license] *******************************************
+changed: [localhost]
+RUNNING HANDLER [splunk_common : Restart the splunkd service] ******************
+included: /opt/ansible/roles/splunk_common/handlers/../handlers/restart_splunk.yml for localhost
+RUNNING HANDLER [splunk_common : Restart classic splunkd service - Via CLI] ****
+changed: [localhost]
+RUNNING HANDLER [splunk_common : include_tasks] ********************************
+included: /opt/ansible/roles/splunk_common/handlers/../tasks/check_uds_file.yml for localhost
+=== S7 licence
+  'Splunk Developer Personal License DO NOT DISTRIBUTE' type=enterprise status=VALID quota=10.0 GB expires=2027-06-05 06:59:59 UTC group=Enterprise
+  'Splunk Forwarder' type=forwarder status=VALID quota=0.0 GB expires=2038-01-19 03:14:07 UTC group=Forwarder
+  'Splunk Free' type=free status=VALID quota=0.5 GB expires=2038-01-19 03:14:07 UTC group=Free
+  active licence group: ['Enterprise']
+[S7 developer licence active] PASS
+
+summary: S7 developer licence active PASS
+S7 exit=0
+
+
+=== Graceful stop check for the two S7 stops (exit code 143 after 16 s)
+  image entrypoint /sbin/entrypoint.sh: "trap teardown SIGINT SIGTERM"; teardown runs "splunk stop || true".
+  143 = 128 + SIGTERM, the code of the interrupted wait in the entrypoint, not a kill (grace period 3 min).
+  splunkd.log:
+    12-16-2026 23:31:21.083 +0000 INFO  Shutdown [1640 Shutdown] - Shutdown complete in 7.235 seconds
+    12-16-2026 23:33:29.982 +0000 INFO  Shutdown [2923 Shutdown] - Shutdown complete in 7.875 seconds
+  Licence notes: the image's "Apply license" reports changed at EVERY start and then restarts splunkd once
+  (start took 111 s and 71 s). It runs "splunk add licenses <file> -auth admin:<password>" inside the container
+  (image behaviour; the password is on that command line for the moment it runs). The licence file holds the
+  owner's email address; it is not printed in this evidence (S7 shows label, type, status, quota, expiry, group).
