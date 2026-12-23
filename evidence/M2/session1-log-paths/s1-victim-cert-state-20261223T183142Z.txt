@@ -1,0 +1,26 @@
+== recorded at session close (20261223T183142Z): lab CA index and the victim's client certificate
+name                   serial                                   expires (UTC)      days  key on Mac status
+fgt.lab.internal       183f51525fdfd57daf8e703aa5193331         2027-12-08 15:40   350  no         superseded
+splunk.lab.internal    4b9104dfbaa8833a23ac3110b0bc3a22         2027-12-08 15:40   350  no         superseded
+root                   676f0a85f4a798bddae7f25214a6682bca337ca5 2028-12-07 15:40   715  no         superseded
+root                   0a64f8bcea1b2b9a03d35d658d3960708cd9f815 2028-12-07 15:48   715  yes        active
+fgt.lab.internal       5279084fd9f986b8b02f9d78e6150a06         2027-12-08 15:48   350  no         not installed: licence limit
+splunk.lab.internal    0a8d2c1ca4f3169757d63db9cfebbfb2         2027-12-08 15:48   350  yes        issued
+victim.lab.internal    108e974cbfe1ea539cc8d060d1fe9108         2027-12-23 17:12   365  no         issued (client)
+o1-other.lab.internal  3ab11ba2661b5064b7ee1ffea93b4393         2027-12-23 17:46   365  yes        issued (client)
+verify: victim.lab.internal (certificate file, purpose sslclient)
+  chain       OK
+  SAN         DNS:victim.lab.internal   name listed: yes
+  valid until 2027-12-23 17:12 UTC (365 days left)
+  key file    not on this Mac
+== on the victim (the key was generated there; no copy elsewhere)
+-rw-r--r-- splunkfwd root.crt
+-r-------- splunkfwd victim.pem
+subject=CN=victim.lab.internal
+serial=108E974CBFE1EA539CC8D060D1FE9108
+X509v3 Extended Key Usage: 
+    TLS Web Client Authentication
+X509v3 Subject Alternative Name: 
+    DNS:victim.lab.internal
+certificate and key in victim.pem match
+ls: cannot access '/root/lab-fwd-tls': No such file or directory

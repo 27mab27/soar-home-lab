@@ -1,0 +1,4 @@
+== push splunkforwarder-10.0.13-38e81bf8ffc4-linux-arm64.deb (67159946 bytes) to m1-victim:/root/splunkforwarder-10.0.13-38e81bf8ffc4-linux-arm64.deb through the guest agent
+victim before: /dev/vda1       2.8G  938M  1.7G  36% / | Mem:             468          69         108           0         301         398
+push: osascript rc=0 pushed in 15 s
+victim: 67159946 bytes 600 root; sha512 equals Splunk's published value: True

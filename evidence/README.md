@@ -8,6 +8,11 @@ All image metadata has been stripped.
 Redacted test transcripts and scripts, grouped by step, with an index and a list of what was
 removed: [M1/README.md](M1/README.md).
 
+## M2 — telemetry and detections
+
+Redacted test transcripts and scripts, one folder per session, with an index:
+[M2/README.md](M2/README.md).
+
 ## Chapter 9 — chaos testing
 
 The first four show the defects as found: each test turned a known attacker or a malicious

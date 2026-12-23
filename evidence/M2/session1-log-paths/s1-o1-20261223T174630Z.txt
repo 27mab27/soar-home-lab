@@ -1,0 +1,29 @@
+== O1 at 2026-12-23T17:46:30Z
+check at Mac 17:46:31.50 UTC, tolerance 3 s
+  ok   FortiGate         -0.1 s   (HTTPS Date header, 1 s resolution; identity not verified, no secret sent)
+  ok   m1-attacker       +0.1 s   (guest agent, round trip 0.2 s)
+  ok   m1-victim         +0.4 s   (guest agent, round trip 0.6 s)
+  ok   Splunk            +0.0 s   (container clock (Docker Desktop VM), docker exec round trip 0.1 s)
+RESULT: pass
+check exit 0
+victim: forwarder not running
+marker sent after any handshake: O1MARKb7b130e0c01d
+O1a  no client certificate: REFUSED in the TLS handshake: SSLV3_ALERT_HANDSHAKE_FAILURE
+O1a' no TLS at all: plain TCP, sent the marker line; server closed the connection
+O1b  client certificate splunk.lab.internal (lab root, serverAuth only): REFUSED in the TLS handshake: SSLV3_ALERT_UNSUPPORTED_CERTIFICATE
+O1c  client certificate o1-other.lab.internal (lab root, clientAuth; extra, beyond the brief): handshake completed (server splunk.lab.internal, None), then: server closed the connection
+lab_victim totalEventCount: before 8, after 8
+search index=* for the marker (last 30 min): count 0
+any non-internal event indexed since the test began: none
+== splunkd.log lines about these connections (9997 / SSL):
+12-23-2026 17:46:32.268 +0000 WARN  SSLCommon [1704 FwdDataReceiverThread-0] - Received fatal SSL3 alert. ssl_state='error', alert_description='handshake failure', peer_hostname=192.168.65.1, peer_ip=192.168.65.1
+12-23-2026 17:46:32.269 +0000 ERROR TcpInputProc [1704 FwdDataReceiverThread-0] - Error encountered for connection from src=192.168.65.1:54067. error:0A0000C7:SSL routines::peer did not return a certificate
+12-23-2026 17:46:32.269 +0000 ERROR TcpInputProc [1704 FwdDataReceiverThread-0] - Error encountered for connection from src=192.168.65.1:54625. error:0A00010B:SSL routines::wrong version number
+12-23-2026 17:46:32.276 +0000 ERROR X509Verify [1704 FwdDataReceiverThread-0] - Client X509 certificate (CN=splunk.lab.internal) failed validation; error=26, reason="unsuitable certificate purpose"
+12-23-2026 17:46:32.276 +0000 WARN  SSLCommon [1704 FwdDataReceiverThread-0] - Received fatal SSL3 alert. ssl_state='error', alert_description='unsupported certificate', peer_hostname=192.168.65.1, peer_ip=192.168.65.1
+12-23-2026 17:46:32.278 +0000 ERROR TcpInputProc [1704 FwdDataReceiverThread-0] - Error encountered for connection from src=192.168.65.1:36541. error:0A000086:SSL routines::certificate verify failed - please check the output of the `openssl verify` command for the certificates involved; note that if certificate verification is enabled (requireClientCert or sslVerifyServerCert set to "true"), the CA certificate and the server certificate should not have the same Common Name.
+12-23-2026 17:46:32.284 +0000 INFO  CertificateData [1704 FwdDataReceiverThread-0] - channel=S2S, hostname=m1-splunk, ip=172.21.0.2, nodeType=indexer, subject="CN=splunk.lab.internal", subjectAltName="DNS:splunk.lab.internal", serial=0A8D2C1CA4F3169757D63DB9CFEBBFB2, notValidBefore=1796744886, notValidAfter=1828280886, issuer="/O=SOAR home lab/CN=SOAR Home Lab Root CA", sha256-fingerprint=43:47:7A:4C:07:B3:58:17:20:DA:2B:A2:67:4C:D0:36:41:AB:7B:57:ED:95:69:CD:17:60:F3:51:41:A5:25:F3
+12-23-2026 17:46:32.284 +0000 INFO  CertificateData [1704 FwdDataReceiverThread-0] - channel=S2S, hostname=192.168.65.1, ip=192.168.65.1, nodeType=forwarder, subject="CN=SOAR Home Lab Root CA,O=SOAR home lab", subjectAltName="", serial=0A64F8BCEA1B2B9A03D35D658D3960708CD9F815, notValidBefore=1796744885, notValidAfter=1859816885, issuer="/O=SOAR home lab/CN=SOAR Home Lab Root CA", sha256-fingerprint=8D:F8:AB:E8:C3:EB:C6:6A:65:4B:28:47:FD:9A:99:9E:87:F5:0F:2F:8B:29:66:F4:C9:0A:31:3D:D3:28:CC:19
+12-23-2026 17:46:32.284 +0000 INFO  CertificateData [1704 FwdDataReceiverThread-0] - channel=S2S, hostname=192.168.65.1, ip=192.168.65.1, nodeType=forwarder, subject="CN=o1-other.lab.internal", subjectAltName="DNS:o1-other.lab.internal", serial=3AB11BA2661B5064B7EE1FFEA93B4393, notValidBefore=1798047990, notValidAfter=1829583990, issuer="/O=SOAR home lab/CN=SOAR Home Lab Root CA", sha256-fingerprint=80:AB:A4:E0:8E:11:42:61:88:D0:71:56:E8:56:23:BE:E6:B8:AC:25:54:B2:B8:8C:29:E2:54:33:33:52:17:13
+12-23-2026 17:46:32.286 +0000 ERROR X509 [1704 FwdDataReceiverThread-0] - X509 certificate (CN=o1-other.lab.internal) common name (o1-other.lab.internal) did not match any allowed names (victim.lab.internal)
+12-23-2026 17:46:32.286 +0000 ERROR X509 [1704 FwdDataReceiverThread-0] - X509 certificate (CN=o1-other.lab.internal) alternate name (o1-other.lab.internal) did not match any allowed names (,victim.lab.internal)

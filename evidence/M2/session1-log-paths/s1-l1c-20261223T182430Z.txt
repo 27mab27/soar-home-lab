@@ -1,0 +1,12 @@
+== L1c at 2026-12-23T18:24:30Z
+check at Mac 18:24:31.55 UTC, tolerance 3 s
+  ok   FortiGate         +0.4 s   (HTTPS Date header, 1 s resolution; identity not verified, no secret sent)
+  ok   m1-attacker       -0.3 s   (guest agent, round trip 0.7 s)
+  ok   m1-victim         +0.9 s   (guest agent, round trip 0.7 s)
+  ok   Splunk            +0.0 s   (container clock (Docker Desktop VM), docker exec round trip 0.1 s)
+RESULT: pass
+check exit 0
+attacker: source port 60023: no answer within 0.8 s
+first deny line searchable 0.4 s after the attempt
+== firewall lines for this attempt: 1
+  _time=2026-12-23 18:24:31.000 GMT lag=1.0 logid=0000000013 type=traffic subtype=forward srcport=60023 dstport=80 action=deny policyid=0 policytype=policy sessionid=1339 service=HTTP

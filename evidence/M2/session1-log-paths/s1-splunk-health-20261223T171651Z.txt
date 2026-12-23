@@ -1,0 +1,21 @@
+12-23-2026 17:15:02.653 +0000 INFO  TcpInputProc [1582 Shutdown] - Done setting shutdown in progress signal.
+12-23-2026 17:15:02.654 +0000 INFO  TcpInputProc [1662 TcpListener] - Shutting down listening ports
+12-23-2026 17:15:02.654 +0000 INFO  TcpInputProc [1662 TcpListener] - Closing raw IPv4 port 5514
+12-23-2026 17:15:02.654 +0000 INFO  TcpInputProc [1582 Shutdown] - Setting up input quiesce timeout for : 90.000 secs
+12-23-2026 17:15:02.717 +0000 INFO  TcpInputProc [1662 TcpListener] - Cleaning up TCP connections
+12-23-2026 17:15:02.717 +0000 INFO  TcpInputProc [1662 TcpListener] - Shutting down existing connections.
+12-23-2026 17:15:03.684 +0000 INFO  TcpInputProc [1663 TcpPQReaderThread] - TcpInput queue shut down cleanly.
+12-23-2026 17:15:03.684 +0000 INFO  TcpInputProc [1663 TcpPQReaderThread] - Reader thread stopped.
+12-23-2026 17:15:03.684 +0000 INFO  TcpInputProc [1662 TcpListener] - TCP connection cleanup complete
+12-23-2026 17:16:02.005 +0000 INFO  TcpInputProc [1709 tcp] - Registering metrics callback for: tcpin_connections
+12-23-2026 17:16:02.008 +0000 INFO  TcpInputConfig [1711 TcpListener] - Creating FwdDataSSLConfig SSL context. Will open port=IPv4 port 9997 with compression=1
+12-23-2026 17:16:02.011 +0000 INFO  TcpInputConfig [1711 TcpListener] - IPv4 port 9997 is reserved for splunk 2 splunk (SSL)
+12-23-2026 17:16:02.011 +0000 INFO  TcpInputConfig [1711 TcpListener] - IPv4 port 9997 will negotiate s2s protocol level 7
+12-23-2026 17:16:02.012 +0000 INFO  TcpInputProc [1711 TcpListener] - Creating raw Acceptor for IPv4 port 5514 with Non-SSL
+12-23-2026 17:16:02.012 +0000 INFO  TcpInputProc [1711 TcpListener] - Creating fwd data Acceptor for IPv4 port 9997 with SSL
+== 8000 / 8089 against the lab root
+  trust       lab root only (~/VMs/lab-ca/root/root.crt)
+  RESULT      cannot connect: [Errno 61] Connection refused
+127.0.0.1:8000 verified as splunk.lab.internal, TLSv1.2
+health=green; bulletin messages=0
+index lab_fortigate exists: totalEventCount=0 maxTotalDataSizeMB=2048

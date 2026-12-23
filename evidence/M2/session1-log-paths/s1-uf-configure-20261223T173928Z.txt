@@ -1,0 +1,17 @@
+guest exit 0
+victim.pem: certificate and key match
+/opt/splunkforwarder/etc/auth/lab/victim.pem: OK
+removed /root/lab-fwd-tls (the key now exists only in victim.pem)
+removed the .deb from /root
+uid=1001(splunkfwd) gid=1001(splunkfwd) groups=1001(splunkfwd),999(systemd-journal)
+drwxr-x--- root:splunkfwd /opt/splunkforwarder/etc/apps/lab_victim_fwd
+drwxr-x--- root:splunkfwd /opt/splunkforwarder/etc/apps/lab_victim_fwd/default
+-rw-r----- root:splunkfwd /opt/splunkforwarder/etc/apps/lab_victim_fwd/default/app.conf
+-rw-r----- root:splunkfwd /opt/splunkforwarder/etc/apps/lab_victim_fwd/default/inputs.conf
+-rw-r----- root:splunkfwd /opt/splunkforwarder/etc/apps/lab_victim_fwd/default/outputs.conf
+-rw-r----- root:splunkfwd /opt/splunkforwarder/etc/apps/lab_victim_fwd/default/server.conf
+drwxr-x--- root:splunkfwd /opt/splunkforwarder/etc/apps/lab_victim_fwd/metadata
+-rw-r----- root:splunkfwd /opt/splunkforwarder/etc/apps/lab_victim_fwd/metadata/default.meta
+drwx------ splunkfwd:splunkfwd /opt/splunkforwarder/etc/auth/lab
+-rw-r--r-- splunkfwd:splunkfwd /opt/splunkforwarder/etc/auth/lab/root.crt
+-r-------- splunkfwd:splunkfwd /opt/splunkforwarder/etc/auth/lab/victim.pem

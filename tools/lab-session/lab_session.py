@@ -14,7 +14,7 @@ Anything that sends a secret to the FortiGate must use tools/labtls.py (pinned, 
 The tool holds no FortiGate credential. When the FortiGate must shut down (stop, or recover after
 its clock drifted), it prints the console command, then waits for UTM to report the VM stopped.
 
-Order: start brings up the VMs, then Splunk (its port 5514 is published on 192.168.64.1, which exists
+Order: start brings up the VMs, then Splunk (its ports 5514 and 9997 are published on 192.168.64.1, which exists
 only while a UTM VM with Shared Network runs). stop takes Splunk down first, then the VMs.
 Splunk's admin password lives in the login Keychain only. It is generated there on the first start
 and handed to docker compose in its environment, never on a command line or in a file.
@@ -68,6 +68,7 @@ SPLUNK_ETC_VOLUME = "m1-splunk_etc"  # compose project m1-splunk, volume "etc"
 SPLUNK_NAME = "splunk.lab.internal"
 SPLUNK_TLS_DIR = os.path.expanduser("~/VMs/lab-ca/issued/splunk.lab.internal")
 SPLUNK_LICENCE_DIR = os.path.expanduser("~/VMs/splunk/licence")
+LAB_ROOT_CRT = os.path.expanduser("~/VMs/lab-ca/root/root.crt")  # mounted for 9997's client certificates (M2)
 SPLUNK_KC_SERVICE = "soar-lab-splunk-admin"
 SPLUNK_KC_ACCOUNT = "admin"
 SPLUNK_READY_S = 900  # first start under x86 emulation is slow
@@ -386,13 +387,16 @@ def splunk_start(prefix="splunk-start"):
     iface = lab_net_interface()
     if not iface:
         say(f"{prefix}: Splunk NOT started: {LAB_NET_IP} ({SPLUNK_NAME}) is not on this Mac.")
-        say(f"{prefix}: UTM creates that address when a VM with Shared Network runs, and Splunk's port")
-        say(f"{prefix}: 5514 is published on it. Start the VMs first: lab-session start.")
+        say(f"{prefix}: UTM creates that address when a VM with Shared Network runs, and Splunk's ports")
+        say(f"{prefix}: 5514 and 9997 are published on it. Start the VMs first: lab-session start.")
         return 2
     missing = [f for f in ("bundle.pem", "cert.pem", "key.pem") if not os.path.exists(os.path.join(SPLUNK_TLS_DIR, f))]
     if missing:
         say(f"{prefix}: missing in {SPLUNK_TLS_DIR}: {', '.join(missing)} "
             f"(bundle.pem: tools/lab-ca/lab-ca bundle {SPLUNK_NAME}). Not started.")
+        return 2
+    if not os.path.exists(LAB_ROOT_CRT):
+        say(f"{prefix}: missing {LAB_ROOT_CRT} (the lab root; Splunk checks client certificates on 9997 against it). Not started.")
         return 2
     os.makedirs(SPLUNK_LICENCE_DIR, mode=0o700, exist_ok=True)
     pw = splunk_password(prefix)

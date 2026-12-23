@@ -1,4 +1,4 @@
-"""Lab certificate authority (M1 step 4): init, issue, list, verify, export-p12.
+"""Lab certificate authority (M1 step 4; client certificates M2): init, issue, list, verify, export-p12.
 
 One root authority, no intermediate. Its files live outside the repo, in ~/VMs/lab-ca (mode 700).
 The root key is encrypted. Its passphrase was generated straight into the login Keychain and is
@@ -8,6 +8,9 @@ The lab root is NOT added to any macOS trust store. Only lab scripts trust it.
 usage:
   lab-ca init                            create the root (once)
   lab-ca issue NAME [--ip IP ...]        server certificate for NAME; IPs default to tools/lab-hosts
+  lab-ca issue NAME --client             client certificate for NAME (clientAuth only, SAN = the name)
+  lab-ca issue NAME ... --csr FILE       sign a request made where the key lives (the key never comes
+                                         to the Mac); its subject must be CN=NAME
   lab-ca list                            issued certificates: serial, name, expiry
   lab-ca verify NAME                     check NAME's certificate file against the root
   lab-ca verify NAME --live [--trust lab|system] [--as OTHER] [--port N]
@@ -69,6 +72,18 @@ SERVER_EXT = """[v3_server]
 basicConstraints = critical, CA:FALSE
 keyUsage = critical, digitalSignature, keyEncipherment
 extendedKeyUsage = serverAuth
+subjectAltName = {san}
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid:always
+"""
+
+# M2: a client proves its name to a server (the victim's forwarder to Splunk's 9997). clientAuth only,
+# so a client certificate cannot be used to run a server, and a server certificate is not a client one.
+# No IP in the SAN: a client is checked by name, and the victim reaches Splunk through the FortiGate's NAT.
+CLIENT_EXT = """[v3_client]
+basicConstraints = critical, CA:FALSE
+keyUsage = critical, digitalSignature
+extendedKeyUsage = clientAuth
 subjectAltName = {san}
 subjectKeyIdentifier = hash
 authorityKeyIdentifier = keyid:always
@@ -212,6 +227,30 @@ def key_on_mac(name, serial):
     return key.exists() and crt.exists() and cert_info(crt)["serial"] == serial
 
 
+def is_client(crt):
+    """True when the certificate's extended key usage is TLS client authentication."""
+    out = ossl(["x509", "-in", crt, "-noout", "-ext", "extendedKeyUsage"])
+    return "TLS Web Client Authentication" in out
+
+
+def check_csr(csr, name):
+    """A request made elsewhere: its signature must verify, its subject must be exactly CN=name, and its
+    key must be RSA of at least 2048 bits or EC. Only the public key is taken from it: subject and
+    extensions are set here (x509 -req does not copy the request's extensions)."""
+    ossl(["req", "-in", csr, "-noout", "-verify"])
+    subj = ossl(["req", "-in", csr, "-noout", "-subject", "-nameopt", "RFC2253"]).strip()
+    if subj != f"subject=CN={name}":
+        die(f"the request's subject is {subj!r}, expected 'subject=CN={name}'; nothing signed")
+    text = ossl(["req", "-in", csr, "-noout", "-text"])
+    m = re.search(r"Public-Key: \((\d+) bit\)", text)
+    bits = int(m.group(1)) if m else 0
+    if "rsaEncryption" in text and bits < 2048:
+        die(f"the request's RSA key is {bits} bits; at least 2048 needed; nothing signed")
+    if "rsaEncryption" not in text and "id-ecPublicKey" not in text:
+        die("the request's key is neither RSA nor EC; nothing signed")
+    return bits
+
+
 def tmpfile(text):
     f = tempfile.NamedTemporaryFile("w", suffix=".cnf", delete=False)
     f.write(text)
@@ -275,40 +314,53 @@ def cmd_init(_):
 def cmd_issue(a):
     need_root()
     name = check_name(a.name)
-    ips = a.ip or hosts().get(name)
-    if not ips:
-        die(f"no address for {name}: add it to {HOSTS_FILE} or pass --ip")
-    ips = [str(ipaddress.ip_address(x)) for x in ips]
+    if a.client:
+        if a.ip:
+            die("--ip is for server certificates; a client certificate names only NAME")
+        ips = []
+    else:
+        ips = a.ip or hosts().get(name)
+        if not ips:
+            die(f"no address for {name}: add it to {HOSTS_FILE} or pass --ip")
+        ips = [str(ipaddress.ip_address(x)) for x in ips]
     d = ISSUED / name
     key, csr, crt = d / "key.pem", d / "csr.pem", d / "cert.pem"
     if crt.exists():
         die(f"{name} is already issued ({crt}); see: lab-ca list")
     os.umask(0o077)
     d.mkdir(mode=0o700, parents=True, exist_ok=True)
-    ossl(["genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:2048", "-out", key])
-    key.chmod(0o400)
-    ossl(["req", "-new", "-key", key, "-subj", f"/CN={name}", "-out", csr])
+    if a.csr:
+        bits = check_csr(a.csr, name)
+        csr.write_bytes(Path(a.csr).read_bytes())
+        key_txt = f"not on this Mac (made where it is used; request key {bits} bits)"
+    else:
+        ossl(["genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:2048", "-out", key])
+        key.chmod(0o400)
+        ossl(["req", "-new", "-key", key, "-subj", f"/CN={name}", "-out", csr])
+        key_txt = f"{key} (RSA 2048, mode 400)"
     san = ", ".join([f"DNS:{name}"] + [f"IP:{ip}" for ip in ips])
-    ext = tmpfile(SERVER_EXT.format(san=san))
+    kind, section, purpose = (("client", "v3_client", "sslclient") if a.client
+                              else ("server", "v3_server", "sslserver"))
+    ext = tmpfile((CLIENT_EXT if a.client else SERVER_EXT).format(san=san))
     serial = secrets.randbits(127) or 1
     try:
         ossl(["x509", "-req", "-in", csr, "-CA", ROOT_CRT, "-CAkey", ROOT_KEY, "-passin", "fd:{fd}",
               "-set_serial", hex(serial), "-days", SERVER_DAYS, "-sha256",
-              "-extfile", ext, "-extensions", "v3_server", "-out", crt], secret=kc_read())
+              "-extfile", ext, "-extensions", section, "-out", crt], secret=kc_read())
     finally:
         os.unlink(ext)
         csr.unlink()
     crt.chmod(0o644)
-    ossl(["verify", "-CAfile", ROOT_CRT, "-x509_strict", "-purpose", "sslserver", crt])
+    ossl(["verify", "-CAfile", ROOT_CRT, "-x509_strict", "-purpose", purpose, crt])
     i = cert_info(crt)
-    index_add(i, name, i["san"], "issued")
-    say(f"issue: {name}")
+    index_add(i, name, i["san"], "issued" if kind == "server" else "issued (client)")
+    say(f"issue: {name} ({kind} certificate, extended key usage {'clientAuth' if a.client else 'serverAuth'} only)")
     say(f"  serial      {i['serial']}")
     say(f"  SAN         {i['san']}")
     say(f"  valid until {i['not_after']:%Y-%m-%d %H:%M} UTC ({SERVER_DAYS} days)")
     say(f"  sha256      {i['sha256']}")
-    say(f"  files       {crt} (644), {key} (RSA 2048, mode 400)")
-    say("  chain check against the root: OK")
+    say(f"  files       {crt} (644); key {key_txt}")
+    say(f"  chain check against the root, purpose {purpose}: OK")
     return 0
 
 
@@ -332,10 +384,11 @@ def cmd_verify(a):
     crt, key = ISSUED / name / "cert.pem", ISSUED / name / "key.pem"
     if not crt.exists():
         die(f"{name} has not been issued")
-    r = subprocess.run([OPENSSL, "verify", "-CAfile", ROOT_CRT, "-x509_strict", "-purpose", "sslserver", crt],
+    purpose = "sslclient" if is_client(crt) else "sslserver"
+    r = subprocess.run([OPENSSL, "verify", "-CAfile", ROOT_CRT, "-x509_strict", "-purpose", purpose, crt],
                        capture_output=True, text=True)
     i = cert_info(crt)
-    say(f"verify: {name} (certificate file)")
+    say(f"verify: {name} (certificate file, purpose {purpose})")
     say(f"  chain       {'OK' if r.returncode == 0 else 'FAILED: ' + (r.stderr or r.stdout).strip()}")
     say(f"  SAN         {i['san']}   name listed: {'yes' if f'DNS:{name}' in i['san'] else 'NO'}")
     say(f"  valid until {i['not_after']:%Y-%m-%d %H:%M} UTC ({days_left(i['not_after']):.0f} days left)")
@@ -447,6 +500,8 @@ def main():
     s = sub.add_parser("issue")
     s.add_argument("name")
     s.add_argument("--ip", action="append")
+    s.add_argument("--client", action="store_true", help="client certificate: clientAuth only, SAN = NAME")
+    s.add_argument("--csr", help="sign this request instead of making a key on the Mac")
     sub.add_parser("list")
     s = sub.add_parser("verify")
     s.add_argument("name")

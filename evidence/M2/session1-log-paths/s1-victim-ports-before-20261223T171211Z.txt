@@ -1,0 +1,11 @@
+== victim port test (before the policy 2 change, as far as Claude Code knows) at 2026-12-23T17:12:11Z
+check at Mac 17:12:12.91 UTC, tolerance 3 s
+  ok   FortiGate         +0.3 s   (HTTPS Date header, 1 s resolution; identity not verified, no secret sent)
+  ok   m1-attacker       -0.3 s   (guest agent, round trip 0.7 s)
+  ok   m1-victim         -0.1 s   (guest agent, round trip 0.1 s; CORRECTED, was +24.5 s)
+  ok   Splunk            +0.0 s   (container clock (Docker Desktop VM), docker exec round trip 0.1 s)
+RESULT: pass
+check exit 0
+guest exit 0
+victim -> 192.168.64.1:5514  CONNECTED (a listener accepted)  after 0.00 s
+victim -> 192.168.64.1:9997  TIMEOUT (no answer at all)  after 8.01 s
