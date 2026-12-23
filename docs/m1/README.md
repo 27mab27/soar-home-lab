@@ -11,6 +11,7 @@ one Mac. M1 builds the lab and proves its boundaries. M2 adds detections on it.
 | [limits.md](limits.md) | What the lab does not do, or does only partly |
 | [runbook.md](runbook.md) | Start, check, stop, token rotation, the way back to M0 |
 | [step-notes.md](step-notes.md) | Three lines per step: what it does, why, what breaks it (how they were written is stated at the top) |
+| [retro.md](retro.md) | My three retro lines at the close of M1 |
 
 Steps:
 1. Isolated network.
