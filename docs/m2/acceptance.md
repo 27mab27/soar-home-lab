@@ -31,3 +31,57 @@ session1-log-paths/s1-victim-ports-before-*, s1-victim-ports-after-*.
 | L1c | One denied attempt (attacker → victim port 80) gives a deny line with policyid 0 | PASS. One line, `action=deny`, policyid 0, searchable 0.4 s after the attempt. | s1-l1c-20261223T182430Z.txt |
 | L1d | Loss over UDP: 200 denied connections to 200 different ports, counted as distinct destination ports in Splunk | PASS: 0 of 200 lost. 256 lines in all: 56 ports had two deny lines each (see limits). | s1-l1d-*, s1-l1d-followup-* |
 | L1e | Attribution: a test address created and deleted with the API token appears in the event log under `soar-api` | PASS. Two event lines (logid 0100044547), `user=soar-api`, `ui=https(192.168.64.1)`, `action=Add` and `action=Delete`, `cfgobj=soar_m2_test`. The firewall stamped the Delete before the Add (see limits). | s1-l1e-*, s1-l1e-followup-* |
+
+## Session 2: the firewall log relay
+
+The switch, 2026-12-23 20:46:44 UTC, in this order: relay started, Splunk stopped, the three lab app
+files copied, Splunk started (compose re-created the container). While Splunk was down the relay
+queued 30 firewall lines (4 connections refused, then 11 accepted and closed by Docker before
+Splunk's input listened) and forwarded all 30 once it opened; all 30 are in `lab_fortigate`. After it:
+`docker port` lists 5515/tcp on 127.0.0.1 and no 5514/udp. netstat and lsof show that the relay owns
+UDP 192.168.64.1:5514. btool shows `[tcp://5515]` and no `udp://5514` stanza. The app is at version
+2.1.0, and `lab-session check` passes with the relay row. The forwarder reconnected by itself (cookedSSL).
+Evidence: session2-relay/s2-switch.txt.
+
+Ground truth for R2-R4: a packet capture (tcpdump on bridge100) of every datagram from 192.168.64.4 to
+192.168.64.1:5514. Each one is matched to Splunk events by the firewall's `eventtime` field (in
+nanoseconds; every captured datagram had one, and none repeated). The captures stay outside the repo
+because they contain the firewall's serial; only the counts are here.
+
+| Test | Passes when | Status | Evidence |
+|---|---|---|---|
+| R1 | A datagram from the Mac's own address is dropped and counted, and never reaches Splunk | PASS. One datagram from 192.168.64.1 with a marker. Relay counters: `received` +1, `dropped_source` +1, nothing else; dropped from 192.168.64.1: 0 → 1; one log line ("not an allowed sender (counted, not logged again)"). The marker was in no index 35 s later. | session2-relay/s2-r1.txt |
+| R2 | Firewall logs arrive: every datagram the firewall sent during the test is in `lab_fortigate`, once | PASS. 10 denied SYNs from the attacker (ports 32000-32009), with the capture running from before them until about 95 s after. 18 datagrams captured, 18 in Splunk, 0 missing, 0 duplicates. All 10 ports, 14 deny lines. Each event has source `tcp:5515`, sourcetype `lab:fortigate` and host `fgt.lab.internal`, with action, policyid, srcip, dstip and dstport extracted. Indexed 1.0 s after the event's own timestamp. | session2-relay/s2-r2.txt |
+| R3 | Splunk is restarted while the firewall sends: the path recovers and no line is lost | PASS. 300 denied SYNs, one every 0.5 s (150.9 s). Splunk was stopped 15 s in and was healthy again 87 s later. 376 datagrams captured, 376 in Splunk, 0 missing, 0 duplicates. All 300 ports have a line (356 lines). The relay queued up to 154 lines, counted 14 `not_ready` (Docker accepted, then closed, while Splunk's input was down) and forwarded all 376, with `unconfirmed` 0 and `send_failures` 0. The forwarder reconnected by itself. | session2-relay/s2-r3.txt |
+| R4 | L1d again, through the relay: 200 denied connections to 200 ports, nothing lost | PASS: 0 of 200 lost. 200 SYNs in 2.2 s. 260 datagrams captured, 260 in Splunk, 0 missing, 0 duplicates. 200 of 200 ports, 257 lines. | session2-relay/s2-r4.txt |
+
+Side task (the user approved it): the 8 old Shuffle swarm services were removed after their definitions
+were saved outside the repo (tools/lab-session/README.md). Before: a TCP connection to each of
+33333-33340 succeeded on loopback, on bridge100 (192.168.64.1) and on en0 (IPv4 and IPv6). After: every
+one was refused, and lsof and netstat show no listener. awdl0 and utun0-5 timed out both before and
+after. Evidence: session2-relay/s2-shuffle-ports-before.txt, s2-shuffle-ports-after.txt.
+
+After the tests: splunkd stopped by itself, and the relay held the firewall's lines. The lab ran without
+a restart from 2026-12-23 20:53 UTC. At 2026-12-27 06:08:39 splunkd stopped, because the Docker VM
+had run out of open files (limits: Splunk's resource-usage helper). Found on 2026-12-28 at 16:12 UTC:
+the container was marked unhealthy with no splunkd in it, `check` failed on the relay ("waiting for
+Splunk") and on m1-victim's clock (+118.9 s, more than check corrects), and the relay held 5,735 lines
+(cap 10,000). Recovery, with the user's approval: Splunk was restarted alone and the relay kept running
+(Splunk was down 85 s for the restart). The relay handed over all 5,735 lines in 6 batches, and its queue was empty at
+16:19:24. Checked in Splunk:
+
+- the window from the relay's last delivery before the crash (06:08:33) to the restart: 5,735 events,
+  the size of the queue, indexed at 16:19, up to 34.2 h after they were sent;
+- every line since the relay started (2026-12-23 20:46:44): 21,810 events, equal to the relay's
+  `forwarded_lines` (21,810), read twice 20 s apart with the same result. Every event has an
+  `eventtime` and none repeats. Source `tcp:5515`, host `fgt.lab.internal`;
+- no empty hour among the 115 full hours since the relay started (139-277 events an hour).
+
+There was no packet capture over the 34 h, so this is the relay's count against Splunk's, not the
+firewall's. `send_failures` and `unconfirmed` stayed 0. The victim had no SSH activity in the window
+(0 events in `lab_victim`). Its forwarder reconnected by itself (cookedSSL, 16:22:29). `lab-session
+recover` set m1-victim's clock (it was +119.4 s off), and `check` passed at 16:23:03 on every row. The
+restart also showed that `splunk-stop` had judged a stop by an old splunkd.log line: it found
+"Shutdown complete" although splunkd had died a day and a half earlier. It now reads the log as the
+splunk user (splunk/README.md). Evidence: session2-relay/s2-recover.txt, s2-recover-clock.txt,
+s2-fd-leak.txt.

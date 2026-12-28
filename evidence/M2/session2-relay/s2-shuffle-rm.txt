@@ -1,0 +1,8 @@
+shuffle-workers
+email_1-3-0
+http_1-4-0
+shuffle-ai_1-1-0
+shuffle-subflow_1-1-0
+shuffle-tools_1-2-0
+shufflehealthcheck_1-1-0
+virustotal_v3_1-1-0

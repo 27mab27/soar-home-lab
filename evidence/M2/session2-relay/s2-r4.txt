@@ -1,0 +1,17 @@
+== r4 at 20261223T205537Z
+check at Mac 20:55:38.50 UTC, tolerance 3 s
+  ok   FortiGate         +0.9 s   (HTTPS Date header, 1 s resolution; identity not verified, no secret sent)
+  ok   m1-attacker       +0.0 s   (guest agent, round trip 0.7 s)
+  ok   m1-victim         +0.1 s   (guest agent, round trip 0.2 s)
+  ok   Splunk            +0.0 s   (container clock (Docker Desktop VM), docker exec round trip 0.1 s)
+  ok   relay       pid 92027; UDP 192.168.64.1:5514 is its socket (netstat, lsof); from 192.168.64.4: accepted 428, forwarded 428, queued 0; dropped: other senders 1, queue full 0; state idle
+RESULT: pass
+check exit 0
+attacker: 200 denied SYNs to ports 30000-30199, 2.2 s
+capture: 260 packets captured 318 packets received by filter 0 packets dropped by kernel
+relay counter changes: {'accepted': 260, 'forwarded_batches': 15, 'forwarded_lines': 260, 'received': 260}
+relay state idle queue 0 peak 154 last error "connection closed before sending: Splunk's input is not listening yet"
+capture vs Splunk: {'captured_datagrams': 260, 'captured_without_eventtime': 0, 'distinct_eventtimes': 260, 'found_in_splunk': 260, 'missing_in_splunk': 0, 'duplicates_in_splunk': 0, 'missing_examples': []}
+Splunk: distinct destination ports 200 of 200; lines 257; action deny; policyid 0
+ports with no line: 0
+== r4 done at 20261223T205607Z

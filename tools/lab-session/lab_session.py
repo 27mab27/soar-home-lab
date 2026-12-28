@@ -14,18 +14,25 @@ Anything that sends a secret to the FortiGate must use tools/labtls.py (pinned, 
 The tool holds no FortiGate credential. When the FortiGate must shut down (stop, or recover after
 its clock drifted), it prints the console command, then waits for UTM to report the VM stopped.
 
-Order: start brings up the VMs, then Splunk (its ports 5514 and 9997 are published on 192.168.64.1, which exists
-only while a UTM VM with Shared Network runs). stop takes Splunk down first, then the VMs.
+Order: start brings up the VMs, then the relay, then Splunk. Both need 192.168.64.1, which exists only while
+a UTM VM with Shared Network runs:
+  - the relay (tools/lab-relay, M2 session 2) owns the firewall's syslog port 192.168.64.1:5514/udp and
+    passes each message to Splunk on 127.0.0.1:5515/tcp;
+  - Splunk's port 9997 (the victim's forwarder) is published on 192.168.64.1.
+stop takes the relay down first (it hands its queue to Splunk), then Splunk, then the VMs.
+check also checks the relay. It asks netstat for the Mac's UDP socket, not "docker port": Docker can list a
+forward that has no socket (docs/m2/limits.md).
 Splunk's admin password lives in the login Keychain only. It is generated there on the first start
 and handed to docker compose in its environment, never on a command line or in a file.
 
-usage: lab-session start | check | recover | stop | splunk-start | splunk-stop
+usage: lab-session start | check | recover | stop | splunk-start | splunk-stop | relay-start | relay-stop
 exit codes: 0 pass, 1 check failed, 2 something could not be reached or read
 """
 import datetime
 import email.utils
 import http.client
 import io
+import json
 import os
 import re
 import secrets
@@ -72,6 +79,15 @@ LAB_ROOT_CRT = os.path.expanduser("~/VMs/lab-ca/root/root.crt")  # mounted for 9
 SPLUNK_KC_SERVICE = "soar-lab-splunk-admin"
 SPLUNK_KC_ACCOUNT = "admin"
 SPLUNK_READY_S = 900  # first start under x86 emulation is slow
+# M2 session 2: the firewall log relay (tools/lab-relay). Its pid and status files are written by the relay
+# itself; lab-session appends its output to RELAY_LOG.
+RELAY_PY = os.path.join(REPO, "tools", "lab-relay", "lab_relay.py")
+RELAY_PORT = 5514
+RELAY_TARGET = "127.0.0.1:5515"
+RELAY_PID = os.path.join(STATE_DIR, "relay.pid")
+RELAY_STATUS = os.path.join(STATE_DIR, "relay-status.json")
+RELAY_LOG = os.path.join(STATE_DIR, "relay.log")
+RELAY_STOP_S = 30  # the relay spends up to 10 s handing its queue to Splunk
 
 
 def say(msg=""):
@@ -260,6 +276,10 @@ def check(quiet=False):
             say(f"  ???? {name:<11} unreadable: {err}")
     else:
         failed = [n for n, off, _ in rows if abs(off) > TOLERANCE_S]
+    relay_ok = True
+    if not quiet:
+        relay_ok, text = relay_check()
+        say(f"  {'ok  ' if relay_ok else 'FAIL'} {'relay':<11} {text}")
     if unreadable:
         if not quiet:
             say("RESULT: cannot read " + ", ".join(n for n, _ in unreadable))
@@ -267,6 +287,9 @@ def check(quiet=False):
     if failed:
         if not quiet:
             say("RESULT: FAIL - clock off: " + ", ".join(failed) + "   (run: lab-session recover)")
+        return 1
+    if not relay_ok:
+        say(f"RESULT: FAIL - relay   (run: lab-session relay-start; its log: {RELAY_LOG})")
         return 1
     if not quiet:
         say("RESULT: pass")
@@ -387,8 +410,8 @@ def splunk_start(prefix="splunk-start"):
     iface = lab_net_interface()
     if not iface:
         say(f"{prefix}: Splunk NOT started: {LAB_NET_IP} ({SPLUNK_NAME}) is not on this Mac.")
-        say(f"{prefix}: UTM creates that address when a VM with Shared Network runs, and Splunk's ports")
-        say(f"{prefix}: 5514 and 9997 are published on it. Start the VMs first: lab-session start.")
+        say(f"{prefix}: UTM creates that address when a VM with Shared Network runs, and Splunk's port")
+        say(f"{prefix}: 9997 is published on it. Start the VMs first: lab-session start.")
         return 2
     missing = [f for f in ("bundle.pem", "cert.pem", "key.pem") if not os.path.exists(os.path.join(SPLUNK_TLS_DIR, f))]
     if missing:
@@ -459,8 +482,10 @@ SPLUNKD_LOG = "/opt/splunk/var/log/splunk/splunkd.log"
 
 
 def splunkd_log_size():
-    """Size of splunkd.log while the container runs, so that a stop is judged only by lines written after it."""
-    r = subprocess.run(["docker", "exec", SPLUNK_CONTAINER, "stat", "-c", "%s", SPLUNKD_LOG],
+    """Size of splunkd.log while the container runs, so that a stop is judged only by lines written after it.
+    As the splunk user: the image's default exec user (ansible) cannot read the log folder, and without the size a
+    stop was judged by the whole log, so an old "Shutdown complete" line passed a splunkd that had already died."""
+    r = subprocess.run(["docker", "exec", "-u", "splunk", SPLUNK_CONTAINER, "stat", "-c", "%s", SPLUNKD_LOG],
                        capture_output=True, text=True)
     return int(r.stdout) if r.returncode == 0 and r.stdout.strip().isdigit() else None
 
@@ -478,6 +503,134 @@ def splunkd_log_since(offset):
     if offset is None or len(data) < offset:  # size unknown, or the log rotated during the stop
         offset = 0
     return data[offset:].decode(errors="replace")
+
+
+# ---------------------------------------------------------------- the firewall log relay (M2 session 2)
+
+def relay_pid():
+    """The running relay's pid from its pid file, or None. The process must really be lab_relay.py (pids are reused)."""
+    try:
+        pid = int(open(RELAY_PID).read())
+    except (OSError, ValueError):
+        return None
+    r = subprocess.run(["ps", "-p", str(pid), "-o", "command="], capture_output=True, text=True)
+    return pid if r.returncode == 0 and "lab_relay.py" in r.stdout else None
+
+
+def mac_udp_bound(ip, port):
+    """True if the Mac has a UDP socket bound to ip:port. netstat lists every user's sockets."""
+    out = subprocess.run(["netstat", "-an", "-p", "udp"], capture_output=True, text=True).stdout
+    return any(len(p) > 3 and p[0].startswith("udp") and p[3] == f"{ip}.{port}"
+               for p in (line.split() for line in out.splitlines()))
+
+
+def udp_socket_pids(ip, port):
+    """Pids that hold a UDP socket on ip:port (lsof sees only this user's processes, which includes the relay)."""
+    out = subprocess.run(["lsof", "-nP", "-t", f"-iUDP@{ip}:{port}"], capture_output=True, text=True).stdout
+    return sorted(int(x) for x in out.split() if x.isdigit())
+
+
+def relay_status():
+    try:
+        return json.load(open(RELAY_STATUS))
+    except (OSError, ValueError):
+        return None
+
+
+def relay_summary(st):
+    k = st.get("counters", {})
+    return (f"from {', '.join(st.get('allow', []))}: accepted {k.get('accepted')}, forwarded {k.get('forwarded_lines')}, "
+            f"queued {st.get('queue_lines')}; dropped: other senders {k.get('dropped_source')}, "
+            f"queue full {k.get('dropped_queue_full')}")
+
+
+def tail(path, n):
+    try:
+        return open(path, errors="replace").read().splitlines()[-n:]
+    except OSError:
+        return []
+
+
+def relay_start(prefix="relay-start"):
+    pid = relay_pid()
+    if pid:
+        say(f"{prefix}: relay already running (pid {pid})")
+        return 0
+    if not lab_net_interface():
+        say(f"{prefix}: relay NOT started: {LAB_NET_IP} is not on this Mac (UTM creates it when a VM with Shared")
+        say(f"{prefix}: Network runs). Start the VMs first: lab-session start.")
+        return 2
+    if mac_udp_bound(LAB_NET_IP, RELAY_PORT):
+        owners = udp_socket_pids(LAB_NET_IP, RELAY_PORT)
+        say(f"{prefix}: relay NOT started: something already holds {LAB_NET_IP}:{RELAY_PORT}/udp "
+            f"(pids {owners or 'not visible to this user'}). A Splunk container created from an older compose")
+        say(f"{prefix}: file that still publishes 5514/udp would: lab-session splunk-stop, then splunk-start.")
+        return 2
+    os.makedirs(STATE_DIR, mode=0o700, exist_ok=True)
+    with open(RELAY_LOG, "a") as logf:
+        p = subprocess.Popen([sys.executable, "-I", RELAY_PY, "run"], stdin=subprocess.DEVNULL, stdout=logf,
+                             stderr=subprocess.STDOUT, start_new_session=True)
+    end = time.time() + 5
+    while time.time() < end and p.poll() is None:
+        if relay_pid() == p.pid and mac_udp_bound(LAB_NET_IP, RELAY_PORT):
+            say(f"{prefix}: relay running (pid {p.pid}): {LAB_NET_IP}:{RELAY_PORT}/udp, only from {FGT_IP}, "
+                f"-> Splunk {RELAY_TARGET}/tcp; log {RELAY_LOG}")
+            return 0
+        time.sleep(0.2)
+    code = p.poll()
+    if code is None:
+        p.terminate()
+    say(f"{prefix}: relay did not start" + (f" (exit {code})" if code is not None else "") + f"; end of {RELAY_LOG}:")
+    for line in tail(RELAY_LOG, 5):
+        say(f"    {line}")
+    return 2
+
+
+def relay_stop(prefix="relay-stop"):
+    pid = relay_pid()
+    if not pid:
+        say(f"{prefix}: relay is not running")
+        return 0
+    os.kill(pid, signal.SIGTERM)  # the relay hands its queue to Splunk (up to 10 s), then exits
+    end = time.time() + RELAY_STOP_S
+    while time.time() < end and relay_pid() == pid:
+        time.sleep(0.2)
+    if relay_pid() == pid:
+        say(f"{prefix}: relay (pid {pid}) STILL RUNNING after {RELAY_STOP_S} s; see {RELAY_LOG}")
+        return 2
+    st = relay_status()
+    left = st.get("queue_lines") if st else None
+    say(f"{prefix}: relay stopped (pid {pid}); " + (relay_summary(st) + f"; left in queue (lost) {left}" if st else "no status file"))
+    return 0
+
+
+def relay_check(wait_s=15):
+    """(ok, text). ok: the relay runs; the Mac has a UDP socket on LAB_NET_IP:5514 and it is the relay's; the
+    relay's status file is fresh; nothing is stuck in its queue. A queue that is waiting for Splunk (just
+    started, say) gets up to wait_s to empty."""
+    pid = relay_pid()
+    if not pid:
+        return False, "not running"
+    if not mac_udp_bound(LAB_NET_IP, RELAY_PORT):
+        return False, f"pid {pid} runs, but the Mac has NO UDP socket on {LAB_NET_IP}:{RELAY_PORT} (netstat)"
+    owners = udp_socket_pids(LAB_NET_IP, RELAY_PORT)
+    if pid not in owners:
+        return False, f"the UDP socket on {LAB_NET_IP}:{RELAY_PORT} is not the relay's (holders: {owners or 'not visible'})"
+    end = time.time() + wait_s
+    while True:
+        st = relay_status()
+        fresh = bool(st) and st.get("pid") == pid and time.time() - st.get("written_epoch", 0) < 10
+        stuck = fresh and st.get("queue_lines", 0) > 0 and str(st.get("state", "")).startswith("waiting")
+        if (fresh and not stuck) or time.time() >= end:
+            break
+        time.sleep(1)
+    if not fresh:
+        return False, f"pid {pid}: status file missing or stale ({RELAY_STATUS})"
+    text = (f"pid {pid}; UDP {LAB_NET_IP}:{RELAY_PORT} is its socket (netstat, lsof); " + relay_summary(st)
+            + f"; state {st.get('state')}")
+    if stuck:
+        return False, text + f"; last error: {st.get('last_error')}"
+    return True, text
 
 
 # ---------------------------------------------------------------- start / stop
@@ -541,6 +694,9 @@ def start():
             was = f"old value unreadable: {e}"
         code = set_guest_clock(vm)
         say(f"start: {vm} clock set from the Mac ({was})" + ("" if code == 0 else f" - date -s exit {code}"))
+    # the relay before Splunk: it queues the firewall's logs until Splunk's input listens
+    if relay_start("start") != 0:
+        return 2
     if splunk_start("start") != 0:
         return 2
     say()
@@ -630,6 +786,11 @@ def fgt_shutdown(prefix):
 
 
 def stop():
+    # the relay first, while Splunk can still take its queue. The firewall's logs from here until its
+    # shutdown are not collected.
+    if relay_stop("stop") != 0:
+        say("stop: the relay did not stop; Splunk and the VMs left running")
+        return 2
     if splunk_stop("stop") != 0:
         say("stop: Splunk did not stop cleanly; VMs left running. Look at: docker logs m1-splunk")
         return 2
@@ -650,7 +811,8 @@ def stop():
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     actions = {"start": start, "check": check, "recover": recover, "stop": stop,
-               "splunk-start": splunk_start, "splunk-stop": splunk_stop}
+               "splunk-start": splunk_start, "splunk-stop": splunk_stop,
+               "relay-start": relay_start, "relay-stop": relay_stop}
     if cmd not in actions:
         say(__doc__)
         return 2

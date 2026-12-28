@@ -1,0 +1,32 @@
+Session 2 prep, 2026-12-23 ~18:38-19:01 UTC. Raw notes: Docker Desktop UDP 5514 forward missing.
+Docker Desktop 4.94.0 (engine 29.8.2), macOS arm64, default settings. Splunk container m1-splunk.
+
+Symptom
+- After the post-merge Splunk restart (18:38:20), lab_fortigate received nothing; last event 18:37:32.
+- `docker port` and the backend's GET /forwards/list both show UDP 192.168.64.1:5514 -> 172.21.0.2:5514 (mode IPv4-only).
+- But the Mac has no UDP socket on 5514 (netstat -an -p udp: none; lsof: none). TCP 9997 is bound and works.
+- tcpdump on bridge100: 192.168.64.4.21446 > 192.168.64.1.5514 UDP, answered by "ICMP 192.168.64.1 udp port 5514 unreachable".
+- Inside the container splunkd holds UDP 5514 (0x158A), 0 drops.
+- Backend log: no error line. UDP forwards never log "started" (TCP ones do), also at 18:15 when UDP worked.
+- Not fixed by: plain restart (18:38), compose --force-recreate (18:42), Docker Desktop restart then splunk-start (18:47).
+- A normal process can bind 192.168.64.1:5514/udp (port free, OS allows it).
+- FortiGate rate: 8 datagrams in 90 s, gaps 30.08 2.0 5.0 22.99 1.03 11.97 12.06 s, always from one source port.
+
+Probes (throwaway containers from the local splunk image, entrypoint sleep or a python UDP listener; all removed)
+ 1  5599  no traffic; then 1 datagram from the Mac, port closed inside   -> socket present throughout
+ 2  5598  Mac sender, one source port, 5/s, started 3 s before container -> no socket at +2/+5/+10/+20 s, nor after the sender stopped
+ 3  5598  again, no traffic                                              -> present (no lasting effect on the port)
+ 4  5597  sender 10 s, stopped 5 s before the container started           -> present
+ 5  5596  5 datagrams, a NEW source port each, port closed inside        -> present after every datagram
+ 6  5595  5 datagrams, new source ports, listener inside                  -> present; container got 5
+ 7  5594  6 datagrams, ONE source port, port closed inside               -> present after #1, GONE after #2 and never back
+ 8  5593  6 datagrams, one source port, listener inside                  -> present throughout; container got 6
+ 9  5592  as 7 (GONE), then listener started inside, then docker network disconnect+connect -> still GONE, container got 0
+
+Reading
+- Docker Desktop's UDP forward drops its host socket when a second datagram of the same flow arrives while
+  the container port is closed (the container answers port unreachable). It does not log this and does not recover;
+  only a container restart re-creates the forward.
+- The FortiGate sends from one fixed source port about every 11 s, and splunkd opens UDP 5514 about 60-70 s after the
+  container starts, so every Splunk container start kills the forward. At 18:15 the FortiGate was still on TCP
+  (no UDP traffic during startup), which is why that start worked.

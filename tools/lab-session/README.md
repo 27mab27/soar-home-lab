@@ -3,19 +3,28 @@
 Starts, checks and stops the M1 network lab, and keeps its clocks honest.
 
 ```
-tools/lab-session/lab-session start         # M0 lab stopped? keep the Mac awake, boot the 3 VMs, set the guests' clocks, start Splunk, check
-tools/lab-session/lab-session check         # compare every clock with the Mac; correct a guest 1-30 s off; exit 1 if any is off by > 3 s
+tools/lab-session/lab-session start         # M0 lab stopped? keep the Mac awake, boot the 3 VMs, set the guests' clocks, start the relay, start Splunk, check
+tools/lab-session/lab-session check         # compare every clock with the Mac; correct a guest 1-30 s off; check the relay; exit 1 if a clock is off by > 3 s or the relay is not right
 tools/lab-session/lab-session recover       # fix a clock that check reported: restart the FortiGate, set the guests
-tools/lab-session/lab-session stop          # stop Splunk, shut the FortiGate down, then the guests; let the Mac sleep
+tools/lab-session/lab-session stop          # stop the relay, then Splunk, shut the FortiGate down, then the guests; let the Mac sleep
 tools/lab-session/lab-session splunk-start  # Splunk alone (VMs must be running)
 tools/lab-session/lab-session splunk-stop   # Splunk alone, clean stop (container and volumes stay)
+tools/lab-session/lab-session relay-start   # the firewall log relay alone (VMs must be running)
+tools/lab-session/lab-session relay-stop    # the relay alone; it hands its queue to Splunk first (up to 10 s)
 ```
 
-Splunk comes after the VMs and goes before them: its syslog port is published on 192.168.64.1, the
-Mac's address on UTM's Shared Network, which exists only while such a VM runs. `splunk-start` refuses,
-with that reason, when the address is missing. Splunk's admin password is generated into the login
-Keychain (item `soar-lab-splunk-admin`) on the very first start and handed to `docker compose` in its
-environment only. See `splunk/README.md`.
+The relay and Splunk come after the VMs and go before them. Both need 192.168.64.1, the Mac's address
+on UTM's Shared Network, which exists only while such a VM runs: the relay listens there for the
+FortiGate's syslog (5514/udp, [tools/lab-relay](../lab-relay/)), and Splunk publishes the victim's
+forwarder port 9997 there. `relay-start` and `splunk-start` refuse, with that reason, when the address
+is missing. Splunk's admin password is generated into the login Keychain (item `soar-lab-splunk-admin`)
+on the very first start and handed to `docker compose` in its environment only. See `splunk/README.md`.
+
+`check` passes the relay only if it runs, the Mac has a UDP socket on 192.168.64.1:5514 and that socket
+is the relay's (netstat, then lsof), its status file is fresh, and its queue is not stuck waiting for
+Splunk (it gets 15 s to empty, for a check right after a Splunk start). It does not trust `docker port`:
+Docker Desktop can list a UDP forward that has no socket (docs/m2/limits.md). A Splunk restart on its
+own (`splunk-stop`, `splunk-start`) leaves the relay running; it queues the firewall's lines meanwhile.
 
 ## Why it exists
 
@@ -36,7 +45,9 @@ The design, from the M1 review:
 3. **Recover.** The rule: **if `check` fails mid-session, run `stop`, then `start`.** A fresh boot
    reads the right time from the virtual RTC before NTP runs (test K3), whatever caused the drift.
    `recover` does the same for the FortiGate alone (shut down, start, check) and sets a guest's
-   clock through the guest agent.
+   clock through the guest agent. One exception: if check's relay row says "waiting for Splunk",
+   restart Splunk alone first (`splunk-stop`, `splunk-start`) and wait for the relay's queue to
+   empty. `stop` stops the relay before Splunk, and the lines in its memory would be lost.
 4. **Monitor.** In M2, Splunk alerts on the gap between an event's time and its arrival time.
 
 ### Why not the NTP toggle
@@ -87,8 +98,14 @@ memory for the VMs:
 |---|---|---|
 | Docker Desktop memory | 4096 MiB | 10240 MiB before M1 (6144 MiB during M1 steps 0-6) |
 | `single-node-wazuh.{indexer,manager,dashboard}-1`, `tenzir-node` | restart policy `no` | `always` |
-| 8 Shuffle swarm services (`shuffle-workers` and the 7 app services) | 0 replicas | 1 each |
+| 8 Shuffle swarm services (`shuffle-workers` and the 7 app services) | removed (M2 session 2, 2026-12-23); 0 replicas from 2026-12-17 | 1 replica each |
 | `shuffle-{frontend,backend,orborus,opensearch}` | stopped, `unless-stopped` (unchanged) | same |
+
+Why the 8 services were removed: at 0 replicas, Docker's swarm ingress still published TCP
+33333-33340 on every interface of the Mac, the lab network included. Their full definitions
+(`docker service inspect`) were saved first, outside the repo, in `~/VMs/m0-shuffle-services/`:
+one file per service, plus `services-inspect.json` with all 8. The overlay network
+`shuffle_swarm_executions` and the swarm itself were kept.
 
 Backups of Docker's settings, in `~/Library/Group Containers/group.com.docker/`:
 `settings-store.json.bak-before-m1` (10240 MiB) and `settings-store.json.bak-before-4g` (6144 MiB).
@@ -112,13 +129,28 @@ docker update --restart=always single-node-wazuh.indexer-1 single-node-wazuh.man
 docker start single-node-wazuh.indexer-1 single-node-wazuh.manager-1 single-node-wazuh.dashboard-1 tenzir-node
 docker start shuffle-opensearch shuffle-backend shuffle-frontend shuffle-orborus
 
-# 4. the Shuffle swarm services back to 1 replica each
-docker service scale shuffle-workers=1 email_1-3-0=1 http_1-4-0=1 shuffle-ai_1-1-0=1 \
-  shuffle-subflow_1-1-0=1 shuffle-tools_1-2-0=1 shufflehealthcheck_1-1-0=1 virustotal_v3_1-1-0=1
+# 4. re-create the 8 Shuffle swarm services from the saved definitions, 1 replica each.
+#    Each spec goes to the Docker Engine API (POST /services/create) unchanged, except: replicas 1,
+#    and the network given by name, because a re-created network gets a new ID.
+cd ~/VMs/m0-shuffle-services
+for s in shuffle-workers email_1-3-0 http_1-4-0 shuffle-ai_1-1-0 shuffle-subflow_1-1-0 \
+         shuffle-tools_1-2-0 shufflehealthcheck_1-1-0 virustotal_v3_1-1-0; do
+  python3 -c 'import json,sys; s=json.load(open(sys.argv[1]))[0]["Spec"]; s["Mode"]["Replicated"]["Replicas"]=1
+[n.update(Target="shuffle_swarm_executions") for n in s["TaskTemplate"].get("Networks",[])]; print(json.dumps(s))' "$s.json" |
+  curl -s --unix-socket ~/.docker/run/docker.sock -H 'Content-Type: application/json' \
+    --data-binary @- http://localhost/services/create; echo
+done
+docker service ls        # the 8 services, 1/1 each once their images start
 ```
 
-Back to M1 afterwards: `docker stop` those containers (never `down -v`), restart policy `no`, the 8
-services to 0, Docker memory to 4096 MiB. `lab-session start` refuses to run while M0 containers run.
+Tested on 2026-12-23 with one saved spec, renamed, without its port and at 0 replicas: Docker accepted
+it and resolved the network name to the existing network; the test service was then removed. The full
+restore (all 8, ports published, 1 replica) has not been run.
+
+Back to M1 afterwards: `docker stop` those containers (never `down -v`), restart policy `no`,
+Docker memory to 4096 MiB. Remove the 8 services again (`docker service rm` with the names above),
+because at 0 replicas they still publish 33333-33340 on every interface. `lab-session start` refuses to
+run while M0 containers run.
 
 ## Limits
 

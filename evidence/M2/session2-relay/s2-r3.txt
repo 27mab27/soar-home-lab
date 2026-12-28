@@ -1,0 +1,30 @@
+== r3 at 20261223T205231Z
+check at Mac 20:52:31.97 UTC, tolerance 3 s
+  ok   FortiGate         +0.4 s   (HTTPS Date header, 1 s resolution; identity not verified, no secret sent)
+  ok   m1-attacker       +0.0 s   (guest agent, round trip 0.6 s)
+  ok   m1-victim         +0.0 s   (guest agent, round trip 0.2 s)
+  ok   Splunk            +0.0 s   (container clock (Docker Desktop VM), docker exec round trip 0.1 s)
+  ok   relay       pid 92027; UDP 192.168.64.1:5514 is its socket (netstat, lsof); from 192.168.64.4: accepted 51, forwarded 51, queued 0; dropped: other senders 1, queue full 0; state idle
+RESULT: pass
+check exit 0
+splunk-stop: m1-splunk exited unhealthy after 16 s; splunkd.log: "Shutdown complete in 7.219 seconds" (container exit code 143; 143 is the image's normal code after a stop signal)
+splunk-start: 192.168.64.1 is on bridge100; docker compose up -d (~/Learning SOAR with hands-on labs/soar-home-lab/splunk/compose.yml)
+splunk-start:   Container m1-splunk-prep Starting 
+splunk-start:    Container m1-splunk-prep Started 
+splunk-start:    Container m1-splunk-prep Waiting 
+splunk-start:    Container m1-splunk-prep Exited 
+splunk-start:    Container m1-splunk Starting 
+splunk-start:    Container m1-splunk Started
+splunk-start: m1-splunk running starting (+1 s)
+splunk-start: m1-splunk running healthy (+71 s)
+Splunk restarted 15 s into the traffic: stop exit 0, start exit 0, took 87 s
+attacker: 300 denied SYNs to ports 31000-31299, 150.9 s
+capture: 376 packets captured 683 packets received by filter 0 packets dropped by kernel
+relay counter changes: {'accepted': 376, 'forwarded_batches': 211, 'forwarded_lines': 376, 'not_ready': 14, 'received': 376}
+relay state idle queue 0 peak 154 last error "connection closed before sending: Splunk's input is not listening yet"
+capture vs Splunk: {'captured_datagrams': 376, 'captured_without_eventtime': 0, 'distinct_eventtimes': 376, 'found_in_splunk': 376, 'missing_in_splunk': 0, 'duplicates_in_splunk': 0, 'missing_examples': []}
+Splunk: distinct destination ports 300 of 300; lines 356; action deny; policyid 0
+ports with no line: 0
+forwarder: [{'hostname': 'victim', 'count': '3', 'last': '20:55:04'}]
+== r3 done at 20261223T205528Z
+exit 0

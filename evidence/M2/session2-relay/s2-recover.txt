@@ -1,0 +1,43 @@
+== recover at 2026-12-28 16:18:17 UTC
+relay before: waiting for Splunk: not_ready | queue 5735 lines 3474357 bytes | last_forward 2026-12-27T06:08:33.761Z | counters {'received': 21806, 'accepted': 21805, 'forwarded_lines': 16070, 'dropped_source': 1, 'dropped_queue_full': 0, 'send_failures': 0, 'unconfirmed': 0}
+container before: running unhealthy
+splunk-stop: m1-splunk exited unhealthy after 13 s; splunkd.log: "Shutdown complete in 7.219 seconds" (container exit code 143; 143 is the image's normal code after a stop signal)
+splunk-stop exit 0 (no 'Shutdown complete' line is expected: splunkd was already dead)
+splunk-start: 192.168.64.1 is on bridge100; docker compose up -d (~/Learning SOAR with hands-on labs/soar-home-lab/splunk/compose.yml)
+splunk-start:   Container m1-splunk-prep Starting 
+splunk-start:    Container m1-splunk-prep Started 
+splunk-start:    Container m1-splunk-prep Waiting 
+splunk-start:    Container m1-splunk-prep Exited 
+splunk-start:    Container m1-splunk Starting 
+splunk-start:    Container m1-splunk Started
+splunk-start: m1-splunk running starting (+1 s)
+splunk-start: m1-splunk running healthy (+71 s)
+splunk-start exit 0; Splunk down 85 s for this restart
+relay after: idle | queue 0 | last_forward 2026-12-28T16:19:24.407Z | last_error "connection closed before sending: Splunk's input is not listening yet"
+relay counter changes during the restart: {'forwarded_batches': 6, 'forwarded_lines': 5735, 'not_ready': 13}
+
+== Splunk against the relay (all lines since the relay started, 2026-12-23 20:46:44 UTC)
+relay forwarded_lines (total since start): 21805
+Splunk events: 21806; with eventtime 21806; distinct eventtime 21806; source tcp:5515; sourcetype lab:fortigate; host fgt.lab.internal
+difference relay - Splunk: -1; duplicates (events - distinct eventtime): 0
+
+== the queued window (event time after the relay's last forward before the crash, 2026-12-27 06:08:33 UTC)
+events 5736: event times 2026-12-27 06:08:41 .. 2026-12-28 16:19:58; indexed 2026-12-28 16:19:22 .. 2026-12-28 16:19:58; longest wait 34.2 h
+of those, event time before this restart began: 5735 (relay queue before the restart: 5735)
+events with event time in the 10 s before the crash's last forward: 1
+
+== hours with no firewall event since the relay started
+full hours 115; min 139 max 277 per hour; empty hours 0
+
+== victim's forwarder (lab_victim) across the outage
+lab_victim events with event time since the crash: 0
+forwarder: []
+
+== the leaking helper after the start (open files), and the Docker VM's file table
+helper pid 1790, open files 95
+file-nr (allocated, free, max): 863	0	400311 
+== done at 2026-12-28 16:20:12 UTC
+== recheck at 16:21:55 UTC
+relay forwarded_lines 21809 (after the search: 21809); Splunk events since the relay started 21809; difference 0
+relay forwarded_lines 21810 (after the search: 21810); Splunk events since the relay started 21810; difference 0
+forwarder: [{'hostname': 'victim', 'count': '1', 'last': '16:22:29', 'type': 'cookedSSL'}]
