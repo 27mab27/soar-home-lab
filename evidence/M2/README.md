@@ -18,13 +18,14 @@ victim's private key never left the victim.
 |---|---|
 | curate-m2s1.py | The redaction script itself; it is not evidence |
 | curate-m2s2.py | The same, for session 2: it copies an explicit list of files |
+| curate-m2s3.py | The same, for session 3 |
 | s2-r2-capture-\*.pcap, s2-r3-capture-\*.pcap, s2-r4-capture-\*.pcap, s2-dryrun-capture.pcap | Packet captures of the firewall's syslog, the ground truth for R2-R4. Every datagram contains the firewall's hostname and `devid`, which are its serial. The transcripts give their counts |
 
 ## Replaced in the copies
 
 | Item | Label in the copies | Why | Count |
 |---|---|---|---|
-| The Mac's home folder in paths | `~/` | It contains the account name | 6 in session 1, 4 in session 2 |
+| The Mac's home folder in paths | `~/` | It contains the account name | 6 in session 1, 4 in session 2, 0 in session 3 (none appeared) |
 
 Lab addresses (192.168.64.0/24, 10.77.0.0/16), Docker's addresses (192.168.65.1, 172.21.0.2),
 certificate serials and fingerprints, the machine ID in journal fields, and the FortiGate policy
@@ -68,3 +69,16 @@ shown on screen only) and `s1-uf-reconnect-*` (the forwarder's own log of the 18
 | s2-recover-script.py, s2-recover.txt | After splunkd stopped by itself: Splunk restarted alone, the relay's 5,735 queued lines handed over, Splunk's count against the relay's. The script's note that no `Shutdown complete` line was expected is right; the line it found was an old one (acceptance) |
 | s2-recover-clock.txt | `lab-session recover`: m1-victim's clock set, then check |
 | s2-fd-leak-script.py, s2-fd-leak.txt | Why splunkd stopped: its log lines at the crash, and the resource-usage helper's open files in every run since 2026-12-16. pid 1837 appears twice because two runs got the same pid, so its rate is not meaningful |
+
+## Session 3: SSH brute-force detection ([session3-ssh-brute-force/](session3-ssh-brute-force/))
+
+`s3-tests-script.py` imports `s1lib.py` (session 1) and `tools/lab-attack`. The attack runs are real
+failed logins against the victim only; the tool prints the check table, which is trimmed from these
+captures (shown once per run).
+
+| File | What it shows |
+|---|---|
+| s3-tests-script.py | The four tests (D1-D4) and how each is verified: the driver's target refusal, the victim's sshd lines, and the detection's own SPL against `lab_victim` |
+| s3-d1d2d3.txt | D1 the driver refuses a forged target; D2 one failed login reaches `lab_victim`; D3 an injected username is logged verbatim and the anchored rex still reads the real `src` |
+| s3-d4.txt | D4 a burst of 8; the detection (`lab_ssh_bruteforce` SPL) returns one row for the source, and a window before the burst returns none |
+| s3-d4-isolation.txt | The D4 window broken down by user: the burst user alone is 8; the other two are D2 and D3, all from one source — why the detection's `failures` is 10 across 3 users |

@@ -66,4 +66,4 @@ jobs:
       - name: shell syntax
         run: |
           sh -n tools/hooks/pre-commit
-          for f in tools/lab-session/lab-session tools/lab-ca/lab-ca tools/lab-token tools/lab-relay/lab-relay; do bash -n "$f"; done
+          for f in tools/lab-session/lab-session tools/lab-ca/lab-ca tools/lab-token tools/lab-relay/lab-relay tools/lab-attack/lab-attack; do bash -n "$f"; done

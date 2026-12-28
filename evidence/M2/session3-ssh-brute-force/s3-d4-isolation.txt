@@ -1,0 +1,5 @@
+== d4 breakdown: the detection's 5-min window held three of my tests, one source ==
+  src=10.77.10.10 user='nouser-bca93b58' failures=8
+  src=10.77.10.10 user='evil from 1.1.1.1 port 22 ssh2' failures=1
+  src=10.77.10.10 user='nouser-0d6daf8d' failures=1
+the burst user alone (nouser-bca93b58) should be 8; the two singles are d2 and d3

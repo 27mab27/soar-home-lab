@@ -19,6 +19,11 @@ of about an hour, one pull request per session.
 2. Reading the logs in Splunk: first searches. Also, the firewall's logs now reach Splunk through a
    relay on the Mac (`tools/lab-relay`): Docker Desktop broke the UDP path at every Splunk start (see
    limits).
+3. **SSH brute-force detection** (done). A scheduled search (`lab_ssh_bruteforce`) fires when one
+   source produces 5 or more failed SSH passwords on the victim within 5 minutes. Its username
+   extraction is anchored so a forged `from … port …` in the username cannot move the source. The
+   telemetry comes from `tools/lab-attack`, a tool the user runs that makes failed logins from the
+   attacker to the victim only.
 
 ## Log paths (since session 2)
 
@@ -61,4 +66,5 @@ Related folders:
 - [fortigate/](../../fortigate/): the configuration as applied, including M2's.
 - [tools/lab-ca/](../../tools/lab-ca/): client certificates (`issue --client`, `--csr`).
 - [tools/lab-relay/](../../tools/lab-relay/): the firewall log relay (session 2).
+- [tools/lab-attack/](../../tools/lab-attack/): the attack telemetry tool (session 3).
 - [evidence/M2/](../../evidence/M2/): redacted transcripts.

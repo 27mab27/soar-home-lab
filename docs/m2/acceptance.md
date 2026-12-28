@@ -85,3 +85,20 @@ restart also showed that `splunk-stop` had judged a stop by an old splunkd.log l
 "Shutdown complete" although splunkd had died a day and a half earlier. It now reads the log as the
 splunk user (splunk/README.md). Evidence: session2-relay/s2-recover.txt, s2-recover-clock.txt,
 s2-fd-leak.txt.
+
+## Session 3: SSH brute-force detection
+
+The attack telemetry tool `tools/lab-attack` makes real failed SSH logins from the attacker to the
+victim (10.77.20.10, and nothing else), to drive the detection `lab_ssh_bruteforce`
+(splunk/apps/lab_m1/default/savedsearches.conf). The tool runs `lab-session check` first and changes
+nothing on Splunk, the firewall or the victim. The detection built in Splunk Web was captured into the
+lab app unchanged. Evidence: session3-ssh-brute-force/. Tests re-run 2026-12-28.
+
+| Test | Passes when | Status | Evidence |
+|---|---|---|---|
+| D1 | The tool targets only the victim | PASS. The CLI has no target option. Run directly with a forged target (192.0.2.1, TEST-NET), the driver refused — `{"error": "refusing target '192.0.2.1': this tool only targets the lab victim 10.77.20.10"}`, exit 2, no connection made. | s3-d1d2d3.txt |
+| D2 | One failed login (default, non-existent user) gives one `Failed password` in `lab_victim` | PASS. User `nouser-0d6daf8d`, one attempt from source port 32774. Three sshd lines (`Invalid user`, `Failed password`, `Connection closed`); one `Failed password` event in `lab_victim`, searchable on the first search. | s3-d1d2d3.txt |
+| D3 | A username that forges `from … port … ssh2` is logged verbatim, and the detection's rex still reads the real source | PASS. User `evil from 1.1.1.1 port 22 ssh2`, source port 45478. sshd logged `Failed password for invalid user evil from 1.1.1.1 port 22 ssh2 from 10.77.10.10 port 45478 ssh2`. The detection's anchored rex returned `src=10.77.10.10`, `src_port=45478`, `user=evil from 1.1.1.1 port 22 ssh2`: the forged `1.1.1.1 port 22` stayed inside `user`. | s3-d1d2d3.txt |
+| D4 | A burst crosses the threshold and the detection returns one row for the source | PASS. 8 attempts (one source, one user `nouser-bca93b58`, source ports 36144-49096) over ~29 s. The detection's own SPL over the last 5 minutes returned one row: `src=10.77.10.10`, `failures=10`, `users=3`, with an `event_id`. The 10 and 3 are correct — the per-source 5-minute window also held D2 and D3 (8 + 1 + 1 failures, three usernames, all from 10.77.10.10); the burst user alone was 8. The same SPL over a 5-minute window before the burst returned 0 rows. | s3-d4.txt, s3-d4-isolation.txt |
+
+The reviewer's question (is `failures` 8 for an 8-attempt burst?): yes for the burst alone — the detection aggregates by source over 5 minutes, so adjacent single attempts from the same source add to it. The overnight idle test (the quiet case over a real 5-minute gap) is the user's.
