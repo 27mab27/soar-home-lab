@@ -16,18 +16,26 @@ of about an hour, one pull request per session.
 1. **Log paths** (done). The victim's SSH log goes through a universal forwarder to Splunk's 9997, TLS
    with certificates on both ends, into `lab_victim`. The firewall's own logs go by UDP syslog to 5514,
    into `lab_fortigate`. Policy 2 now allows only 9997.
-2. Reading the logs in Splunk: first searches.
+2. Reading the logs in Splunk: first searches. Also, the firewall's logs now reach Splunk through a
+   relay on the Mac (`tools/lab-relay`): Docker Desktop broke the UDP path at every Splunk start (see
+   limits).
 
-## Log paths after session 1
+## Log paths (since session 2)
 
 ```
 m1-victim (10.77.20.10)                                   Mac (192.168.64.1)
   sshd -> journal -> universal forwarder ----policy 2, NAT---> 9997/tcp  TLS 1.2, client certificate
                      (victim.lab.internal)                      victim.lab.internal only -> lab_victim
 FortiGate (port1, 192.168.64.4)
-  its own logs, syslog mode udp, format default ------------> 5514/udp  -> lab_fortigate
+  its own logs, syslog mode udp, format default ------------> 5514/udp  lab-relay, a process on the Mac:
+                                                                 only from 192.168.64.4, one line each
+                                                              -> 127.0.0.1:5515/tcp -> lab_fortigate
                                                                  (host fixed: fgt.lab.internal)
 ```
+
+In session 1 Docker published 5514/udp itself. Its UDP forwarding lost the Mac's socket at the first
+restart after the FortiGate switched to UDP, and at every restart after that (limits).
+
 
 ## Changes to running the lab (M1 runbook)
 
@@ -37,9 +45,20 @@ FortiGate (port1, 192.168.64.4)
 - `lab-session splunk-start` also needs the lab root (`~/VMs/lab-ca/root/root.crt`), which Splunk
   uses to check the forwarder's certificate.
 - Do not switch branches in the repo while Splunk runs (see decisions).
+- `lab-session start` starts the relay after the VMs and before Splunk; `stop` stops it first.
+  `relay-start` and `relay-stop` run it alone. A Splunk restart leaves it running: it holds the
+  firewall's lines until Splunk takes them.
+- `lab-session check` now also fails if the relay is not running, or if the Mac has no UDP socket on
+  192.168.64.1:5514 that belongs to it. It asks netstat, not `docker port`.
+- If Splunk has stopped while the relay holds lines (check's relay row says "waiting for Splunk"),
+  restart Splunk alone (`lab-session splunk-stop`, then `splunk-start`). Do not run `stop` first:
+  it stops the relay, and the lines in its memory are lost.
+- splunkd stops by itself after about 81 hours of uptime (limits). `lab-session stop` at the end of
+  each day keeps it far below that.
 
 Related folders:
 - [splunk/](../../splunk/): the compose file, the lab app, and the victim's forwarder app.
 - [fortigate/](../../fortigate/): the configuration as applied, including M2's.
 - [tools/lab-ca/](../../tools/lab-ca/): client certificates (`issue --client`, `--csr`).
+- [tools/lab-relay/](../../tools/lab-relay/): the firewall log relay (session 2).
 - [evidence/M2/](../../evidence/M2/): redacted transcripts.

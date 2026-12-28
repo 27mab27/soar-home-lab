@@ -57,10 +57,13 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
       - "127.0.0.1:8089:8089"
+      # 5515/tcp, loopback only: the FortiGate's syslog as passed on by tools/lab-relay (M2 session 2).
+      # The relay, a process on the Mac, owns 192.168.64.1:5514/udp. Docker no longer publishes that
+      # port: Docker Desktop loses the Mac side of a published UDP port when a sender's second datagram
+      # arrives before the container listens, which the FortiGate causes at every start (docs/m2/limits.md).
+      - "127.0.0.1:5515:5515/tcp"
       # the lab network address that UTM creates when a VM with Shared Network runs.
-      # 5514/udp: the FortiGate's own syslog (UDP from M2). 9997: m1-victim's forwarder (TLS, client
-      # certificate), M2.
-      - "192.168.64.1:5514:5514/udp"
+      # 9997: m1-victim's forwarder (TLS, client certificate), M2.
       - "192.168.64.1:9997:9997/tcp"
     volumes:
       - etc:/opt/splunk/etc

@@ -1,0 +1,18 @@
+== r2 at 20261223T205034Z
+check at Mac 20:50:35.41 UTC, tolerance 3 s
+  ok   FortiGate         -0.0 s   (HTTPS Date header, 1 s resolution; identity not verified, no secret sent)
+  ok   m1-attacker       +0.0 s   (guest agent, round trip 0.7 s)
+  ok   m1-victim         +0.0 s   (guest agent, round trip 0.2 s)
+  ok   Splunk            +0.0 s   (container clock (Docker Desktop VM), docker exec round trip 0.1 s)
+  ok   relay       pid 92027; UDP 192.168.64.1:5514 is its socket (netstat, lsof); from 192.168.64.4: accepted 32, forwarded 32, queued 0; dropped: other senders 1, queue full 0; state idle
+RESULT: pass
+check exit 0
+attacker: 10 denied SYNs to ports 32000-32009
+capture: 18 packets captured 211 packets received by filter 0 packets dropped by kernel
+relay counter changes: {'accepted': 18, 'forwarded_batches': 17, 'forwarded_lines': 18, 'received': 18}
+relay state idle queue 0 peak 30 last error "connection closed before sending: Splunk's input is not listening yet"
+capture vs Splunk: {'captured_datagrams': 18, 'captured_without_eventtime': 0, 'distinct_eventtimes': 18, 'found_in_splunk': 18, 'missing_in_splunk': 0, 'duplicates_in_splunk': 0, 'missing_examples': []}
+Splunk, the 10 denied SYNs: [{'ports': '10', 'lines': '14', 'action': 'deny'}]
+example event: {'time_utc': '2026-12-23 20:50:42', 'date': '2026-12-23', 'time': '20:50:42', 'index': 'lab_fortigate', 'host': 'fgt.lab.internal', 'source': 'tcp:5515', 'sourcetype': 'lab:fortigate', 'action': 'deny', 'policyid': '0', 'srcip': '10.77.10.10', 'dstip': '10.77.20.10', 'dstport': '32009', 'lag_s': '1.0', 'raw_start': '<189>date=2026-12-23 time=20:50:42 devna'}
+Splunk, source/sourcetype/host since the start: [{'source': 'tcp:5515', 'sourcetype': 'lab:fortigate', 'host': 'fgt.lab.internal', 'count': '20'}]
+== r2 done at 20261223T205219Z

@@ -17,12 +17,14 @@ victim's private key never left the victim.
 | Raw file | Why it is not here |
 |---|---|
 | curate-m2s1.py | The redaction script itself; it is not evidence |
+| curate-m2s2.py | The same, for session 2: it copies an explicit list of files |
+| s2-r2-capture-\*.pcap, s2-r3-capture-\*.pcap, s2-r4-capture-\*.pcap, s2-dryrun-capture.pcap | Packet captures of the firewall's syslog, the ground truth for R2-R4. Every datagram contains the firewall's hostname and `devid`, which are its serial. The transcripts give their counts |
 
 ## Replaced in the copies
 
 | Item | Label in the copies | Why | Count |
 |---|---|---|---|
-| The Mac's home folder in paths | `~/` | It contains the account name | 6 |
+| The Mac's home folder in paths | `~/` | It contains the account name | 6 in session 1, 4 in session 2 |
 
 Lab addresses (192.168.64.0/24, 10.77.0.0/16), Docker's addresses (192.168.65.1, 172.21.0.2),
 certificate serials and fingerprints, the machine ID in journal fields, and the FortiGate policy
@@ -51,3 +53,18 @@ shown on screen only) and `s1-uf-reconnect-*` (the forwarder's own log of the 18
 | s1-fgt-arrival-* | The first firewall lines in `lab_fortigate` |
 | s1-l1b-*, s1-l1c-*, s1-l1d-*, s1-l1e-* (scripts and transcripts, with follow-ups) | L1b to L1e |
 | s1-second-half-state-* | Everything in `lab_fortigate` in the first hour, including the forwarder's 30 s reconnect lines |
+
+## Session 2: the firewall log relay ([session2-relay/](session2-relay/))
+
+`s2lib.py` imports `s1lib.py` from session 1. The scripts that start with a `check` print its table.
+
+| File | What it shows |
+|---|---|
+| s2-prep-udp-forward.txt | Raw notes on Docker Desktop's UDP fault (limits): the symptom and the nine probe containers |
+| s2lib.py | Helpers: the relay's status file, the packet capture on bridge100 and its parser, the capture-against-Splunk comparison by `eventtime`, the denied SYNs from the attacker |
+| s2-switch-script.py, s2-switch.txt | The switch to the relay: relay start, Splunk stop, the three app files, Splunk start; `docker port`, the Mac's sockets, btool, check |
+| s2-relay-tests-script.py, s2-r1.txt to s2-r4.txt | R1 to R4 |
+| s2-port-check.py, s2-shuffle-ports-before.txt, s2-shuffle-rm.txt, s2-shuffle-ports-after.txt | The old Shuffle services: 33333-33340 on every interface before and after their removal. Only loopback and lab addresses are printed; the others are labelled by interface |
+| s2-recover-script.py, s2-recover.txt | After splunkd stopped by itself: Splunk restarted alone, the relay's 5,735 queued lines handed over, Splunk's count against the relay's. The script's note that no `Shutdown complete` line was expected is right; the line it found was an old one (acceptance) |
+| s2-recover-clock.txt | `lab-session recover`: m1-victim's clock set, then check |
+| s2-fd-leak-script.py, s2-fd-leak.txt | Why splunkd stopped: its log lines at the crash, and the resource-usage helper's open files in every run since 2026-12-16. pid 1837 appears twice because two runs got the same pid, so its rate is not meaningful |

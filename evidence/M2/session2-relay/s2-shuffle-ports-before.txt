@@ -1,0 +1,22 @@
+lo0        IPv4 127.0.0.1       open: 8
+lo0        IPv6 ::1             open: 8
+lo0        IPv6 link-local      open: 8
+en0        IPv6 link-local      open: 8
+en0        IPv6 address hidden  open: 8
+en0        IPv6 address hidden  open: 8
+en0        IPv6 address hidden  open: 8
+en0        IPv4 address hidden  open: 8
+en0        IPv6 address hidden  open: 8
+en0        IPv6 address hidden  open: 8
+awdl0      IPv6 link-local      timeout: 8
+llw0       IPv6 link-local      open: 8
+utun0      IPv6 link-local      timeout: 8
+utun1      IPv6 link-local      timeout: 8
+utun2      IPv6 link-local      timeout: 8
+utun3      IPv6 link-local      timeout: 8
+utun4      IPv6 link-local      timeout: 8
+utun5      IPv6 link-local      timeout: 8
+bridge100  IPv4 192.168.64.1    open: 8
+bridge100  IPv6 link-local      open: 8
+bridge100  IPv6 address hidden  open: 8
+listeners (lsof): com.docke *:33333 com.docke *:33334 com.docke *:33335 com.docke *:33336 com.docke *:33337 com.docke *:33338 com.docke *:33339 com.docke *:33340

@@ -301,6 +301,7 @@ The lab's logs flow into Splunk, each by a path whose limits are written down; t
 └── tools/
     ├── scrub_workflow.py    redacts secrets from exports; fails closed
     ├── lab-session/         M1: start, check (clocks), recover, stop
+    ├── lab-relay/           M2: the firewall's syslog relay (UDP on the lab address -> Splunk TCP on loopback)
     ├── lab-ca/              M1: lab certificate authority with name constraints; M2: client certificates
     ├── labtls.py, lab-pins  M1: pinned TLS, the only path for secret-bearing calls
     ├── lab-token            M1: FortiGate API token in the login Keychain

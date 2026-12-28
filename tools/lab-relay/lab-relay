@@ -1,0 +1,3 @@
+#!/bin/bash
+# M2 firewall log relay. See lab_relay.py and README.md in this folder. lab-session starts and stops it.
+exec python3 -I "$(cd "$(dirname "$0")" && pwd)/lab_relay.py" "$@"

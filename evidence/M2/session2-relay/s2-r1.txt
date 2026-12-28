@@ -1,0 +1,15 @@
+== r1 at 20261223T204952Z
+check at Mac 20:49:53.25 UTC, tolerance 3 s
+  ok   FortiGate         +0.1 s   (HTTPS Date header, 1 s resolution; identity not verified, no secret sent)
+  ok   m1-attacker       +0.3 s   (guest agent, round trip 0.2 s)
+  ok   m1-victim         -0.3 s   (guest agent, round trip 0.6 s)
+  ok   Splunk            +0.0 s   (container clock (Docker Desktop VM), docker exec round trip 0.1 s)
+  ok   relay       pid 92027; UDP 192.168.64.1:5514 is its socket (netstat, lsof); from 192.168.64.4: accepted 30, forwarded 30, queued 0; dropped: other senders 0, queue full 0; state idle
+RESULT: pass
+check exit 0
+sent 1 datagram from 192.168.64.1:63828 to 192.168.64.1:5514, marker m2-r1-1798058993
+relay counter changes: {'dropped_source': 1, 'received': 1}
+dropped_by_source[192.168.64.1]: 0 -> 1
+relay.log lines about it: ['dropping datagrams from 192.168.64.1: not an allowed sender (counted, not logged again)']
+Splunk, every index, events with the marker (after 35 s): 0
+== r1 done at 20261223T205028Z
