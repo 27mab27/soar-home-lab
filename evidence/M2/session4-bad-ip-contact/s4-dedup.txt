@@ -1,0 +1,230 @@
+====================================================================
+FOUND: lab_bad_ip_contact made in Splunk Web (search app); lab_ssh_bruteforce in the lab app
+====================================================================
+== saved searches at 2026-12-29T18:55:30Z: ['lab_bad_ip_contact', 'lab_ssh_bruteforce']
+
+#### lab_bad_ip_contact: REST entries (all apps, all owners): 1  (HTTP 200)
+[1] app=search owner=admin sharing=app id=/servicesNS/nobody/search/saved/searches/lab_bad_ip_contact
+    is_scheduled = True
+    disabled = False
+    cron_schedule = * * * * *
+    dispatch.earliest_time = -5m
+    dispatch.latest_time = now
+    alert.track = True
+    alert.digest_mode = False
+    alert.suppress = True
+    alert.suppress.fields = src,dest
+    alert.suppress.period = 60m
+    alert.severity = 4
+    alert_type = number of events
+    alert_comparator = greater than
+    alert_threshold = 0
+    next_scheduled_time = 2026-12-29 18:56:00 UTC
+on-disk .conf files with [lab_bad_ip_contact]: 1
+  /opt/splunk/etc/apps/search/local/savedsearches.conf
+  ---- stanza as written ----
+  | [lab_bad_ip_contact]
+  | action.ssg_mobile_alert.passSystemAuth = 1
+  | action.webhook.enable_allowlist = 0
+  | alert.digest_mode = 0
+  | alert.severity = 4
+  | alert.suppress = 1
+  | alert.suppress.fields = src,dest
+  | alert.suppress.period = 60m
+  | alert.track = 1
+  | counttype = number of events
+  | cron_schedule = * * * * *
+  | dispatch.earliest_time = -5m
+  | dispatch.latest_time = now
+  | display.events.fields = ["host","source","sourcetype","action"]
+  | display.general.type = statistics
+  | display.page.search.tab = statistics
+  | enableSched = 1
+  | quantity = 0
+  | relation = greater than
+  | request.ui_dispatch_app = search
+  | request.ui_dispatch_view = search
+  | search = index=lab_fortigate subtype=forward\
+  | | lookup lab_bad_ips ip AS dstip OUTPUT note list_source\
+  | | where isnotnull(note)\
+  | | stats count AS events values(dstport) AS ports values(note) AS threat_note values(list_source) AS list_source earliest(_time) AS first_seen latest(_time) AS last_seen BY srcip dstip\
+  | | rename srcip AS src dstip AS dest\
+  | | eval rule_name="lab_bad_ip_contact", urgency="high"\
+  | | eval event_id=md5(src."|".dest."|".first_seen)\
+  | | convert ctime(first_seen) ctime(last_seen)
+
+#### lab_ssh_bruteforce: REST entries (all apps, all owners): 1  (HTTP 200)
+[1] app=lab_m1 owner=nobody sharing=global id=/servicesNS/nobody/lab_m1/saved/searches/lab_ssh_bruteforce
+    is_scheduled = True
+    disabled = False
+    cron_schedule = * * * * *
+    dispatch.earliest_time = -5m
+    dispatch.latest_time = now
+    alert.track = True
+    alert.digest_mode = False
+    alert.suppress = True
+    alert.suppress.fields = src
+    alert.suppress.period = 10m
+    alert.severity = 3
+    alert_type = number of events
+    alert_comparator = greater than
+    alert_threshold = 0
+    next_scheduled_time = 2026-12-29 18:56:00 UTC
+on-disk .conf files with [lab_ssh_bruteforce]: 1
+  /opt/splunk/etc/apps/lab_m1/default/savedsearches.conf
+  ---- stanza as written ----
+  | [lab_ssh_bruteforce]
+  | description = Detects 5 or more failed SSH passwords from the same source within 5 minutes.
+  | search = index=lab_victim sourcetype="lab:victim:sshd" "Failed password"\
+  | | rex field=_raw "^Failed password for (?:invalid user )?(?<user>.*) from (?<src>\S+) port (?<src_port>\d+) ssh2\s*$"\
+  | | stats count AS failures dc(user) AS users earliest(_time) AS first_seen latest(_time) AS last_seen by src\
+  | | where failures>=5\
+  | | eval event_id=md5(src."|".first_seen)\
+  | | convert ctime(first_seen) ctime(last_seen)
+  | enableSched = 1
+  | cron_schedule = * * * * *
+  | dispatch.earliest_time = -5m
+  | dispatch.latest_time = now
+  | counttype = number of events
+  | relation = greater than
+  | quantity = 0
+  | alert.track = 1
+  | # Set explicitly, not left to the default. 3 = warn (Splunk Web: Medium). Failed passwords are attempts,
+  | # not a compromise; it is also the value the alert was first tested with (the default then).
+  | alert.severity = 3
+  | alert.digest_mode = 0
+  | alert.suppress = 1
+  | alert.suppress.fields = src
+  | alert.suppress.period = 10m
+
+====================================================================
+DELETE the Splunk Web copy of lab_bad_ip_contact via REST (after capturing it into the lab app)
+====================================================================
+2026-12-29T18:56:14.587798Z DELETE /servicesNS/nobody/search/saved/searches/lab_bad_ip_contact -> HTTP 200
+
+The removed stanza (kept for the record), and its search-app metadata:
+--------------------------------------------------------------------
+[lab_bad_ip_contact]
+action.ssg_mobile_alert.passSystemAuth = 1
+action.webhook.enable_allowlist = 0
+alert.digest_mode = 0
+alert.severity = 4
+alert.suppress = 1
+alert.suppress.fields = src,dest
+alert.suppress.period = 60m
+alert.track = 1
+counttype = number of events
+cron_schedule = * * * * *
+dispatch.earliest_time = -5m
+dispatch.latest_time = now
+display.events.fields = ["host","source","sourcetype","action"]
+display.general.type = statistics
+display.page.search.tab = statistics
+enableSched = 1
+quantity = 0
+relation = greater than
+request.ui_dispatch_app = search
+request.ui_dispatch_view = search
+search = index=lab_fortigate subtype=forward\
+| lookup lab_bad_ips ip AS dstip OUTPUT note list_source\
+| where isnotnull(note)\
+| stats count AS events values(dstport) AS ports values(note) AS threat_note values(list_source) AS list_source earliest(_time) AS first_seen latest(_time) AS last_seen BY srcip dstip\
+| rename srcip AS src dstip AS dest\
+| eval rule_name="lab_bad_ip_contact", urgency="high"\
+| eval event_id=md5(src."|".dest."|".first_seen)\
+| convert ctime(first_seen) ctime(last_seen)
+# --- search/metadata/local.meta
+[savedsearches/lab_bad_ip_contact]
+owner = admin
+version = 10.0.13
+modtime = 1798562540.014577000
+
+====================================================================
+BEFORE THE RECREATE (Splunk restarted with the captured file): one definition of each
+====================================================================
+== saved searches at 2026-12-29T18:57:59Z: ['lab_bad_ip_contact', 'lab_ssh_bruteforce']
+
+#### lab_bad_ip_contact: REST entries (all apps, all owners): 1  (HTTP 200)
+[1] app=lab_m1 owner=nobody sharing=global id=/servicesNS/nobody/lab_m1/saved/searches/lab_bad_ip_contact
+    is_scheduled = True
+    disabled = False
+    cron_schedule = * * * * *
+    dispatch.earliest_time = -5m
+    dispatch.latest_time = now
+    alert.track = True
+    alert.digest_mode = False
+    alert.suppress = True
+    alert.suppress.fields = src,dest
+    alert.suppress.period = 60m
+    alert.severity = 4
+    alert_type = number of events
+    alert_comparator = greater than
+    alert_threshold = 0
+    next_scheduled_time = 2026-12-29 18:58:00 UTC
+on-disk .conf files with [lab_bad_ip_contact]: 1
+  /opt/splunk/etc/apps/lab_m1/default/savedsearches.conf
+
+#### lab_ssh_bruteforce: REST entries (all apps, all owners): 1  (HTTP 200)
+[1] app=lab_m1 owner=nobody sharing=global id=/servicesNS/nobody/lab_m1/saved/searches/lab_ssh_bruteforce
+    is_scheduled = True
+    disabled = False
+    cron_schedule = * * * * *
+    dispatch.earliest_time = -5m
+    dispatch.latest_time = now
+    alert.track = True
+    alert.digest_mode = False
+    alert.suppress = True
+    alert.suppress.fields = src
+    alert.suppress.period = 10m
+    alert.severity = 3
+    alert_type = number of events
+    alert_comparator = greater than
+    alert_threshold = 0
+    next_scheduled_time = 2026-12-29 18:58:00 UTC
+on-disk .conf files with [lab_ssh_bruteforce]: 1
+  /opt/splunk/etc/apps/lab_m1/default/savedsearches.conf
+
+====================================================================
+AFTER THE CONTAINER RECREATE (new container id, s4-recreate.txt): one definition of each
+====================================================================
+== saved searches at 2026-12-29T18:59:47Z: ['lab_bad_ip_contact', 'lab_ssh_bruteforce']
+
+#### lab_bad_ip_contact: REST entries (all apps, all owners): 1  (HTTP 200)
+[1] app=lab_m1 owner=nobody sharing=global id=/servicesNS/nobody/lab_m1/saved/searches/lab_bad_ip_contact
+    is_scheduled = True
+    disabled = False
+    cron_schedule = * * * * *
+    dispatch.earliest_time = -5m
+    dispatch.latest_time = now
+    alert.track = True
+    alert.digest_mode = False
+    alert.suppress = True
+    alert.suppress.fields = src,dest
+    alert.suppress.period = 60m
+    alert.severity = 4
+    alert_type = number of events
+    alert_comparator = greater than
+    alert_threshold = 0
+    next_scheduled_time = 2026-12-29 19:00:00 UTC
+on-disk .conf files with [lab_bad_ip_contact]: 1
+  /opt/splunk/etc/apps/lab_m1/default/savedsearches.conf
+
+#### lab_ssh_bruteforce: REST entries (all apps, all owners): 1  (HTTP 200)
+[1] app=lab_m1 owner=nobody sharing=global id=/servicesNS/nobody/lab_m1/saved/searches/lab_ssh_bruteforce
+    is_scheduled = True
+    disabled = False
+    cron_schedule = * * * * *
+    dispatch.earliest_time = -5m
+    dispatch.latest_time = now
+    alert.track = True
+    alert.digest_mode = False
+    alert.suppress = True
+    alert.suppress.fields = src
+    alert.suppress.period = 10m
+    alert.severity = 3
+    alert_type = number of events
+    alert_comparator = greater than
+    alert_threshold = 0
+    next_scheduled_time = 2026-12-29 19:00:00 UTC
+on-disk .conf files with [lab_ssh_bruteforce]: 1
+  /opt/splunk/etc/apps/lab_m1/default/savedsearches.conf

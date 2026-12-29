@@ -1,0 +1,33 @@
+== s4 restart 1 (load both detections) at 2026-12-29T18:56:14Z
+splunk-stop: m1-splunk exited unhealthy after 17 s; splunkd.log: "Shutdown complete in 8.256 seconds" (container exit code 143; 143 is the image's normal code after a stop signal)
+== files placed (Splunk stopped):
+5c8962a64d7378752170d63e7ad41983ca0bff59dd173033a42511c9481849ac  splunk/apps/lab_m1/default/savedsearches.conf
+385ad2250e1cbfc1c530b8d96537780248f3faf19cf359aef0a0d24bc95f042e  splunk/apps/lab_m1/default/app.conf
+splunk-start: 192.168.64.1 is on bridge100; docker compose up -d (~/Learning SOAR with hands-on labs/soar-home-lab/splunk/compose.yml)
+splunk-start:   Container m1-splunk-prep Starting 
+splunk-start:    Container m1-splunk-prep Started 
+splunk-start:    Container m1-splunk-prep Waiting 
+splunk-start:    Container m1-splunk-prep Exited 
+splunk-start:    Container m1-splunk Starting 
+splunk-start:    Container m1-splunk Started
+splunk-start: m1-splunk running starting (+1 s)
+splunk-start: m1-splunk running healthy (+71 s)
+
+== s4 recreate at 2026-12-29T18:58:12Z
+old container id aa20fe10d46b069b55f164f10afa0710aaf6d415 created 2026-12-29T15:35:18.265667501Z
+splunk-stop: m1-splunk exited unhealthy after 13 s; splunkd.log: "Shutdown complete in 4.235 seconds" (container exit code 143; 143 is the image's normal code after a stop signal)
+Going to remove m1-splunk
+ Container m1-splunk Removing 
+ Container m1-splunk Removed 
+splunk-start: 192.168.64.1 is on bridge100; docker compose up -d (~/Learning SOAR with hands-on labs/soar-home-lab/splunk/compose.yml)
+splunk-start:   Container m1-splunk Creating 
+splunk-start:    Container m1-splunk Created 
+splunk-start:    Container m1-splunk-prep Starting 
+splunk-start:    Container m1-splunk-prep Started 
+splunk-start:    Container m1-splunk-prep Waiting 
+splunk-start:    Container m1-splunk-prep Exited 
+splunk-start:    Container m1-splunk Starting 
+splunk-start:    Container m1-splunk Started
+splunk-start: m1-splunk running starting (+1 s)
+splunk-start: m1-splunk running healthy (+81 s)
+new container id 9e3bbbee6e5f3c52982434b00f2aa14b285e5f9c created 2026-12-29T18:58:26.686248921Z

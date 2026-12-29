@@ -29,8 +29,9 @@ spread thinly across many sources (see Limitations).
 ```spl
 index=lab_victim sourcetype="lab:victim:sshd" "Failed password"
 | rex field=_raw "^Failed password for (?:invalid user )?(?<user>.*) from (?<src>\S+) port (?<src_port>\d+) ssh2\s*$"
-| stats count AS failures dc(user) AS users earliest(_time) AS first_seen latest(_time) AS last_seen by src
+| stats count AS failures dc(user) AS users values(host) AS dest earliest(_time) AS first_seen latest(_time) AS last_seen by src
 | where failures>=5
+| eval rule_name="lab_ssh_bruteforce", urgency="medium"
 | eval event_id=md5(src."|".first_seen)
 | convert ctime(first_seen) ctime(last_seen)
 ```
@@ -45,6 +46,10 @@ index=lab_victim sourcetype="lab:victim:sshd" "Failed password"
 - **Threshold.** `failures>=5`.
 - **`event_id`.** `md5(src|first_seen)` is stable for a burst while its first failure stays in the window,
   so the repeated scheduled runs over that window reconcile to one alert.
+- **Shared fields (session 4).** Both lab detections carry `rule_name`, `urgency`, `src`, `dest` and
+  `event_id` (see [`bad_ip_contact.md`](bad_ip_contact.md)). Here `urgency=medium` and `dest` is the host that
+  logged the failures (`values(host)`, so the grouping by `src` is unchanged). The `event_id` formula did
+  not change.
 
 ## Schedule and throttle
 
@@ -73,9 +78,12 @@ the attacker to the victim only (target hardcoded). See its README.
 
 ## Validation
 
-- **Tool tests T1–T4** and **alert tests D1, D4** in [`../../docs/m2/acceptance.md`](../../docs/m2/acceptance.md).
-- Evidence in [`../../evidence/M2/session3b-ssh-brute-force/`](../../evidence/M2/session3b-ssh-brute-force/)
-  (session 3) and `session3b-*` (this follow-up).
+- **Tool tests T1–T4**, **alert tests D1, D4**, and **SF1** (the shared fields, session 4) in
+  [`../../docs/m2/acceptance.md`](../../docs/m2/acceptance.md).
+- Evidence in [`../../evidence/M2/session3-ssh-brute-force/`](../../evidence/M2/session3-ssh-brute-force/)
+  (session 3), [`../../evidence/M2/session3b-ssh-brute-force/`](../../evidence/M2/session3b-ssh-brute-force/)
+  (the 3b follow-up) and [`../../evidence/M2/session4-bad-ip-contact/`](../../evidence/M2/session4-bad-ip-contact/)
+  (SF1).
 
 ## Limitations
 
@@ -87,7 +95,7 @@ Full list in [`../../docs/m2/limits.md`](../../docs/m2/limits.md). The ones that
 - Attempts that **send no password** (key-only, `BatchMode`, scans) are invisible — they log no
   `Failed password`.
 - The detection **trusts sshd's `src`**; the only place the target is constrained to the victim is the
-  attack tool. A response that acts on `src` must validate it where it acts (M4+).
+  attack tool. A response that acts on `src` must validate it where it acts (M3).
 - The alert is a **global search run by the scheduler** (`nobody`), not a least-privilege service account.
 - **Latency can approach a minute**: the search runs once a minute, so it fires at the first minute
   boundary after the 5th failure enters the window. It does **not** wait for the burst to finish — if a
@@ -95,7 +103,7 @@ Full list in [`../../docs/m2/limits.md`](../../docs/m2/limits.md). The ones that
 
 ## Response
 
-None yet. Acting on an alert (e.g. blocking `src` at the firewall) is a later milestone (M4+, the SOAR).
+None yet. Acting on an alert (e.g. blocking `src` at the firewall) is M3, the SOAR (docs/m1/decisions.md: "The SOAR's job in M3 is blocking addresses").
 
 ---
 

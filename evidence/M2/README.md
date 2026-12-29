@@ -20,6 +20,8 @@ victim's private key never left the victim.
 | curate-m2s2.py | The same, for session 2: it copies an explicit list of files |
 | curate-m2s3.py | The same, for session 3 |
 | curate-m2s3b.py | The same, for session 3b |
+| curate-m2s4.py | The same, for session 4 |
+| s4-dupes-before\*.txt, s4-dupes-after-recreate.txt, s4-delete.txt, s4-webcopy-removed.conf | Folded into the curated `s4-dedup.txt` |
 | s3b-dupes-before.txt, s3b-dupes-after-\*.txt, s3b-delete.txt, s3b-webcopy-removed.conf, s3b-history-0-before.txt, s3b-bursts.json | Intermediate files folded into the curated `s3b-dedup.txt`, `s3b-history-28dec.txt` and `s3b-bursts.txt` (the `.json` is the machine-readable twin of the bursts transcript) |
 | s2-r2-capture-\*.pcap, s2-r3-capture-\*.pcap, s2-r4-capture-\*.pcap, s2-dryrun-capture.pcap | Packet captures of the firewall's syslog, the ground truth for R2-R4. Every datagram contains the firewall's hostname and `devid`, which are its serial. The transcripts give their counts |
 
@@ -27,7 +29,7 @@ victim's private key never left the victim.
 
 | Item | Label in the copies | Why | Count |
 |---|---|---|---|
-| The Mac's home folder in paths | `~/` | It contains the account name | 6 in session 1, 4 in session 2, 0 in session 3, 1 in session 3b |
+| The Mac's home folder in paths | `~/` | It contains the account name | 6 in session 1, 4 in session 2, 0 in session 3, 1 in session 3b, 0 in session 4 (its two Splunk start transcripts, s4-lookup-load.txt and s4-recreate.txt, were written with `~/` already in place) |
 
 Lab addresses (192.168.64.0/24, 10.77.0.0/16), Docker's addresses (192.168.65.1, 172.21.0.2),
 certificate serials and fingerprints, the machine ID in journal fields, and the FortiGate policy
@@ -100,3 +102,20 @@ failed logins against the victim only.
 | s3b-history-script.py, s3b-history-bursts.txt | The same three bursts from Splunk's history: 3 Triggered Alerts, 3 `_audit` fired, and `scheduler.log` 3 fired / 8 suppressed — one alert per burst, the rest suppressed by the per-`src` rule |
 | s3b-history-28dec.txt | The 28 December fired alerts Splunk still retains (corroborates the D1/D4 row: `event_id` `7abe1487…`) |
 | s3b-newline-script.py, s3b-newline.txt | Item 6: a login whose username carries a newline + a forged `Failed password … from 6.6.6.6 …` line is refused by the OpenSSH client; nothing reaches the victim, `6.6.6.6` never appears |
+
+## Session 4: known-bad address contact and the shared format ([session4-bad-ip-contact/](session4-bad-ip-contact/))
+
+The scripts use the `s1lib.py` helpers (Splunk REST on 127.0.0.1:8089). The alert tests are real connection
+attempts from m1-victim to two documentation-range addresses (RFC 5737), dropped by the firewall; the SSH
+burst is real failed logins against the victim only. Alerts are counted from Splunk's own history.
+
+| File | What it shows |
+|---|---|
+| s4-lookup-load.txt | Splunk stopped, the lookup file and its definition placed, Splunk started |
+| s4-lookup-check-script.py, s4-lookup-check.txt | LK1, LK2: the lookup from the Search app (REST, `btool`, `inputlookup` 2 rows) and exact matching (`makeresults` only) |
+| s4-alert-tests-script.py, s4-alert-tests.txt | The alert tests A1-A3 from m1-victim, with the victim's UTC times (D2 was verified by the user in Splunk) |
+| s4-history-script.py, s4-scheduler-bad-ip.txt | D2 from Splunk's history: one Triggered Alert with all shared fields; `scheduler.log` fired 1, suppressed 6 |
+| s4-dupes-script.py, s4-dedup.txt | C1: the Splunk Web copy found and its stanza, the REST delete, then one definition of each detection before and after the recreate |
+| s4-recreate.txt | The restart that loaded the captured detections, then the container recreate (old and new container id) |
+| s4-action-check-script.py, s4-action-check.txt | C1: the loaded `lab_bad_ip_contact` run by hand over A1-A3: one row, `actions=deny`, the alert's `event_id`; the lookup after the recreate |
+| s4-ssh-burst-script.py, s4-ssh-burst.txt | SF1: one SSH burst of 8 after the shared fields were added: one alert carrying all five, `event_id` formula unchanged |

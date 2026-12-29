@@ -1,0 +1,44 @@
+== one SSH burst for lab_ssh_bruteforce at 2026-12-29T19:00:37.138Z
+check at Mac 19:00:38.14 UTC, tolerance 3 s
+  ok   FortiGate         +0.3 s   (HTTPS Date header, 1 s resolution; identity not verified, no secret sent)
+  ok   m1-attacker       +0.5 s   (guest agent, round trip 0.2 s)
+  ok   m1-victim         -0.2 s   (guest agent, round trip 0.7 s)
+  ok   Splunk            +0.0 s   (container clock (Docker Desktop VM), docker exec round trip 0.1 s)
+  ok   relay       pid 92027; UDP 192.168.64.1:5514 is its socket (netstat, lsof); from 192.168.64.4: accepted 27243, forwarded 27243, queued 0; dropped: other senders 1, queue full 0; state idle
+RESULT: pass
+lab-attack ssh-fail: 8 failed SSH login(s) from m1-attacker to the victim 10.77.20.10:22
+  user (not a real account unless you named one): 's4x5f2d9a12'
+  interval between attempts: 1 s   wrong password: random
+  target: the lab victim only; this tool has no option to target anything else
+
+lab-session check (must pass before any attempt):
+check exit 0
+
+running on m1-attacker (launched 4925) ...
+
+== result
+start 2026-12-29T19:00:39.195503Z   end 2026-12-29T19:01:10.778507Z   (attacker clock, UTC)
+attempts 8   user 's4x5f2d9a12'
+source ports used (8): 37478, 37492, 37502, 42664, 42680, 47246, 47844, 47854
+ssh exit non-zero (authentication rejected, as expected): 8 of 8
+ssh messages: s4x5f2d9a12@10.77.20.10: Permission denied (publickey,password).
+
+The failed logins land in Splunk's lab_victim (sshd 'Failed password'). Validate the detection there.
+
+-- new Triggered Alerts for lab_ssh_bruteforce: 1 (expected 1)
+trigger_time 2026-12-29T19:01:00.000Z  app lab_m1  severity 3  rows 1
+  result: src=10.77.10.10  failures=5  users=1  dest=victim  first_seen=12/29/2026 19:00:41.057078  last_seen=12/29/2026 19:00:56.031503  event_id=97afd24da2af683ac9c91ec08d7f869e  rule_name=lab_ssh_bruteforce  urgency=medium
+  shared fields present: ['rule_name', 'urgency', 'src', 'dest', 'event_id']  missing: []
+  recomputed md5(src|first_seen) = 97afd24da2af683ac9c91ec08d7f869e  matches event_id: True
+
+-- waiting until the burst has left the 5-minute window, then Splunk's history
+_audit alert_fired since the burst: 1
+  2026-12-29T19:01:00.701Z  app lab_m1  severity 3
+scheduler.log runs since the burst: 7; fired 1; suppressed 4; users ['nobody']
+  scheduled 2026-12-29T19:01:00.000Z  results 1  fired 1  suppressed 0
+  scheduled 2026-12-29T19:02:00.000Z  results 1  fired 0  suppressed 1
+  scheduled 2026-12-29T19:03:00.000Z  results 1  fired 0  suppressed 1
+  scheduled 2026-12-29T19:04:00.000Z  results 1  fired 0  suppressed 1
+  scheduled 2026-12-29T19:05:00.000Z  results 1  fired 0  suppressed 1
+
+== done 2026-12-29T19:07:08.529Z

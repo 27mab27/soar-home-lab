@@ -1,0 +1,30 @@
+== lab_bad_ips checks at 2026-12-29T16:23:19Z
+
+-- 1. REST from the Search app's context
+GET /servicesNS/nobody/search/data/transforms/lookups/lab_bad_ips: HTTP 200
+   app=lab_m1 owner=nobody sharing=global perms.read=['*']
+   filename = 'lab_bad_ips.csv'
+   fields_list = 'ip,list_source,note'
+   type = 'file'
+GET /servicesNS/nobody/search/data/lookup-table-files/lab_bad_ips.csv: HTTP 200
+   app=lab_m1 owner=nobody sharing=global perms.read=['*']
+   file = $SPLUNK_HOME/etc/apps/lab_m1/lookups/lab_bad_ips.csv
+all apps, lookups named *bad_ip*: [('lab_bad_ips', 'lab_m1')]
+all apps, lookup-table-files named *bad_ip*: [('lab_bad_ips.csv', 'lab_m1')]
+
+-- 2. btool transforms list lab_bad_ips --debug
+  $SPLUNK_HOME/etc/apps/lab_m1/default/transforms.conf [lab_bad_ips]
+  $SPLUNK_HOME/etc/apps/lab_m1/default/transforms.conf filename = lab_bad_ips.csv
+
+-- 3. | inputlookup lab_bad_ips  (Search app)
+rows: 2
+  ip=198.51.100.23  list_source=lab-test  note=simulated command-and-control address
+  ip=203.0.113.66  list_source=lab-test  note=simulated malware download host
+
+-- 4. exact match (makeresults only, nothing sent anywhere)
+  ip="198.51.100.23"  matched=yes  note=simulated command-and-control address
+  ip="203.0.113.66"  matched=yes  note=simulated malware download host
+  ip="198.51.100.2"  matched=no  note=
+  ip="198.51.100.230"  matched=no  note=
+  ip=" 198.51.100.23"  matched=no  note=
+  ip="203.0.113.6"  matched=no  note=
