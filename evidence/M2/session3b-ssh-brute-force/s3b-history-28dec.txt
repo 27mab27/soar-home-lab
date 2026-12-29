@@ -1,0 +1,26 @@
+== alert history for lab_ssh_bruteforce, window -36h .. now, at 2026-12-29T15:28:48.942Z
+
+-- 1. Triggered Alerts (REST /servicesNS/-/-/alerts/fired_alerts/-)
+HTTP 200; entries for lab_ssh_bruteforce (all retained): 2
+  trigger_time 2026-12-28T19:46:00.000Z  app search  owner admin  severity 3  sid scheduler__admin__search__RMD54ac2a6e6d75caab5_at_1798487160_83
+      result: src=10.77.10.10 failures=8 users=1 first_seen=12/28/2026 19:45:24.427173 last_seen=12/28/2026 19:45:51.263540 event_id=7abe14874d01705f3189e2353fadc6fb
+  trigger_time 2026-12-28T20:23:00.000Z  app search  owner admin  severity 3  sid scheduler__admin__search__RMD54ac2a6e6d75caab5_at_1798489380_121
+      result: src=10.77.10.10 failures=10 users=3 first_seen=12/28/2026 20:21:32.789798 last_seen=12/28/2026 20:22:26.724457 event_id=6a595825fdbdeceb7c45e9ab1e9f90da
+
+-- 2. _audit action=alert_fired
+rows: 2
+  _time 2026-12-28T19:46:00.343Z  trigger_time 2026-12-28T19:46:00.000Z  app search  user nobody  severity 3  sid scheduler__admin__search__RMD54ac2a6e6d75caab5_at_1798487160_83
+  _time 2026-12-28T20:23:00.517Z  trigger_time 2026-12-28T20:23:00.000Z  app search  user nobody  severity 3  sid scheduler__admin__search__RMD54ac2a6e6d75caab5_at_1798489380_121
+
+-- 3. _internal scheduler.log runs (fired or with results)
+scheduled runs in window: 1262; fired: 2; suppressed: 8; apps: ['search']; users: ['admin']
+  scheduled 2026-12-28T19:46:00.000Z  dispatched 2026-12-28T19:46:00.000Z  run_time 0.093 s  logged 2026-12-28T19:46:00.342Z  app search  user admin  status success  results 1  fired 1  suppressed 0
+  scheduled 2026-12-28T19:47:00.000Z  dispatched 2026-12-28T19:47:00.000Z  run_time 0.049 s  logged 2026-12-28T19:47:00.278Z  app search  user admin  status success  results 1  fired 0  suppressed 1
+  scheduled 2026-12-28T19:48:00.000Z  dispatched 2026-12-28T19:48:00.000Z  run_time 0.045 s  logged 2026-12-28T19:48:00.273Z  app search  user admin  status success  results 1  fired 0  suppressed 1
+  scheduled 2026-12-28T19:49:00.000Z  dispatched 2026-12-28T19:49:00.000Z  run_time 0.047 s  logged 2026-12-28T19:49:00.293Z  app search  user admin  status success  results 1  fired 0  suppressed 1
+  scheduled 2026-12-28T19:50:00.000Z  dispatched 2026-12-28T19:50:00.000Z  run_time 0.043 s  logged 2026-12-28T19:50:00.292Z  app search  user admin  status success  results 1  fired 0  suppressed 1
+  scheduled 2026-12-28T20:23:00.000Z  dispatched 2026-12-28T20:23:00.000Z  run_time 0.055 s  logged 2026-12-28T20:23:00.516Z  app search  user admin  status success  results 1  fired 1  suppressed 0
+  scheduled 2026-12-28T20:24:00.000Z  dispatched 2026-12-28T20:24:00.000Z  run_time 0.059 s  logged 2026-12-28T20:24:00.532Z  app search  user admin  status success  results 1  fired 0  suppressed 1
+  scheduled 2026-12-28T20:25:00.000Z  dispatched 2026-12-28T20:25:00.000Z  run_time 0.061 s  logged 2026-12-28T20:25:00.553Z  app search  user admin  status success  results 1  fired 0  suppressed 1
+  scheduled 2026-12-28T20:26:00.000Z  dispatched 2026-12-28T20:26:00.000Z  run_time 0.064 s  logged 2026-12-28T20:26:00.576Z  app search  user admin  status success  results 1  fired 0  suppressed 1
+  scheduled 2026-12-28T20:27:00.000Z  dispatched 2026-12-28T20:27:00.000Z  run_time 0.070 s  logged 2026-12-28T20:27:00.611Z  app search  user admin  status success  results 1  fired 0  suppressed 1

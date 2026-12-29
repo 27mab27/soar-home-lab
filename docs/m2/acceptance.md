@@ -85,3 +85,48 @@ restart also showed that `splunk-stop` had judged a stop by an old splunkd.log l
 "Shutdown complete" although splunkd had died a day and a half earlier. It now reads the log as the
 splunk user (splunk/README.md). Evidence: session2-relay/s2-recover.txt, s2-recover-clock.txt,
 s2-fd-leak.txt.
+
+## Session 3: SSH brute-force detection
+
+The attack telemetry tool `tools/lab-attack` makes real failed SSH logins from the attacker to the
+victim (10.77.20.10, and nothing else), to drive the detection `lab_ssh_bruteforce`
+(splunk/apps/lab_m1/default/savedsearches.conf). The tool runs `lab-session check` first and changes
+nothing on Splunk, the firewall or the victim. The detection built in Splunk Web was captured into the
+lab app unchanged. Evidence: session3-ssh-brute-force/. Tool tests re-run 2026-12-28; the alert tests
+and the dedup/severity follow-up are session 3b (2026-12-29), evidence `session3b-*`.
+
+### Tool tests (T1–T4): the attack tool
+
+These check `tools/lab-attack` itself — scope and the telemetry it produces. (Renamed from D1–D4; the
+D-labels now belong to the detection plan's alert tests below.)
+
+| Test | Passes when | Status | Evidence |
+|---|---|---|---|
+| T1 | The tool targets only the victim | PASS. The CLI has no target option. Run directly with a forged target (192.0.2.1, TEST-NET), the driver refused — `{"error": "refusing target '192.0.2.1': this tool only targets the lab victim 10.77.20.10"}`, exit 2, no connection made. | s3-d1d2d3.txt |
+| T2 | One failed login (default, non-existent user) gives one `Failed password` in `lab_victim` | PASS. User `nouser-0d6daf8d`, one attempt from source port 32774. Three sshd lines (`Invalid user`, `Failed password`, `Connection closed`); one `Failed password` event in `lab_victim`, searchable on the first search. | s3-d1d2d3.txt |
+| T3 | A username that forges `from … port … ssh2` is logged verbatim, and the detection's rex still reads the real source | PASS. User `evil from 1.1.1.1 port 22 ssh2`, source port 45478. sshd logged `Failed password for invalid user evil from 1.1.1.1 port 22 ssh2 from 10.77.10.10 port 45478 ssh2`. The detection's anchored rex returned `src=10.77.10.10`, `src_port=45478`, `user=evil from 1.1.1.1 port 22 ssh2`: the forged `1.1.1.1 port 22` stayed inside `user`. | s3-d1d2d3.txt |
+| T4 | A burst crosses the threshold and the detection returns one row for the source | PASS. 8 attempts (one source, one user `nouser-bca93b58`, source ports 36144-49096) over ~29 s. The detection's own SPL over the last 5 minutes returned one row: `src=10.77.10.10`, `failures=10`, `users=3`, with an `event_id`. The 10 and 3 are correct — the per-source 5-minute window also held T2 and T3 (8 + 1 + 1 failures, three usernames, all from 10.77.10.10); the burst user alone was 8. The same SPL over a 5-minute window before the burst returned 0 rows. | s3-d4.txt, s3-d4-isolation.txt |
+
+On T4's `failures`=10: yes, it is 8 for the burst alone — the detection aggregates by source over 5
+minutes, so adjacent single attempts from the same source add to it. The clean per-burst count (8, one
+user) is shown by the isolated bursts in D1/D4 below, each >12 minutes from the next.
+
+### Alert tests (D1, D4): the scheduled alert
+
+These are the detection plan's own tests — not the tool, but what the scheduled alert does: it fires
+once per burst, reconciles to a stable `event_id`, and the latency is bounded. The alert runs every
+minute over a 5-minute window and suppresses by `src` for 10 minutes (savedsearches.conf). Counts are
+from Splunk's own alert history (Triggered Alerts REST, cross-checked against `_audit action=alert_fired`
+and `scheduler.log`). **Test definitions drafted by Claude Code from the results — for reviewer
+confirmation.**
+
+| Test | Passes when | Status | Evidence |
+|---|---|---|---|
+| D1 | One burst of ≥5 from a source raises exactly one triggered alert (the 10-minute per-`src` suppression stops the repeated scheduled runs that still see the burst from re-firing) | PASS. Three bursts (2026-12-29), each 8 attempts from 10.77.10.10, >12 min apart, ending at different seconds (:10, :33, :54). Splunk's own Triggered Alerts and `_audit action=alert_fired` each show **exactly one** fired alert per burst — `trigger_time` 15:41:00, 15:54:00, 16:06:00Z, distinct `event_id`s `866284…`, `c9fd41…`, `e0667f…`. `scheduler.log` over the window: **3 fired, 8 suppressed** — each burst fired once, then the following minute-runs that still saw it in the 5-minute window were suppressed by the per-`src` rule. | session3b-bursts.txt, session3b-history-bursts.txt |
+| D4 | The fired alert reconciles to a stable `event_id` (`md5(src\|first_seen)`, identical in the alert and in manual SPL re-runs) and fires within about one scheduler minute of the burst | PASS. Each fired alert carried an `event_id`, stable across the burst's window (the suppressed re-runs reconcile to the same id). On 28 Dec the user confirmed it was identical in the alert and in two manual SPL runs (`7abe1487…`). Latency from the 5th failure: **3.9 s, 40.1 s, 17.3 s** — bounded by the once-a-minute schedule (fires at the first minute boundary after the 5th failure enters the window). It fires on the 5th-in-window, not at burst end, so latency from the burst end ranged **−9.5 to +26.5 s**: burst 1 fired mid-burst (`failures`=5 at fire time), bursts 2–3 with the full 8 in the window. | session3b-bursts.txt |
+
+28 December (the user's verification, as reported by the reviewer): one alert, 7.6 s after the burst;
+`event_id` `7abe1487…` identical in the alert and in two manual runs of the SPL. Splunk's retained
+history confirms that fired alert — `trigger_time` 2026-12-28T19:46:00Z, `event_id`
+`7abe14874d01705f3189e2353fadc6fb`, `failures`=8, `users`=1 — and a second, separate burst at
+20:23:00Z that also fired exactly once (`event_id` `6a595825…`, `failures`=10).

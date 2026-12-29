@@ -1,0 +1,30 @@
+== alert history for lab_ssh_bruteforce, window -40m .. now, at 2026-12-29T16:06:40.987Z
+
+-- 1. Triggered Alerts (REST /servicesNS/-/-/alerts/fired_alerts/-)
+HTTP 200; entries for lab_ssh_bruteforce (all retained): 3
+  trigger_time 2026-12-29T15:41:00.000Z  app lab_m1  owner nobody  severity 3  sid scheduler__nobody_bGFiX20x__RMD54ac2a6e6d75caab5_at_1798558860_5
+      result: src=10.77.10.10 failures=5 users=1 first_seen=12/29/2026 15:40:41.069434 last_seen=12/29/2026 15:40:56.964280 event_id=866284549d6665ba9fc6d6f4b6308fc4
+  trigger_time 2026-12-29T15:54:00.000Z  app lab_m1  owner nobody  severity 3  sid scheduler__nobody_bGFiX20x__RMD54ac2a6e6d75caab5_at_1798559640_18
+      result: src=10.77.10.10 failures=8 users=1 first_seen=12/29/2026 15:53:07.220126 last_seen=12/29/2026 15:53:33.694479 event_id=c9fd41ee6834df8365af40787f5c2b27
+  trigger_time 2026-12-29T16:06:00.000Z  app lab_m1  owner nobody  severity 3  sid scheduler__nobody_bGFiX20x__RMD54ac2a6e6d75caab5_at_1798560360_30
+      result: src=10.77.10.10 failures=8 users=1 first_seen=12/29/2026 16:05:27.279452 last_seen=12/29/2026 16:05:54.621190 event_id=e0667ffa9ccd2f000216c43cf3c9daeb
+
+-- 2. _audit action=alert_fired
+rows: 3
+  _time 2026-12-29T15:41:00.891Z  trigger_time 2026-12-29T15:41:00.000Z  app lab_m1  user nobody  severity 3  sid scheduler__nobody_bGFiX20x__RMD54ac2a6e6d75caab5_at_1798558860_5
+  _time 2026-12-29T15:54:00.149Z  trigger_time 2026-12-29T15:54:00.000Z  app lab_m1  user nobody  severity 3  sid scheduler__nobody_bGFiX20x__RMD54ac2a6e6d75caab5_at_1798559640_18
+  _time 2026-12-29T16:06:00.281Z  trigger_time 2026-12-29T16:06:00.000Z  app lab_m1  user nobody  severity 3  sid scheduler__nobody_bGFiX20x__RMD54ac2a6e6d75caab5_at_1798560360_30
+
+-- 3. _internal scheduler.log runs (fired or with results)
+scheduled runs in window: 33; fired: 3; suppressed: 8; apps: ['lab_m1', 'search']; users: ['admin', 'nobody']
+  scheduled 2026-12-29T15:41:00.000Z  dispatched 2026-12-29T15:41:00.000Z  run_time 0.074 s  logged 2026-12-29T15:41:00.890Z  app lab_m1  user nobody  status success  results 1  fired 1  suppressed 0
+  scheduled 2026-12-29T15:42:00.000Z  dispatched 2026-12-29T15:42:00.000Z  run_time 0.064 s  logged 2026-12-29T15:42:00.895Z  app lab_m1  user nobody  status success  results 1  fired 0  suppressed 1
+  scheduled 2026-12-29T15:43:00.000Z  dispatched 2026-12-29T15:43:00.000Z  run_time 0.066 s  logged 2026-12-29T15:43:00.924Z  app lab_m1  user nobody  status success  results 1  fired 0  suppressed 1
+  scheduled 2026-12-29T15:44:00.000Z  dispatched 2026-12-29T15:44:00.000Z  run_time 0.098 s  logged 2026-12-29T15:44:00.994Z  app lab_m1  user nobody  status success  results 1  fired 0  suppressed 1
+  scheduled 2026-12-29T15:45:00.000Z  dispatched 2026-12-29T15:45:00.000Z  run_time 0.067 s  logged 2026-12-29T15:45:00.990Z  app lab_m1  user nobody  status success  results 1  fired 0  suppressed 1
+  scheduled 2026-12-29T15:54:00.000Z  dispatched 2026-12-29T15:54:00.000Z  run_time 0.050 s  logged 2026-12-29T15:54:00.148Z  app lab_m1  user nobody  status success  results 1  fired 1  suppressed 0
+  scheduled 2026-12-29T15:55:00.000Z  dispatched 2026-12-29T15:55:00.000Z  run_time 0.048 s  logged 2026-12-29T15:55:00.161Z  app lab_m1  user nobody  status success  results 1  fired 0  suppressed 1
+  scheduled 2026-12-29T15:56:00.000Z  dispatched 2026-12-29T15:56:00.000Z  run_time 0.069 s  logged 2026-12-29T15:56:00.188Z  app lab_m1  user nobody  status success  results 1  fired 0  suppressed 1
+  scheduled 2026-12-29T15:57:00.000Z  dispatched 2026-12-29T15:57:00.000Z  run_time 0.058 s  logged 2026-12-29T15:57:00.203Z  app lab_m1  user nobody  status success  results 1  fired 0  suppressed 1
+  scheduled 2026-12-29T15:58:00.000Z  dispatched 2026-12-29T15:58:00.000Z  run_time 0.049 s  logged 2026-12-29T15:58:00.196Z  app lab_m1  user nobody  status success  results 1  fired 0  suppressed 1
+  scheduled 2026-12-29T16:06:00.000Z  dispatched 2026-12-29T16:06:00.000Z  run_time 0.044 s  logged 2026-12-29T16:06:00.279Z  app lab_m1  user nobody  status success  results 1  fired 1  suppressed 0

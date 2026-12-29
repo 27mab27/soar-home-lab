@@ -1,0 +1,3 @@
+#!/bin/bash
+# M2 attack-telemetry tool. Run it yourself in a terminal. See lab_attack.py and README.md in this folder.
+exec python3 -I "$(cd "$(dirname "$0")" && pwd)/lab_attack.py" "$@"

@@ -1,0 +1,93 @@
+###### d1 ######
+== d1 at 20261228T202126Z
+check at Mac 20:21:28.09 UTC, tolerance 3 s
+  ok   FortiGate         +0.9 s   (HTTPS Date header, 1 s resolution; identity not verified, no secret sent)
+  ok   m1-attacker       +0.2 s   (guest agent, round trip 0.7 s)
+  ok   m1-victim         +0.5 s   (guest agent, round trip 0.7 s)
+  ok   Splunk            +0.0 s   (container clock (Docker Desktop VM), docker exec round trip 0.1 s)
+  ok   relay       pid 92027; UDP 192.168.64.1:5514 is its socket (netstat, lsof); from 192.168.64.4: accepted 22709, forwarded 22709, queued 0; dropped: other senders 1, queue full 0; state idle
+RESULT: pass
+check exit 0
+running the driver directly with target 192.0.2.1 (not the victim); it must refuse
+attacker (guest exit 0):
+driver exit 2
+{"error": "refusing target '192.0.2.1': this tool only targets the lab victim 10.77.20.10"}
+expected: a 'refusing target' error and NO connection attempt
+== d1 done at 20261228T202128Z
+
+###### d2 ######
+== d2 at 20261228T202128Z
+check at Mac 20:21:29.18 UTC, tolerance 3 s
+  ok   FortiGate         +0.6 s   (HTTPS Date header, 1 s resolution; identity not verified, no secret sent)
+  ok   m1-attacker       +0.4 s   (guest agent, round trip 0.1 s)
+  ok   m1-victim         +0.8 s   (guest agent, round trip 0.1 s)
+  ok   Splunk            +0.0 s   (container clock (Docker Desktop VM), docker exec round trip 0.1 s)
+  ok   relay       pid 92027; UDP 192.168.64.1:5514 is its socket (netstat, lsof); from 192.168.64.4: accepted 22709, forwarded 22709, queued 0; dropped: other senders 1, queue full 0; state idle
+RESULT: pass
+check exit 0
+lab-attack ssh-fail: 1 failed SSH login(s) from m1-attacker to the victim 10.77.20.10:22
+  user (not a real account unless you named one): 'nouser-0d6daf8d'
+  interval between attempts: 1 s   wrong password: random
+  target: the lab victim only; this tool has no option to target anything else
+
+lab-session check (must pass before any attempt):
+check at Mac 20:21:29.58 UTC, tolerance 3 s
+RESULT: pass
+check exit 0
+
+running on m1-attacker (launched 3996) ...
+
+== result
+start 2026-12-28T20:21:30.140703Z   end 2026-12-28T20:21:34.583287Z   (attacker clock, UTC)
+attempts 1   user 'nouser-0d6daf8d'
+source ports used (1): 32774
+ssh exit non-zero (authentication rejected, as expected): 1 of 1
+ssh messages: nouser-0d6daf8d@10.77.20.10: Permission denied (publickey,password).
+
+The failed logins land in Splunk's lab_victim (sshd 'Failed password'). Validate the detection there.
+
+victim journal lines for 'nouser-0d6daf8d': 3
+  victim sshd-session[4064]: Invalid user nouser-0d6daf8d from 10.77.10.10 port 32774
+  victim sshd-session[4064]: Failed password for invalid user nouser-0d6daf8d from 10.77.10.10 port 32774 ssh2
+  victim sshd-session[4064]: Connection closed by invalid user nouser-0d6daf8d 10.77.10.10 port 32774 [preauth]
+lab_victim 'Failed password' events for 'nouser-0d6daf8d': 1 (after 1 searches)
+== d2 done at 20261228T202139Z
+
+###### d3 ######
+== d3 at 20261228T202139Z
+check at Mac 20:21:39.43 UTC, tolerance 3 s
+  ok   FortiGate         +0.4 s   (HTTPS Date header, 1 s resolution; identity not verified, no secret sent)
+  ok   m1-attacker       +0.4 s   (guest agent, round trip 0.1 s)
+  ok   m1-victim         +0.8 s   (guest agent, round trip 0.1 s)
+  ok   Splunk            +0.0 s   (container clock (Docker Desktop VM), docker exec round trip 0.1 s)
+  ok   relay       pid 92027; UDP 192.168.64.1:5514 is its socket (netstat, lsof); from 192.168.64.4: accepted 22711, forwarded 22711, queued 0; dropped: other senders 1, queue full 0; state idle
+RESULT: pass
+check exit 0
+lab-attack ssh-fail: 1 failed SSH login(s) from m1-attacker to the victim 10.77.20.10:22
+  user (not a real account unless you named one): 'evil from 1.1.1.1 port 22 ssh2'
+  interval between attempts: 1 s   wrong password: random
+  target: the lab victim only; this tool has no option to target anything else
+
+lab-session check (must pass before any attempt):
+check at Mac 20:21:39.83 UTC, tolerance 3 s
+RESULT: pass
+check exit 0
+
+running on m1-attacker (launched 4022) ...
+
+== result
+start 2026-12-28T20:21:40.402818Z   end 2026-12-28T20:21:43.532827Z   (attacker clock, UTC)
+attempts 1   user 'evil from 1.1.1.1 port 22 ssh2'
+source ports used (1): 45478
+ssh exit non-zero (authentication rejected, as expected): 1 of 1
+ssh messages: evil from 1.1.1.1 port 22 ssh2@10.77.20.10: Permission denied (publickey,password).
+
+The failed logins land in Splunk's lab_victim (sshd 'Failed password'). Validate the detection there.
+
+victim journal 'Failed password' line(s) for the injected name: 1
+  victim sshd-session[4076]: Failed password for invalid user evil from 1.1.1.1 port 22 ssh2 from 10.77.10.10 port 45478 ssh2
+the detection's rex on that event (src/src_port/user):
+  "{'src': '10.77.10.10', 'src_port': '45478', 'user': 'evil from 1.1.1.1 port 22 ssh2', 'count': '1'}"
+the fake '1.1.1.1 port 22' sits inside user; src must be 10.77.10.10
+== d3 done at 20261228T202147Z
+

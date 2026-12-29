@@ -6,6 +6,7 @@ of about an hour, one pull request per session.
 
 | Document | What it holds |
 |---|---|
+| [../../splunk/detections/ssh_bruteforce.md](../../splunk/detections/ssh_bruteforce.md) | The SSH brute-force detection as a reference: data source, logic, throttle, limits |
 | [decisions.md](decisions.md) | Each design decision, why, and what was ruled out |
 | [acceptance.md](acceptance.md) | Every test with its real result |
 | [limits.md](limits.md) | What the lab does not do, and what the logs do not say directly |
@@ -19,6 +20,14 @@ of about an hour, one pull request per session.
 2. Reading the logs in Splunk: first searches. Also, the firewall's logs now reach Splunk through a
    relay on the Mac (`tools/lab-relay`): Docker Desktop broke the UDP path at every Splunk start (see
    limits).
+3. **SSH brute-force detection** (done). A scheduled search (`lab_ssh_bruteforce`) fires when one
+   source produces 5 or more failed SSH passwords on the victim within 5 minutes. Its username
+   extraction is anchored so a forged `from … port …` in the username cannot move the source. The
+   telemetry comes from `tools/lab-attack`, a tool the user runs that makes failed logins from the
+   attacker to the victim only. Reference: [../../splunk/detections/ssh_bruteforce.md](../../splunk/detections/ssh_bruteforce.md).
+   - **3a** built the detection and the tool (tool tests T1–T4).
+   - **3b** (PR #5 follow-up) made the lab app its single definition, set its severity, and proved from
+     Splunk's own alert history that one burst raises exactly one alert (alert tests D1, D4).
 
 ## Log paths (since session 2)
 
@@ -61,4 +70,5 @@ Related folders:
 - [fortigate/](../../fortigate/): the configuration as applied, including M2's.
 - [tools/lab-ca/](../../tools/lab-ca/): client certificates (`issue --client`, `--csr`).
 - [tools/lab-relay/](../../tools/lab-relay/): the firewall log relay (session 2).
+- [tools/lab-attack/](../../tools/lab-attack/): the attack telemetry tool (session 3).
 - [evidence/M2/](../../evidence/M2/): redacted transcripts.
