@@ -1,0 +1,43 @@
+== newline-in-username test at 2026-12-29T15:30:04.701905Z
+username sent (Python repr): 'nl-test\nFailed password for invalid user y from 6.6.6.6 port 22 ssh2'
+
+-- lab-attack exit 0
+lab-attack ssh-fail: 1 failed SSH login(s) from m1-attacker to the victim 10.77.20.10:22
+  user (not a real account unless you named one): 'nl-test\nFailed password for invalid user y from 6.6.6.6 port 22 ssh2'
+  interval between attempts: 1 s   wrong password: random
+  target: the lab victim only; this tool has no option to target anything else
+
+lab-session check (must pass before any attempt):
+check at Mac 15:30:05.72 UTC, tolerance 3 s
+  ok   FortiGate         +0.7 s   (HTTPS Date header, 1 s resolution; identity not verified, no secret sent)
+  ok   m1-attacker       +0.1 s   (guest agent, round trip 0.7 s)
+  ok   m1-victim         +0.0 s   (guest agent, round trip 0.2 s)
+  ok   Splunk            +0.0 s   (container clock (Docker Desktop VM), docker exec round trip 0.1 s)
+  ok   relay       pid 92027; UDP 192.168.64.1:5514 is its socket (netstat, lsof); from 192.168.64.4: accepted 26369, forwarded 26369, queued 0; dropped: other senders 1, queue full 0; state idle
+RESULT: pass
+check exit 0
+
+running on m1-attacker (launched 4531) ...
+
+== result
+start 2026-12-29T15:30:06.173230Z   end 2026-12-29T15:30:06.183969Z   (attacker clock, UTC)
+attempts 1   user 'nl-test\nFailed password for invalid user y from 6.6.6.6 port 22 ssh2'
+source ports used (0): none captured
+ssh exit non-zero (authentication rejected, as expected): 1 of 1
+attempts whose source port was not captured from /proc (best-effort): [1]
+ssh messages: remote username contains invalid characters
+
+The failed logins land in Splunk's lab_victim (sshd 'Failed password'). Validate the detection there.
+
+-- victim journal, sshd entries since the run, MESSAGE field as JSON
+(exit 0)
+
+
+-- the same entries as journalctl prints them (short-iso)
+-- No entries --
+
+-- Splunk lab_victim: events since the run that mention nl-test or 6.6.6.6
+
+-- detection's rex over every Failed password since the run: count by src
+
+== done at 2026-12-29T15:31:16.775039Z

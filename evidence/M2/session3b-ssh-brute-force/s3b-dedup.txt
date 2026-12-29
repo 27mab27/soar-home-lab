@@ -1,0 +1,148 @@
+====================================================================
+BEFORE: lab_ssh_bruteforce defined in two places (Splunk Web copy + lab app)
+====================================================================
+== saved searches named lab_ssh_bruteforce at 2026-12-29T15:28:10Z
+REST /servicesNS/-/-/saved/searches HTTP 200
+REST entries with this exact name: 1
+
+[1] app=search owner=admin sharing=app id=/servicesNS/nobody/search/saved/searches/lab_ssh_bruteforce
+    is_scheduled = True
+    disabled = False
+    cron_schedule = * * * * *
+    dispatch.earliest_time = -5m
+    dispatch.latest_time = now
+    alert.track = True
+    alert.digest_mode = False
+    alert.suppress = True
+    alert.suppress.fields = src
+    alert.suppress.period = 10m
+    alert.severity = 3
+    alert_type = number of events
+    alert_comparator = greater than
+    alert_threshold = 0
+    next_scheduled_time = 2026-12-29 15:29:00 UTC
+
+== .conf files on disk with a [lab_ssh_bruteforce] stanza (inside the container)
+files: 2
+  /opt/splunk/etc/apps/lab_m1/default/savedsearches.conf
+  /opt/splunk/etc/apps/search/local/savedsearches.conf
+
+== btool: which file each setting of the merged definition comes from
+/opt/splunk/etc/apps/search/local/savedsearches.conf                      [lab_ssh_bruteforce]
+/opt/splunk/etc/apps/search/local/savedsearches.conf                      action.ssg_mobile_alert.passSystemAuth = 1
+/opt/splunk/etc/apps/search/local/savedsearches.conf                      action.webhook.enable_allowlist = 0
+/opt/splunk/etc/apps/search/local/savedsearches.conf                      alert.digest_mode = 0
+/opt/splunk/etc/apps/search/local/savedsearches.conf                      alert.suppress = 1
+/opt/splunk/etc/apps/search/local/savedsearches.conf                      alert.suppress.fields = src
+/opt/splunk/etc/apps/search/local/savedsearches.conf                      alert.suppress.period = 10m
+/opt/splunk/etc/apps/search/local/savedsearches.conf                      alert.track = 1
+/opt/splunk/etc/apps/search/local/savedsearches.conf                      counttype = number of events
+/opt/splunk/etc/apps/search/local/savedsearches.conf                      cron_schedule = * * * * *
+/opt/splunk/etc/apps/search/local/savedsearches.conf                      description = Detects 5 or more failed SSH passwords from the same source within 5 minutes.
+/opt/splunk/etc/apps/search/local/savedsearches.conf                      dispatch.earliest_time = -5m
+/opt/splunk/etc/apps/search/local/savedsearches.conf                      dispatch.latest_time = now
+/opt/splunk/etc/apps/search/local/savedsearches.conf                      display.events.fields = ["host","source","sourcetype","action"]
+/opt/splunk/etc/apps/search/local/savedsearches.conf                      display.general.type = statistics
+/opt/splunk/etc/apps/search/local/savedsearches.conf                      display.page.search.tab = statistics
+/opt/splunk/etc/apps/search/local/savedsearches.conf                      enableSched = 1
+/opt/splunk/etc/apps/search/local/savedsearches.conf                      quantity = 0
+/opt/splunk/etc/apps/search/local/savedsearches.conf                      relation = greater than
+/opt/splunk/etc/apps/search/local/savedsearches.conf                      request.ui_dispatch_app = search
+/opt/splunk/etc/apps/search/local/savedsearches.conf                      request.ui_dispatch_view = search
+/opt/splunk/etc/apps/search/local/savedsearches.conf                      search = index=lab_victim sourcetype="lab:victim:sshd" "Failed password"
+| rex field=_raw "^Failed password for (?:invalid user )?(?<user>.*) from (?<src>\S+) port (?<src_port>\d+) ssh2\s*$"
+| stats count AS failures dc(user) AS users earliest(_time) AS first_seen latest(_time) AS last_seen by src
+| where failures>=5
+| eval event_id=md5(src."|".first_seen)
+| convert ctime(first_seen) ctime(last_seen)
+
+====================================================================
+DELETE the Splunk Web copy (etc/apps/search/local) via REST
+====================================================================
+2026-12-29T15:29:24.122745Z DELETE /servicesNS/nobody/search/saved/searches/lab_ssh_bruteforce -> HTTP 200
+
+The removed stanza (kept for the record), and its search-app metadata:
+--------------------------------------------------------------------
+[lab_ssh_bruteforce]
+action.ssg_mobile_alert.passSystemAuth = 1
+action.webhook.enable_allowlist = 0
+alert.digest_mode = 0
+alert.suppress = 1
+alert.suppress.fields = src
+alert.suppress.period = 10m
+alert.track = 1
+counttype = number of events
+cron_schedule = * * * * *
+description = Detects 5 or more failed SSH passwords from the same source within 5 minutes.
+dispatch.earliest_time = -5m
+dispatch.latest_time = now
+display.events.fields = ["host","source","sourcetype","action"]
+display.general.type = statistics
+display.page.search.tab = statistics
+enableSched = 1
+quantity = 0
+relation = greater than
+request.ui_dispatch_app = search
+request.ui_dispatch_view = search
+search = index=lab_victim sourcetype="lab:victim:sshd" "Failed password"\
+| rex field=_raw "^Failed password for (?:invalid user )?(?<user>.*) from (?<src>\S+) port (?<src_port>\d+) ssh2\s*$"\
+| stats count AS failures dc(user) AS users earliest(_time) AS first_seen latest(_time) AS last_seen by src\
+| where failures>=5\
+| eval event_id=md5(src."|".first_seen)\
+| convert ctime(first_seen) ctime(last_seen)
+# --- search/metadata/local.meta
+[savedsearches/lab_ssh_bruteforce]
+owner = admin
+version = 10.0.13
+modtime = 1798482395.027512000
+
+====================================================================
+AFTER: recreate the container; exactly one definition (the lab app)
+====================================================================
+== saved searches named lab_ssh_bruteforce at 2026-12-29T15:36:44Z
+REST /servicesNS/-/-/saved/searches HTTP 200
+REST entries with this exact name: 1
+
+[1] app=lab_m1 owner=nobody sharing=global id=/servicesNS/nobody/lab_m1/saved/searches/lab_ssh_bruteforce
+    is_scheduled = True
+    disabled = False
+    cron_schedule = * * * * *
+    dispatch.earliest_time = -5m
+    dispatch.latest_time = now
+    alert.track = True
+    alert.digest_mode = False
+    alert.suppress = True
+    alert.suppress.fields = src
+    alert.suppress.period = 10m
+    alert.severity = 3
+    alert_type = number of events
+    alert_comparator = greater than
+    alert_threshold = 0
+    next_scheduled_time = 2026-12-29 15:37:00 UTC
+
+== .conf files on disk with a [lab_ssh_bruteforce] stanza (inside the container)
+files: 1
+  /opt/splunk/etc/apps/lab_m1/default/savedsearches.conf
+
+== btool: which file each setting of the merged definition comes from
+/opt/splunk/etc/apps/lab_m1/default/savedsearches.conf                    [lab_ssh_bruteforce]
+/opt/splunk/etc/apps/lab_m1/default/savedsearches.conf                    alert.digest_mode = 0
+/opt/splunk/etc/apps/lab_m1/default/savedsearches.conf                    alert.severity = 3
+/opt/splunk/etc/apps/lab_m1/default/savedsearches.conf                    alert.suppress = 1
+/opt/splunk/etc/apps/lab_m1/default/savedsearches.conf                    alert.suppress.fields = src
+/opt/splunk/etc/apps/lab_m1/default/savedsearches.conf                    alert.suppress.period = 10m
+/opt/splunk/etc/apps/lab_m1/default/savedsearches.conf                    alert.track = 1
+/opt/splunk/etc/apps/lab_m1/default/savedsearches.conf                    counttype = number of events
+/opt/splunk/etc/apps/lab_m1/default/savedsearches.conf                    cron_schedule = * * * * *
+/opt/splunk/etc/apps/lab_m1/default/savedsearches.conf                    description = Detects 5 or more failed SSH passwords from the same source within 5 minutes.
+/opt/splunk/etc/apps/lab_m1/default/savedsearches.conf                    dispatch.earliest_time = -5m
+/opt/splunk/etc/apps/lab_m1/default/savedsearches.conf                    dispatch.latest_time = now
+/opt/splunk/etc/apps/lab_m1/default/savedsearches.conf                    enableSched = 1
+/opt/splunk/etc/apps/lab_m1/default/savedsearches.conf                    quantity = 0
+/opt/splunk/etc/apps/lab_m1/default/savedsearches.conf                    relation = greater than
+/opt/splunk/etc/apps/lab_m1/default/savedsearches.conf                    search = index=lab_victim sourcetype="lab:victim:sshd" "Failed password"
+| rex field=_raw "^Failed password for (?:invalid user )?(?<user>.*) from (?<src>\S+) port (?<src_port>\d+) ssh2\s*$"
+| stats count AS failures dc(user) AS users earliest(_time) AS first_seen latest(_time) AS last_seen by src
+| where failures>=5
+| eval event_id=md5(src."|".first_seen)
+| convert ctime(first_seen) ctime(last_seen)

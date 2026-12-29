@@ -1,0 +1,48 @@
+== three bursts for lab_ssh_bruteforce; start 2026-12-29T15:39:53.666Z; spacing 12 min; target end-seconds [8, 33, 52]
+
+==== burst 1  user 'br1xf0a9795f'  launch 2026-12-29T15:40:38.009Z
+  lab-session check exit 0
+  tool exit 0; tool-reported end 2026-12-29T15:41:10.927544Z; rejected rejected, as expected): 8 of 8
+  indexed failed-password events: 8 from src ['10.77.10.10']
+  5th failure 2026-12-29T15:40:56.964Z   last(8th) failure 2026-12-29T15:41:10.356Z
+  NEW Triggered Alerts for this burst: 1  (expected 1)
+  _audit alert_fired rows after launch: 1
+  scheduler.log: fired=1 suppressed=0 (runs seen 1)
+  alert: trigger_time 2026-12-29T15:41:00.000Z  severity 3  failures 5  users 1  event_id 866284549d6665ba9fc6d6f4b6308fc4
+  FIRE at 2026-12-29T15:41:00.891Z
+  latency from 5th failure :    3.9 s
+  latency from burst end   :   -9.5 s
+
+==== burst 2  user 'br2x6b8b1e8c'  launch 2026-12-29T15:53:03.027Z
+  lab-session check exit 0
+  tool exit 0; tool-reported end 2026-12-29T15:53:33.625671Z; rejected rejected, as expected): 8 of 8
+  indexed failed-password events: 8 from src ['10.77.10.10']
+  5th failure 2026-12-29T15:53:20.009Z   last(8th) failure 2026-12-29T15:53:33.694Z
+  NEW Triggered Alerts for this burst: 1  (expected 1)
+  _audit alert_fired rows after launch: 1
+  scheduler.log: fired=0 suppressed=0 (runs seen 0)
+  alert: trigger_time 2026-12-29T15:54:00.000Z  severity 3  failures 8  users 1  event_id c9fd41ee6834df8365af40787f5c2b27
+  FIRE at 2026-12-29T15:54:00.149Z
+  latency from 5th failure :   40.1 s
+  latency from burst end   :   26.5 s
+
+==== burst 3  user 'br3xd2b315ca'  launch 2026-12-29T16:05:22.041Z
+  lab-session check exit 0
+  tool exit 0; tool-reported end 2026-12-29T16:05:55.367045Z; rejected rejected, as expected): 8 of 8
+  indexed failed-password events: 8 from src ['10.77.10.10']
+  5th failure 2026-12-29T16:05:43.002Z   last(8th) failure 2026-12-29T16:05:54.621Z
+  NEW Triggered Alerts for this burst: 1  (expected 1)
+  _audit alert_fired rows after launch: 1
+  scheduler.log: fired=1 suppressed=0 (runs seen 1)
+  alert: trigger_time 2026-12-29T16:06:00.000Z  severity 3  failures 8  users 1  event_id e0667ffa9ccd2f000216c43cf3c9daeb
+  FIRE at 2026-12-29T16:06:00.281Z
+  latency from 5th failure :   17.3 s
+  latency from burst end   :    5.7 s
+
+== SUMMARY
+  burst  end(UTC)  end_s  5th->fire  end->fire  alerts  sup  failures  users  sev  event_id
+  1  2026-12-29T15:41:10.356Z  :10  3.9s  -9.5s  1  0  5  1  3  866284549d6665ba9fc6d6f4b6308fc4
+  2  2026-12-29T15:53:33.694Z  :33  40.1s  26.5s  1  0  8  1  3  c9fd41ee6834df8365af40787f5c2b27
+  3  2026-12-29T16:05:54.621Z  :54  17.3s  5.7s  1  0  8  1  3  e0667ffa9ccd2f000216c43cf3c9daeb
+
+== done 2026-12-29T16:06:04.199Z

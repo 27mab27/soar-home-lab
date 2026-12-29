@@ -19,13 +19,15 @@ victim's private key never left the victim.
 | curate-m2s1.py | The redaction script itself; it is not evidence |
 | curate-m2s2.py | The same, for session 2: it copies an explicit list of files |
 | curate-m2s3.py | The same, for session 3 |
+| curate-m2s3b.py | The same, for session 3b |
+| s3b-dupes-before.txt, s3b-dupes-after-\*.txt, s3b-delete.txt, s3b-webcopy-removed.conf, s3b-history-0-before.txt, s3b-bursts.json | Intermediate files folded into the curated `s3b-dedup.txt`, `s3b-history-28dec.txt` and `s3b-bursts.txt` (the `.json` is the machine-readable twin of the bursts transcript) |
 | s2-r2-capture-\*.pcap, s2-r3-capture-\*.pcap, s2-r4-capture-\*.pcap, s2-dryrun-capture.pcap | Packet captures of the firewall's syslog, the ground truth for R2-R4. Every datagram contains the firewall's hostname and `devid`, which are its serial. The transcripts give their counts |
 
 ## Replaced in the copies
 
 | Item | Label in the copies | Why | Count |
 |---|---|---|---|
-| The Mac's home folder in paths | `~/` | It contains the account name | 6 in session 1, 4 in session 2, 0 in session 3 (none appeared) |
+| The Mac's home folder in paths | `~/` | It contains the account name | 6 in session 1, 4 in session 2, 0 in session 3, 1 in session 3b |
 
 Lab addresses (192.168.64.0/24, 10.77.0.0/16), Docker's addresses (192.168.65.1, 172.21.0.2),
 certificate serials and fingerprints, the machine ID in journal fields, and the FortiGate policy
@@ -78,7 +80,23 @@ captures (shown once per run).
 
 | File | What it shows |
 |---|---|
-| s3-tests-script.py | The four tests (D1-D4) and how each is verified: the driver's target refusal, the victim's sshd lines, and the detection's own SPL against `lab_victim` |
-| s3-d1d2d3.txt | D1 the driver refuses a forged target; D2 one failed login reaches `lab_victim`; D3 an injected username is logged verbatim and the anchored rex still reads the real `src` |
-| s3-d4.txt | D4 a burst of 8; the detection (`lab_ssh_bruteforce` SPL) returns one row for the source, and a window before the burst returns none |
-| s3-d4-isolation.txt | The D4 window broken down by user: the burst user alone is 8; the other two are D2 and D3, all from one source — why the detection's `failures` is 10 across 3 users |
+| s3-tests-script.py | The four tool tests (T1-T4; filenames keep the old `d` for history) and how each is verified: the driver's target refusal, the victim's sshd lines, and the detection's own SPL against `lab_victim` |
+| s3-d1d2d3.txt | T1 the driver refuses a forged target; T2 one failed login reaches `lab_victim`; T3 an injected username is logged verbatim and the anchored rex still reads the real `src` |
+| s3-d4.txt | T4 a burst of 8; the detection (`lab_ssh_bruteforce` SPL) returns one row for the source, and a window before the burst returns none |
+| s3-d4-isolation.txt | The T4 window broken down by user: the burst user alone is 8; the other two are T2 and T3, all from one source — why the detection's `failures` is 10 across 3 users |
+
+## Session 3b: dedup, severity, and proof it fires once ([session3b-ssh-brute-force/](session3b-ssh-brute-force/))
+
+The PR #5 follow-up. The scripts read Splunk's REST on 127.0.0.1:8089 (`s1lib.py` helpers) and run the
+attack tool; the alert tests count only what Splunk itself recorded as fired. The attack runs are real
+failed logins against the victim only.
+
+| File | What it shows |
+|---|---|
+| s3b-dupes-script.py | Lists every saved search named `lab_ssh_bruteforce` across all apps and owners (REST, on-disk `.conf`, `btool`) |
+| s3b-dedup.txt | Item 1–2: before, two definitions (Splunk-Web copy + lab app); the REST delete of the Web copy and the stanza it removed; after the recreate, exactly one (the lab app, global, scheduled, severity 3) |
+| s3b-recreate.txt | Item 2: Splunk stopped cleanly and the container recreated (old/new container id), started through `lab-session` |
+| s3b-bursts-script.py, s3b-bursts.txt | Item 3: three bursts of 8, >12 min apart, ending at different seconds; each raises exactly one triggered alert (Triggered Alerts + `_audit`), with latency from the 5th failure and from the burst end |
+| s3b-history-script.py, s3b-history-bursts.txt | The same three bursts from Splunk's history: 3 Triggered Alerts, 3 `_audit` fired, and `scheduler.log` 3 fired / 8 suppressed — one alert per burst, the rest suppressed by the per-`src` rule |
+| s3b-history-28dec.txt | The 28 December fired alerts Splunk still retains (corroborates the D1/D4 row: `event_id` `7abe1487…`) |
+| s3b-newline-script.py, s3b-newline.txt | Item 6: a login whose username carries a newline + a forged `Failed password … from 6.6.6.6 …` line is refused by the OpenSSH client; nothing reaches the victim, `6.6.6.6` never appears |
