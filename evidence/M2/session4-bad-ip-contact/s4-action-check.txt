@@ -1,0 +1,22 @@
+== at 2026-12-29T19:00:06Z
+loaded search (from Splunk, app lab_m1):
+  | index=lab_fortigate subtype=forward
+  | | lookup lab_bad_ips ip AS dstip OUTPUT note list_source
+  | | where isnotnull(note)
+  | | stats count AS events values(dstport) AS ports values(action) AS actions values(note) AS threat_note values(list_source) AS list_source earliest(_time) AS first_seen latest(_time) AS last_seen BY srcip dstip
+  | | rename srcip AS src dstip AS dest
+  | | eval rule_name="lab_bad_ip_contact", urgency="high"
+  | | eval event_id=md5(src."|".dest."|".first_seen)
+  | | convert ctime(first_seen) ctime(last_seen)
+
+window 2026-12-29T16:40:00Z .. 16:50:00Z (the user's alert tests A1-A3)
+rows: 1
+  src=10.77.20.10  dest=203.0.113.66  events=6  ports=443  actions=deny  threat_note=simulated malware download host  list_source=lab-test  first_seen=12/29/2026 16:43:26  last_seen=12/29/2026 16:45:29  event_id=311b45e40fa15d823975687f1efc7c46  rule_name=lab_bad_ip_contact  urgency=high
+
+all firewall forward lines in that window to the two tested addresses, by dstip and action:
+  dstip=198.51.100.99  action=deny  count=3
+  dstip=203.0.113.66  action=deny  count=6
+
+| inputlookup lab_bad_ips (after the recreate):
+  ip=198.51.100.23  list_source=lab-test  note=simulated command-and-control address
+  ip=203.0.113.66  list_source=lab-test  note=simulated malware download host

@@ -130,3 +130,23 @@ confirmation.**
 history confirms that fired alert — `trigger_time` 2026-12-28T19:46:00Z, `event_id`
 `7abe14874d01705f3189e2353fadc6fb`, `failures`=8, `users`=1 — and a second, separate burst at
 20:23:00Z that also fired exactly once (`event_id` `6a595825…`, `failures`=10).
+
+## Session 4: known-bad address contact, and the shared alert format
+
+The second detection, `lab_bad_ip_contact`: a firewall forward-traffic line whose destination is in
+`lab_bad_ips`, a CSV lookup in the lab app (`splunk/apps/lab_m1/lookups/lab_bad_ips.csv`, definition in
+`default/transforms.conf`). The user built and verified the detection in Splunk Web; it was captured into
+the lab app (`default/savedsearches.conf`) and the Splunk Web copy removed. Both detections now share the
+output fields `rule_name`, `urgency`, `src`, `dest` and `event_id`. The user ran the positive and negative
+control attempts earlier in the session and verified them in Splunk; the alert tests A1-A3 were run from
+m1-victim (`s4-alert-tests.txt`): A1 `nc -zv -w 3 203.0.113.66 443` at 16:43:25.500Z, A2 the same at
+16:45:25.591Z, A3 `nc -zv -w 3 198.51.100.99 443` (not listed) at 16:45:29.720Z; each timed out (firewall
+drop).
+
+| Test | Passes when | Status | Evidence |
+|---|---|---|---|
+| D2 | Contact with a listed address gives one alert; a repeat within the throttle gives none; an unlisted address gives none; the alert carries the shared fields | PASS (verified by the user in Splunk). One alert 35 s after A1; no second alert for A2; no alert for A3; all five shared fields present, with the reason (`threat_note`). Splunk's history: Triggered Alerts 1 (`trigger_time` 16:44:00Z, severity 4, `event_id` `311b45e4…`), `_audit action=alert_fired` 1, `scheduler.log` **fired 1, suppressed 6** (the 16:45-16:50 runs, which still held A1 and then A2 in their window). A3's three deny lines produced no row. | s4-alert-tests.txt, s4-scheduler-bad-ip.txt |
+| C1 | `lab_bad_ip_contact` has one definition, in the lab app, before and after a container recreate | PASS. Found: one copy, made in Splunk Web (`search` app, owner `admin`). Captured into the lab app with its search and every functional setting unchanged, plus one line added with the user's approval (`values(action) AS actions`); the Splunk Web copy deleted over REST. Before the recreate and after it (new container id): one definition of each detection, app `lab_m1`, global, scheduled, with the repo's throttles. The loaded search run by hand over A1-A3 gives one row, `actions=deny`, the same `event_id` as the fired alert. | s4-dedup.txt, s4-recreate.txt, s4-action-check.txt |
+| SF1 | `lab_ssh_bruteforce` carries the shared fields (`rule_name`, `urgency` medium, `dest` = the host that logged the failures), its `event_id` formula unchanged; one burst gives one alert | PASS. One burst of 8 (2026-12-29 19:00:39-19:01:10Z, attacker clock): Triggered Alerts 1 (`trigger_time` 19:01:00Z, app `lab_m1`, severity 3), `_audit` 1, `scheduler.log` **fired 1, suppressed 4** (19:02-19:05). The result carries all five shared fields: `rule_name=lab_ssh_bruteforce`, `urgency=medium`, `src=10.77.10.10`, `dest=victim`, `event_id`. Recomputing `md5(src\|first_seen)` from the burst's first failure gives the alert's `event_id` exactly. As in D1, it fired mid-burst (`failures`=5). | s4-ssh-burst.txt |
+| LK1 | `\| inputlookup lab_bad_ips` returns the two listed addresses, run from the Search app | PASS. 2 rows: `198.51.100.23` (simulated command-and-control address) and `203.0.113.66` (simulated malware download host), both `list_source=lab-test`. REST from the Search app's context shows the definition and the file in app `lab_m1`, sharing `global`, read `*`; no other definition or file of that name in any app; `btool` sources the definition from `lab_m1/default/transforms.conf`. | s4-lookup-check.txt |
+| LK2 | The lookup matches exactly: only a listed address matches | PASS (`makeresults` only, no traffic). `198.51.100.23` and `203.0.113.66` matched. `198.51.100.2` (a prefix), `198.51.100.230` (longer), `203.0.113.6` (shorter) and ` 198.51.100.23` (leading space) did not. | s4-lookup-check.txt |

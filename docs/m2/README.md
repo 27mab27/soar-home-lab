@@ -7,6 +7,7 @@ of about an hour, one pull request per session.
 | Document | What it holds |
 |---|---|
 | [../../splunk/detections/ssh_bruteforce.md](../../splunk/detections/ssh_bruteforce.md) | The SSH brute-force detection as a reference: data source, logic, throttle, limits |
+| [../../splunk/detections/bad_ip_contact.md](../../splunk/detections/bad_ip_contact.md) | The known-bad address contact detection, the same way |
 | [decisions.md](decisions.md) | Each design decision, why, and what was ruled out |
 | [acceptance.md](acceptance.md) | Every test with its real result |
 | [limits.md](limits.md) | What the lab does not do, and what the logs do not say directly |
@@ -28,6 +29,19 @@ of about an hour, one pull request per session.
    - **3a** built the detection and the tool (tool tests T1–T4).
    - **3b** (PR #5 follow-up) made the lab app its single definition, set its severity, and proved from
      Splunk's own alert history that one burst raises exactly one alert (alert tests D1, D4).
+4. **Known-bad address detection** (done). A scheduled search (`lab_bad_ip_contact`) alerts once per
+   host and address pair per hour when firewall forward traffic goes to an address on `lab_bad_ips`, an
+   exact-match CSV lookup in the lab app (two documentation-range addresses). One contact is enough, and a
+   blocked attempt still alerts; the alert says whether the firewall let it through (`actions`). Both
+   detections now share the fields `rule_name`, `urgency`, `src`, `dest` and `event_id`. Reference:
+   [../../splunk/detections/bad_ip_contact.md](../../splunk/detections/bad_ip_contact.md).
+
+## Carried to M3
+
+- **Verify the scheduler's `nobody` context.** `lab_ssh_bruteforce` is a global saved search owned by
+  `nobody`, and its scheduled runs show `user=nobody` in `scheduler.log` (session 3b). Not verified:
+  which roles and capabilities that context has, and which indexes it can read. Check both before the
+  SOAR acts on these alerts in M3 (limits.md, "The alert is not pinned to a least-privilege account").
 
 ## Log paths (since session 2)
 

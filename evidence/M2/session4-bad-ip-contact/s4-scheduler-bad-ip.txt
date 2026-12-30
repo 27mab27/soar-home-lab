@@ -1,0 +1,20 @@
+== alert history for lab_bad_ip_contact, window 1798561200 .. now, at 2026-12-29T16:57:55.525Z
+
+-- 1. Triggered Alerts (REST /servicesNS/-/-/alerts/fired_alerts/-)
+HTTP 200; entries for lab_bad_ip_contact (all retained): 1
+  trigger_time 2026-12-29T16:44:00.000Z  app search  owner admin  severity 4  sid scheduler__admin__search__RMD53d42d3ed393f7a7f_at_1798562640_24
+      result: src=10.77.20.10  dest=203.0.113.66  events=3  ports=443  threat_note=simulated malware download host  list_source=lab-test  first_seen=12/29/2026 16:43:26  last_seen=12/29/2026 16:43:28  event_id=311b45e40fa15d823975687f1efc7c46  rule_name=lab_bad_ip_contact  urgency=high
+
+-- 2. _audit action=alert_fired
+rows: 1
+  _time 2026-12-29T16:44:00.386Z  trigger_time 2026-12-29T16:44:00.000Z  app search  user nobody  severity 4  sid scheduler__admin__search__RMD53d42d3ed393f7a7f_at_1798562640_24
+
+-- 3. _internal scheduler.log runs (fired or with results)
+scheduled runs in window: 15; fired: 1; suppressed: 6; apps: ['search']; users: ['admin']
+  scheduled 2026-12-29T16:44:00.000Z  dispatched 2026-12-29T16:44:00.000Z  run_time 0.069 s  logged 2026-12-29T16:44:00.385Z  app search  user admin  status success  results 1  fired 1  suppressed 0
+  scheduled 2026-12-29T16:45:00.000Z  dispatched 2026-12-29T16:45:00.000Z  run_time 0.052 s  logged 2026-12-29T16:45:00.374Z  app search  user admin  status success  results 1  fired 0  suppressed 1
+  scheduled 2026-12-29T16:46:00.000Z  dispatched 2026-12-29T16:46:00.000Z  run_time 0.054 s  logged 2026-12-29T16:46:00.394Z  app search  user admin  status success  results 1  fired 0  suppressed 1
+  scheduled 2026-12-29T16:47:00.000Z  dispatched 2026-12-29T16:47:00.000Z  run_time 0.050 s  logged 2026-12-29T16:47:00.402Z  app search  user admin  status success  results 1  fired 0  suppressed 1
+  scheduled 2026-12-29T16:48:00.000Z  dispatched 2026-12-29T16:48:00.000Z  run_time 0.052 s  logged 2026-12-29T16:48:00.405Z  app search  user admin  status success  results 1  fired 0  suppressed 1
+  scheduled 2026-12-29T16:49:00.000Z  dispatched 2026-12-29T16:49:00.000Z  run_time 0.048 s  logged 2026-12-29T16:49:00.420Z  app search  user admin  status success  results 1  fired 0  suppressed 1
+  scheduled 2026-12-29T16:50:00.000Z  dispatched 2026-12-29T16:50:00.000Z  run_time 0.054 s  logged 2026-12-29T16:50:00.461Z  app search  user admin  status success  results 1  fired 0  suppressed 1
