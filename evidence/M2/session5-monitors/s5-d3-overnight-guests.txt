@@ -1,0 +1,23 @@
+== m1-attacker (exit 0)
+uptime_s 685002.09
+boots -1 2853d6bfb2aa441aa80a3739f9e86d43 Tue 2026-12-08 16:22:42 UTC Thu 2026-12-17 00:42:45 U; 0 b59263657425453fb8f86f385a88c29c Tue 2026-12-22 16:55:47 UTC Wed 2026-12-30 15:36:38 UT;
+journal_lines_since_window 25
+== m1-victim (exit 0)
+uptime_s 685196.10
+boots -1 9ed26c8436e44a84b2f1f08e32d87128 Tue 2026-12-08 16:22:44 UTC Thu 2026-12-17 00:42:50 U; 0 26c270bad56f42ff8b9e5f28fcdb6606 Tue 2026-12-22 16:55:49 UTC Wed 2026-12-30 15:36:59 UT;
+2026-12-29T18:55:29+00:00 victim systemd-resolved[289]: Clock change detected. Flushing caches.
+2026-12-29T18:55:29+00:00 victim systemd-journald[245]: Time jumped backwards, rotating.
+journal_lines_since_window 21
+== FortiGate local traffic in the window, by flow
+  192.168.64.4 -> 208.91.112.60:123 NTP accept  count 103  19:01:10..15:25:48
+  192.168.64.4 -> 208.91.112.61:123 NTP accept  count 103  19:01:10..15:25:55
+  192.168.64.4 -> 208.91.112.62:123 NTP accept  count 103  19:01:10..15:26:05
+  192.168.64.4 -> 208.91.112.63:123 NTP accept  count 103  19:01:10..15:25:48
+  192.168.64.4 -> 192.168.64.1:53 DNS close  count 58  20:10:56..15:31:05
+  192.168.64.4 -> 192.168.64.1:53 DNS accept  count 48  19:09:47..15:22:26
+  192.168.64.4 -> 96.45.45.45:53 DNS accept  count 48  19:09:55..15:21:58
+  192.168.64.4 -> 96.45.46.46:53 DNS accept  count 48  19:10:03..15:22:22
+  192.168.64.4 -> 189.25.37.21:443 HTTPS client-rst  count 25  19:45:20..01:46:53
+  192.168.64.4 -> 139.138.105.61:53 DNS accept  count 20  19:48:40..14:48:41
+  192.168.64.4 -> 149.130.189.9:53 DNS accept  count 20  19:48:40..14:48:41
+  192.168.64.4 -> 154.52.12.53:53 DNS accept  count 20  19:48:40..14:48:41

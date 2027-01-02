@@ -1,0 +1,3 @@
+host,what
+fgt.lab.internal,firewall logs through the relay
+victim,forwarder internal logs

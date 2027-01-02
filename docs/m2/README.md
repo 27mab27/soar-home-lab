@@ -1,8 +1,9 @@
 # M2: telemetry and two detections
 
 The firewall's and the victim's logs flow into Splunk, each by a path whose limits are known. Two
-detections follow: SSH brute force, and a lab host talking to a known-bad address. Built in sessions
-of about an hour, one pull request per session.
+detections follow: SSH brute force, and a lab host talking to a known-bad address. Then three monitors
+watch the lab itself: clocks, silent sources and firewall configuration changes. Built in sessions of
+about an hour, one pull request per session.
 
 | Document | What it holds |
 |---|---|
@@ -35,6 +36,16 @@ of about an hour, one pull request per session.
    blocked attempt still alerts; the alert says whether the firewall let it through (`actions`). Both
    detections now share the fields `rule_name`, `urgency`, `src`, `dest` and `event_id`. Reference:
    [../../splunk/detections/bad_ip_contact.md](../../splunk/detections/bad_ip_contact.md).
+5. **Monitors, and the overnight idle test** (done). Three scheduled searches watch the lab itself, all
+   selecting by index time, so a wrong source clock cannot hide lines from them. `lab_clock_skew` alerts
+   when a source's median lag is over 10 s. `lab_source_silent` alerts when a host listed in
+   `lab_expected_sources` (a CSV lookup in the lab app) has sent nothing for 120 s.
+   `lab_firewall_config_change` alerts once per firewall configuration line, except the SOAR's own
+   `soar_*` addresses. The overnight idle test (D3) raised no alert from either detection in 20.6 h. A
+   lid-close sleep of the Mac set the firewall 785 s behind until its NTP fixed it, 40 min 45 s after
+   the wake; the victim's drift first raised the clock alert 4 h 27 min after its reset (limits,
+   "Clocks"). **Pending at the next lab start:** the persistence check, that the captured monitors
+   load from the lab app and run (acceptance C2).
 
 ## Carried to M3
 
@@ -78,6 +89,16 @@ restart after the FortiGate switched to UDP, and at every restart after that (li
   it stops the relay, and the lines in its memory are lost.
 - splunkd stops by itself after about 81 hours of uptime (limits). `lab-session stop` at the end of
   each day keeps it far below that.
+- Closing the Mac's lid sleeps it even with `caffeinate` running, and every VM freezes. After the wake
+  the Linux guests' clocks are reset, but the FortiGate stays behind until its NTP steps it (40 min 45 s
+  after the wake on 2026-12-30). `lab-session recover` reboots it only if it is still more than 3 s off
+  when it runs (limits, "Clocks").
+- The raw evidence folder (`~/VMs/m2-evidence`) is add-only. Its files are sealed (`chflags uchg`: no
+  change, rename or delete) and the folder is append-only (`chflags uappnd`): new files can be added,
+  nothing can be removed. Seal each new file once it is complete (`chflags uchg <file>`). A correction
+  is a new file, not an edit. Its `__pycache__` is sealed too, so Python writes no bytecode there; run
+  the scripts with `python3 -B` anyway. In the repo, CI fails a change that modifies or deletes a file
+  under `evidence/` (README indexes excepted), and writes no bytecode.
 
 Related folders:
 - [splunk/](../../splunk/): the compose file, the lab app, and the victim's forwarder app.

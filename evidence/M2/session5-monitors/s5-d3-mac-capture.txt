@@ -1,0 +1,70 @@
+== M2 D3 item 7, Mac: captured 2026-12-30T15:42:22Z, read-only, AFTER the five overnight files.
+History below (power log, low-memory report) is unchanged since the 15:31Z check. Memory/swap values are
+CURRENT at this capture, not the 15:31Z values (those are transcribed, labelled, at the end).
+
+-- uptime / power
+18:42  up 8 days, 15:35, 2 users, load averages: 1.88 1.84 1.65
+ -InternalBattery-0 (id=22872163)	100%; charged; 0:00 remaining present: true
+
+-- power log coverage (first line) and every Sleep/Wake/DarkWake line in it
+2026-12-23 18:48:51 +0300
+2026-12-28 20:51:15 +0300 Sleep               	Entering Sleep state due to 'Clamshell Sleep':TCPKeepAlive=acti
+2026-12-28 20:51:16 +0300 Wake Requests       	[*process=mDNSResponder request=Maintenance deltaSecs=7199 wake
+2026-12-28 21:11:22 +0300 DarkWake            	DarkWake from Deep Idle [CDN] : due to smc.sysState.Wake(0x7007
+2026-12-28 21:11:22 +0300 WakeDetails         	DriverReason:smc.sysState.Wake(0x70070000) - DriverDetails:    
+2026-12-28 21:11:22 +0300 WakeTime            	WakeTime: 0.321 sec                                            
+2026-12-28 21:11:43 +0300 Sleep               	Entering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=ac
+2026-12-28 21:11:44 +0300 Wake Requests       	[process=mDNSResponder request=Maintenance deltaSecs=7198 wakeA
+2026-12-28 21:11:47 +0300 DarkWake            	DarkWake from Deep Idle [CDN] : due to smc.sysState.Wake(0x7007
+2026-12-28 21:11:47 +0300 WakeDetails         	DriverReason:smc.sysState.Wake(0x70070000) - DriverDetails:    
+2026-12-28 21:11:47 +0300 WakeTime            	WakeTime: 0.316 sec                                            
+2026-12-28 21:12:09 +0300 Sleep               	Entering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=ac
+2026-12-28 21:12:11 +0300 Wake Requests       	[process=mDNSResponder request=Maintenance deltaSecs=7198 wakeA
+2026-12-28 21:12:11 +0300 DarkWake            	DarkWake from Deep Idle [CDN] : due to smc.sysState.Wake(0x7007
+2026-12-28 21:12:11 +0300 WakeDetails         	DriverReason:smc.sysState.Wake(0x70070000) - DriverDetails:    
+2026-12-28 21:12:16 +0300 Sleep               	Entering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=ac
+2026-12-28 21:12:17 +0300 Wake Requests       	[process=mDNSResponder request=Maintenance deltaSecs=7198 wakeA
+2026-12-28 21:16:21 +0300 Wake                	Wake from Deep Idle [CDNVA] : due to smc.sysState.Wake(0x700700
+2026-12-28 21:16:21 +0300 WakeDetails         	DriverReason:smc.sysState.Wake(0x70070000) - DriverDetails:    
+2026-12-28 21:16:21 +0300 WakeTime            	WakeTime: 0.305 sec                                            
+Sleep/Wake/DarkWake lines dated 2026-12-29 or 2026-12-30: 0
+
+-- caffeinate
+23567 Tue Dec 22 19:55:37 2026     caffeinate -dims
+  pid 23567(caffeinate): [0x0000e4570001a226] 190:46:48 PreventUserIdleSystemSleep named: "caffeinate command-line tool"  
+  Details: caffeinate asserting forever
+  --
+  pid 23567(caffeinate): [0x0000e4570005a227] 190:46:48 PreventUserIdleDisplaySleep named: "caffeinate command-line tool"  
+  Details: caffeinate asserting forever
+  --
+  pid 23567(caffeinate): [0x0000e4570007a228] 190:46:48 PreventSystemSleep named: "caffeinate command-line tool"  
+  Details: caffeinate asserting forever
+  --
+  pid 23567(caffeinate): [0x0000e457000fa229] 190:46:48 PreventDiskIdle named: "caffeinate command-line tool"  
+  Details: caffeinate asserting forever
+
+-- low-memory (Jetsam) reports since 2026-12-29 21:00 local
+/Library/Logs/DiagnosticReports/JetsamEvent-2026-12-30-065637.ips
+date 2026-12-30 06:56:37.58 +0300 (+0300 = 03:56:37Z)  largestProcess com.apple.Virtualization.Virtual
+  KILLED historicalaudiod pid 64882 reason per-process-limit ~16 MB
+  alive UTM                                pid 23440      85 MB  reason None
+  alive com.apple.Virtualization.Virtual   pid 87370    4109 MB  reason None
+  alive com.docker.backend                 pid 87342      32 MB  reason None
+  alive caffeinate                         pid 23567       2 MB  reason None
+  alive QEMULauncher                       pid 23581    1017 MB  reason None
+  alive QEMULauncher                       pid 23587    1092 MB  reason None
+  alive com.docker.backend                 pid 87343     189 MB  reason None
+  alive com.docker.backend                 pid 87344      28 MB  reason None
+  alive Python                             pid 92027      28 MB  reason None
+  alive QEMULauncher                       pid 95484    1913 MB  reason None
+
+-- memory and swap NOW (current values, not the 15:31Z ones)
+vm.swapusage: total = 4096.00M  used = 2908.88M  free = 1187.12M  (encrypted)
+kern.memorystatus_vm_pressure_level: 2
+PhysMem: 15G used (2301M wired, 5743M compressor), 121M unused.
+
+-- transcribed, NOT a raw capture: values read at about 2026-12-30T15:31Z during the D3 check
+   kern.memorystatus_vm_pressure_level: 1 (normal)
+   vm.swapusage: total = 4096.00M  used = 2916.88M  free = 1179.12M  (encrypted)
+   PhysMem: 15G used (2316M wired, 5355M compressor), 79M unused.
+   Docker VM /proc/meminfo: MemTotal 4010104 kB, MemAvailable 2260208 kB, SwapTotal 1048572 kB, SwapFree 664380 kB

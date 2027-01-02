@@ -1,0 +1,70 @@
+== M2 session 5 configuration monitoring tests B and C, started 2026-12-31T04:53:01.112Z
+== check before B
+check at Mac 04:53:02.05 UTC, tolerance 3 s
+  ok   FortiGate         +0.4 s   (HTTPS Date header, 1 s resolution; identity not verified, no secret sent)
+  ok   m1-attacker       -0.0 s   (guest agent, round trip 0.7 s)
+  ok   m1-victim         +0.9 s   (guest agent, round trip 0.2 s)
+  ok   Splunk            +0.0 s   (container clock (Docker Desktop VM), docker exec round trip 0.1 s)
+  ok   relay       pid 92027; UDP 192.168.64.1:5514 is its socket (netstat, lsof); from 192.168.64.4: accepted 33690, forwarded 33690, queued 0; dropped: other senders 1, queue full 0; state idle
+RESULT: pass
+check exit 0
+session pin set: SSH host key matched lab-pins; lab-ro read Fortinet_GUI_Server fingerprint; HTTPS certificate matched
+
+== before
+  address table: 16 entries, sha256/16 2f4091ce3cd72e78
+  GET soar_m2_test -> HTTP 404 (404 = not there)
+  lab_victim_host comment: 'M1: the victim VM (port3)'
+
+== B: create and delete soar_m2_test
+  2026-12-31T04:53:02.450Z  POST   cmdb/firewall/address (soar_m2_test, 10.77.99.99/32) -> HTTP 200 (158 ms)
+  2026-12-31T04:53:02.634Z  DELETE cmdb/firewall/address/soar_m2_test -> HTTP 200 (234 ms)
+  GET soar_m2_test -> HTTP 404 (404 = gone)
+
+== waiting 120 s so C starts 120 s after B's last call
+== check before C
+check at Mac 04:54:58.77 UTC, tolerance 3 s
+  ok   FortiGate         +0.6 s   (HTTPS Date header, 1 s resolution; identity not verified, no secret sent)
+  ok   m1-attacker       -0.0 s   (guest agent, round trip 0.7 s)
+  ok   m1-victim         +0.9 s   (guest agent, round trip 0.1 s)
+  ok   Splunk            +0.0 s   (container clock (Docker Desktop VM), docker exec round trip 0.0 s)
+  ok   relay       pid 92027; UDP 192.168.64.1:5514 is its socket (netstat, lsof); from 192.168.64.4: accepted 33709, forwarded 33709, queued 0; dropped: other senders 1, queue full 0; state idle
+RESULT: pass
+check exit 0
+
+== C: change the comment on lab_victim_host, then put the original back
+  2026-12-31T04:55:02.907Z  PUT    cmdb/firewall/address/lab_victim_host comment='M2 session 5 test C (restored by the test)' -> HTTP 200 (139 ms)
+  read back: 'M2 session 5 test C (restored by the test)'
+  2026-12-31T04:55:03.102Z  PUT    cmdb/firewall/address/lab_victim_host comment='M1: the victim VM (port3)' -> HTTP 200 (69 ms)
+  read back: 'M1: the victim VM (port3)'; equals the original: True
+
+== after: is the original configuration back?
+  address table: 16 entries, sha256/16 2f4091ce3cd72e78; entries that differ from before: none
+  lab_victim_host identical to before (every field): True
+  soar_m2_test present after: False
+
+== API calls that changed something (Mac UTC, time the request was sent)
+  B1 create  2026-12-31T04:53:02.450Z  POST   cmdb/firewall/address  HTTP 200
+  B2 delete  2026-12-31T04:53:02.634Z  DELETE cmdb/firewall/address/soar_m2_test  HTTP 200
+  C1 edit    2026-12-31T04:55:02.907Z  PUT    cmdb/firewall/address/lab_victim_host  HTTP 200
+  C2 restore 2026-12-31T04:55:03.102Z  PUT    cmdb/firewall/address/lab_victim_host  HTTP 200
+  gap from B's last call to C's first call: 120.0 s
+
+== FortiGate configuration events in lab_fortigate (waiting for the monitor's runs to cover them)
+  configuration events indexed since 2026-12-31T04:52:02.450Z: 3
+    indexed 2026-12-31T04:53:03.000Z  event 2026-12-31T04:53:03.000Z  soar-api https(192.168.64.1)  Delete firewall.address soar_m2_test  cfgattr None  logid 0100044547
+    indexed 2026-12-31T04:53:05.000Z  event 2026-12-31T04:53:05.000Z  soar-api https(192.168.64.1)  Add firewall.address soar_m2_test  cfgattr comment[M2 session 5 test B, deleted at once]subnet[10.77.99.99 255.255.255.255]  logid 0100044547
+    indexed 2026-12-31T04:55:06.000Z  event 2026-12-31T04:55:06.000Z  soar-api https(192.168.64.1)  Edit firewall.address lab_victim_host  cfgattr comment[M1: the victim VM (port3)->M2 session 5 test C (restored by the test)]comment[M2 session 5 test C (restored by the test)->M1: the victim VM (port3)]  logid 0100044547
+
+== lab_firewall_config_change: scheduled runs from 2026-12-31T04:52:02.450Z (covered through the minute after the last event: True)
+    run 04:53:00Z  success  results 0  fired 0  suppressed 0
+    run 04:54:00Z  success  results 0  fired 0  suppressed 0
+    run 04:55:00Z  success  results 0  fired 0  suppressed 0
+    run 04:56:00Z  success  results 1  fired 1  suppressed 0
+    run 04:57:00Z  success  results 0  fired 0  suppressed 0
+    run 04:58:00Z  success  results 0  fired 0  suppressed 0
+    run 04:59:00Z  success  results 0  fired 0  suppressed 0
+  Triggered Alerts (REST) since 2026-12-31T04:52:02.450Z: 1
+    2026-12-31T04:56:00.000Z  rows 1: [('soar-api', 'Edit', 'lab_victim_host', 'comment[M1: the victim VM (port3)->M2 session 5 test C (restored by the test)]comment[M2 session 5 test C (restored by the test)->M1: the victim VM (port3)]')]
+  _audit alert_fired since 2026-12-31T04:52:02.450Z: 1 ['04:56:00']
+
+== finished 2026-12-31T04:59:09.797Z

@@ -1,0 +1,5 @@
+== raw evidence folder made add-only, 2026-12-31T05:22:33Z (session 5 close, user request)
+files sealed (chflags uchg: no change, rename or delete): 140
+__pycache__ sealed (uchg): Python can no longer write bytecode into this folder
+folder flag uappnd: new files can be added; nothing can be removed or renamed
+check: files not sealed: 0; folder flags: uappnd

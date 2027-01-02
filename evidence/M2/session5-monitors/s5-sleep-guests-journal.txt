@@ -1,0 +1,34 @@
+== m1-attacker (exit 0)
+uptime_s 686954.74 now 16:22:16.308
+2026-12-30T15:36:38.515615+00:00 attacker qemu-ga[486]: info: guest-exec called: "/bin/sh -c echo uptime_s $(cut -d' ' -f1 /proc/uptime); echo boots $(journalctl --list-boots --no-pager 2>/dev/null | tail -2 | tr -s ' ' | cut -c1-90 | tr '\n' ';'); journalctl --since '2026-12-29 18:30:00' --no-pager -o short-iso 2>/dev/null | grep -i -E 'time has been changed|clock (change|step)|time jump|system clock|Reboot|Shutting down|Started.*session' | grep -v -i 'Started session-' | tail -8; echo journal_lines_since_window $(journalctl --since '2026-12-29 19:01:10' --no-pager -q 2>/dev/null | wc -l)"
+2026-12-30T16:17:44.774727+00:00 attacker systemd-resolved[292]: Clock change detected. Flushing caches.
+2026-12-30T16:22:16.296171+00:00 attacker qemu-ga[486]: info: guest-exec called: "/bin/sh -c echo uptime_s $(cut -d' ' -f1 /proc/uptime) now $(date -u +%H:%M:%S.%N | cut -c1-12); journalctl --since '2026-12-30 15:30:00' --no-pager -o short-iso-precise 2>/dev/null | grep -i -E 'time has been changed|clock change|time jump|jumped|Reboot|Shutting down|system clock|timesync|chrony|ntp' | tail -12; echo; echo last_journal_lines:; journalctl --since '2026-12-30 15:55:00' --no-pager -o short-iso-precise -q 2>/dev/null | tail -12 | cut -c1-160"
+
+last_journal_lines:
+2026-12-30T16:17:44.774727+00:00 attacker systemd-resolved[292]: Clock change detected. Flushing caches.
+2026-12-30T16:20:59.191204+00:00 attacker qemu-ga[486]: info: guest-exec called: "/bin/sh -c date -u +%s.%N"
+2026-12-30T16:20:59.199885+00:00 attacker qemu-ga[486]: info: guest-exec-status called, pid: 5336
+2026-12-30T16:20:59.705481+00:00 attacker qemu-ga[486]: info: guest-exec-status called, pid: 5336
+2026-12-30T16:21:00.608874+00:00 attacker qemu-ga[486]: info: guest-exec called: "/bin/sh -c date -u +%s.%N"
+2026-12-30T16:21:00.612633+00:00 attacker qemu-ga[486]: info: guest-exec-status called, pid: 5339
+2026-12-30T16:22:16.296171+00:00 attacker qemu-ga[486]: info: guest-exec called: "/bin/sh -c echo uptime_s $(cut -d' ' -f1 /proc/uptime) now $(date -u +%H:%M:%S
+2026-12-30T16:22:16.311744+00:00 attacker qemu-ga[486]: info: guest-exec-status called, pid: 5342
+== m1-victim (exit 0)
+uptime_s 687149.29 now 16:22:17.027
+2026-12-30T15:36:59.878738+00:00 victim qemu-ga[487]: info: guest-exec called: "/bin/sh -c echo uptime_s $(cut -d' ' -f1 /proc/uptime); echo boots $(journalctl --list-boots --no-pager 2>/dev/null | tail -2 | tr -s ' ' | cut -c1-90 | tr '\n' ';'); journalctl --since '2026-12-29 18:30:00' --no-pager -o short-iso 2>/dev/null | grep -i -E 'time has been changed|clock (change|step)|time jump|system clock|Reboot|Shutting down|Started.*session' | grep -v -i 'Started session-' | tail -8; echo journal_lines_since_window $(journalctl --since '2026-12-29 19:01:10' --no-pager -q 2>/dev/null | wc -l)"
+2026-12-30T16:17:44.787333+00:00 victim systemd-resolved[289]: Clock change detected. Flushing caches.
+2026-12-30T16:22:17.018836+00:00 victim qemu-ga[487]: info: guest-exec called: "/bin/sh -c echo uptime_s $(cut -d' ' -f1 /proc/uptime) now $(date -u +%H:%M:%S.%N | cut -c1-12); journalctl --since '2026-12-30 15:30:00' --no-pager -o short-iso-precise 2>/dev/null | grep -i -E 'time has been changed|clock change|time jump|jumped|Reboot|Shutting down|system clock|timesync|chrony|ntp' | tail -12; echo; echo last_journal_lines:; journalctl --since '2026-12-30 15:55:00' --no-pager -o short-iso-precise -q 2>/dev/null | tail -12 | cut -c1-160"
+
+last_journal_lines:
+2026-12-30T15:58:02.957118+00:00 victim systemd[1]: Starting apt-daily.service - Daily apt download activities...
+2026-12-30T15:58:18.208052+00:00 victim systemd[1]: apt-daily.service: Deactivated successfully.
+2026-12-30T15:58:18.208307+00:00 victim systemd[1]: Finished apt-daily.service - Daily apt download activities.
+2026-12-30T15:58:18.209282+00:00 victim systemd[1]: apt-daily.service: Consumed 1.111s CPU time, 128.3M memory peak.
+2026-12-30T16:17:44.787333+00:00 victim systemd-resolved[289]: Clock change detected. Flushing caches.
+2026-12-30T16:20:59.876474+00:00 victim qemu-ga[487]: info: guest-exec called: "/bin/sh -c date -u +%s.%N"
+2026-12-30T16:20:59.884974+00:00 victim qemu-ga[487]: info: guest-exec-status called, pid: 5182
+2026-12-30T16:21:00.389185+00:00 victim qemu-ga[487]: info: guest-exec-status called, pid: 5182
+2026-12-30T16:21:00.757128+00:00 victim qemu-ga[487]: info: guest-exec called: "/bin/sh -c date -u +%s.%N"
+2026-12-30T16:21:00.768293+00:00 victim qemu-ga[487]: info: guest-exec-status called, pid: 5185
+2026-12-30T16:22:17.018836+00:00 victim qemu-ga[487]: info: guest-exec called: "/bin/sh -c echo uptime_s $(cut -d' ' -f1 /proc/uptime) now $(date -u +%H:%M:%S.%
+2026-12-30T16:22:17.025294+00:00 victim qemu-ga[487]: info: guest-exec-status called, pid: 5188

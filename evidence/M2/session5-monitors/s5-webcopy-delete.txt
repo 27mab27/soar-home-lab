@@ -1,0 +1,20 @@
+== remove the Splunk Web copies of the monitors, 2026-12-31T05:15:08.16Z
+
+== lab_clock_skew threshold history (Splunk configuration tracker, search/local/savedsearches.conf)
+  2026-12-31T04:13:50.08Z  search: | where abs(median_lag)>5 | eval  ->  | where abs(median_lag)>10 | eva
+  2026-12-30T16:33:01.35Z  search: (none)  ->  | where abs(median_lag)>5 | eval
+
+== lab_clock_skew: before: REST 1 [('search', 'admin')]; on disk ['/opt/splunk/etc/apps/search/local/savedsearches.conf']
+  2026-12-31T05:15:08.54Z  DELETE /servicesNS/admin/search/saved/searches/lab_clock_skew -> HTTP 200
+  after: REST 0; on disk []
+
+== lab_source_silent: before: REST 1 [('search', 'admin')]; on disk ['/opt/splunk/etc/apps/search/local/savedsearches.conf']
+  2026-12-31T05:15:09.91Z  DELETE /servicesNS/admin/search/saved/searches/lab_source_silent -> HTTP 200
+  after: REST 0; on disk []
+
+== lab_firewall_config_change: before: REST 1 [('search', 'admin')]; on disk ['/opt/splunk/etc/apps/search/local/savedsearches.conf']
+  2026-12-31T05:15:11.27Z  DELETE /servicesNS/admin/search/saved/searches/lab_firewall_config_change -> HTTP 200
+  after: REST 0; on disk []
+
+== lab app definitions still loaded: lab_ssh_bruteforce 1, lab_bad_ip_contact 1
+== finished 2026-12-31T05:15:12.56Z

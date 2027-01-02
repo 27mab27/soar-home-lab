@@ -1,0 +1,14 @@
+== Splunk WARN PipelineCpuUsageTracker (indexer only, host!=victim):
+== indexer splunkd.log WARN+ by component (host!=victim):
+   {'log_level': 'WARN', 'component': 'PipelineCpuUsageTracker', 'count': '24'}
+== victim forwarder splunkd.log WARN+ by component:
+   (none)
+== victim forwarder health.log, non-green lines:
+   colors seen: [{'color': 'green', 'count': '615'}]
+== victim forwarder: monitored-file input (TailReader/TailingProcessor/WatchedFile) lines:
+   {'log_level': 'INFO', 'component': 'TailReader', 'count': '2470'}
+   {'log_level': 'INFO', 'component': 'WatchedFile', 'count': '51'}
+== FortiGate 'System performance statistics' cadence (5-min heartbeat-like event):
+   count 247 (expected about 247.0); first 19:05:16 last 15:35:32; longest gap 302 s (19:20:15..19:25:17); gaps > 310 s: 0 (edges excluded); min gap 245 s
+== indexer-side SSL / 9997 accept errors (any component, message mentions 9997 or victim):
+   [{'count': '0'}]

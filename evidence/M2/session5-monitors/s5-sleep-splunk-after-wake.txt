@@ -1,0 +1,41 @@
+now 16:23:08
+== searches you ran since 15:45Z mentioning lag/skew/indextime (_audit, admin, newest first)
+  16:21:27  et=None lt=None
+    'search index=lab_fortigate _index_earliest=1798645800 | eval m=floor(_indextime/60)*60 | stats count by m | sort m | export add_timestamp=f add_offset=t format=json segmentation=none'
+  16:21:27  et=None lt=None
+    'search index=lab_fortigate _index_earliest=1798645800 | eval it=_indextime, t=_time | table it t type subtype logid logdesc action srcip dstip dstport msg user ui | sort 0 it | export add_timestamp=f add_offset=t format=json segmentation=none'
+  16:20:03  et=None lt=None
+    'search (index=lab_fortigate) OR (index=_internal host=victim)
+| eval lag=_indextime - _time
+| stats median(lag) AS median_lag count AS events BY index host'
+  16:19:08  et=None lt=None
+    'search (index=lab_fortigate) OR (index=_internal host=victim)
+| eval lag=_indextime - _time
+| stats median(lag) AS median_lag count AS events BY host'
+== victim forwarder (_internal host=victim): _indextime - _time per 5 min  [negative = victim ahead]
+  idx 15:30  n  233  min   -21.86  median   -21.17  max   -18.17
+  idx 15:35  n  237  min   -21.92  median   -21.18  max   -18.18
+  idx 15:40  n  236  min   -21.98  median   -18.18  max   -18.18
+  idx 15:45  n  220  min   -22.00  median   -21.18  max   -18.17
+  idx 15:50  n  228  min   -22.18  median   -21.18  max   -21.17
+  idx 15:55  n  222  min   -22.30  median   -22.18  max   -19.10
+  idx 16:00  n  231  min  -786.17  median   -22.18  max   -18.84
+  idx 16:05  n    1  min  -785.51  median  -785.51  max  -785.51
+  idx 16:15  n   90  min    -0.94  median    +2.89  max    +2.89
+  idx 16:20  n  152  min    -0.67  median    +0.82  max    +2.93
+== FortiGate: _indextime - eventtime per 5 min (by index time)
+  idx 15:30  n   15  median    -0.14
+  idx 15:35  n   15  median    +0.16
+  idx 15:40  n   12  median    +0.23
+  idx 15:45  n   30  median    +0.25
+  idx 15:50  n   12  median    +0.12
+  idx 15:55  n   12  median    -0.01
+  idx 16:00  n  114  median    +0.45
+  idx 16:15  n    5  median  +785.98
+  idx 16:20  n    6  median  +785.56
+== scheduler: both detections, runs scheduled 16:00-16:25Z
+  lab_ssh_bruteforce: runs 12  first 16:00:00 last 16:23:00  gaps>60s [('16:06:00', '16:19:00')]  status ['success']  fired 0
+  lab_bad_ip_contact: runs 12  first 16:00:00 last 16:23:00  gaps>60s [('16:06:00', '16:19:00')]  status ['success']  fired 0
+== other scheduled searches seen since 15:45Z (session 5 monitors?)
+   {'savedsearch_name': 'Bucket Copy Trigger', 'count': '1', 'status': 'success', 'app': 'splunk_archiver', 'user': 'nobody'}
+== Splunk startup_time 2026-12-29T18:59:14Z  health red

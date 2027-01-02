@@ -1,0 +1,8 @@
+== lab-session stop (second run: finish the session 5 close; the VMs were already off), started 2027-01-02T15:07:25Z
+stop: relay is not running
+stop: Docker is not running; Splunk is not running either
+stop: FortiGate-7.6.9 is not running
+stop: m1-attacker is not running
+stop: m1-victim is not running
+stop: keep-awake (caffeinate) released (pid 23567)
+== exit 0 at 2027-01-02T15:07:27Z

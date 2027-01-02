@@ -1,0 +1,36 @@
+== lab_clock_skew alert evidence, captured 2026-12-30T16:36:36Z (read-only; before lab-session recover)
+
+-- definition(s) of lab_clock_skew, every app and owner (REST, read only)
+copies: 1
+  app search  owner admin  sharing app  updated 2026-12-30T16:33:01+00:00
+    search = (index=lab_fortigate OR (index=_internal host=victim)) earliest=-24h latest=+24h _index_earliest=-5m
+| eval lag=_indextime - _time
+| stats median(lag) AS median_lag count AS events BY host
+| where abs(median_lag)>5
+| eval rule_name="lab_clock_skew"
+    cron_schedule = */5 * * * *
+    dispatch.earliest_time = 0
+    dispatch.latest_time = 
+    is_scheduled = True
+    disabled = False
+    alert_condition = 
+    alert.track = True
+    alert.severity = 3
+    alert.digest_mode = False
+    alert.suppress = True
+    alert.suppress.fields = host
+    alert.suppress.period = 60m
+    actions = 
+    description = 
+
+-- Triggered Alerts (fired_alerts REST)
+entries: 1
+  trigger 2026-12-30T16:35:00Z  app search  severity 3  sid scheduler__admin__search__RMD5288deb0ef6dd612e_at_1798648500_2597
+    result: {'host': 'fgt.lab.internal', 'median_lag': '785', 'events': '11', 'rule_name': 'lab_clock_skew'}
+
+-- _audit action=alert_fired for lab_clock_skew (last 3 h)
+  2026-12-30T16:35:00Z  app search  severity 3  sid scheduler__admin__search__RMD5288deb0ef6dd612e_at_1798648500_2597
+
+-- scheduler log for lab_clock_skew (last 3 h)
+  scheduled 2026-12-30T16:35:00Z  success  results 1  fired 1  suppressed 0  user admin  app search  run 0.188 s
+  runs 1; fired 1; suppressed 0

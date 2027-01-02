@@ -1,0 +1,24 @@
+== lab_expected_sources load, started 2026-12-31T04:19:04.353Z (live reload approved by the user)
+== 1. before any reload
+  definition (REST data/transforms/lookups): HTTP 200; definitions named lab_expected_sources: 0
+  lookup table file: HTTP 200; [('lab_expected_sources.csv', 'lab_m1', 'global')]
+== 2. reload: definition not visible; one call at 2026-12-31T04:19:04.469Z: GET /servicesNS/nobody/lab_m1/data/transforms/lookups/_reload
+  HTTP 200  
+== 3. after
+  definition (REST data/transforms/lookups): HTTP 200; definitions named lab_expected_sources: 1
+    app lab_m1  owner nobody  sharing global  perms {'read': ['*'], 'write': ['admin']}  filename lab_expected_sources.csv  match_type (none)
+== 4. from the Search app (servicesNS/admin/search)
+  | inputlookup lab_expected_sources
+    HTTP 200; rows 2; messages none
+      {'host': 'fgt.lab.internal', 'what': 'firewall logs through the relay'}
+      {'host': 'victim', 'what': 'forwarder internal logs'}
+  | inputlookup lab_expected_sources | stats count
+    HTTP 200; rows 1; messages none
+      {'count': '2'}
+  | inputlookup lab_bad_ips | stats count
+    HTTP 200; rows 1; messages none
+      {'count': '2'}
+== 5. splunkd health and uptime
+  health: green
+  startup_time 2026-12-29T18:59:14.000Z (unchanged means no restart)
+== finished 2026-12-31T04:19:07.086Z

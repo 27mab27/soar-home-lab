@@ -8,6 +8,9 @@ on:
 permissions:
   contents: read
 
+env:
+  PYTHONDONTWRITEBYTECODE: "1" # no __pycache__ anywhere, evidence folders included (M2 session 5)
+
 jobs:
   secret-scan:
     name: secret scan (full history)
@@ -61,9 +64,42 @@ jobs:
                   bad += 1
                   print("FAIL", path, e)
           sys.exit(1 if bad else 0)'
-      - name: Python compiles
-        run: git ls-files -z '*.py' | xargs -0 python3 -m py_compile
+      - name: Python compiles (syntax only; no bytecode written)
+        run: |
+          git ls-files -z '*.py' | python3 -I -B -c '
+          import sys
+          bad = 0
+          for path in filter(None, sys.stdin.read().split("\0")):
+              try:
+                  compile(open(path, "rb").read(), path, "exec")
+              except (SyntaxError, ValueError) as e:
+                  bad += 1
+                  print("FAIL", path, e)
+          sys.exit(1 if bad else 0)'
       - name: shell syntax
         run: |
           sh -n tools/hooks/pre-commit
           for f in tools/lab-session/lab-session tools/lab-ca/lab-ca tools/lab-token tools/lab-relay/lab-relay tools/lab-attack/lab-attack; do bash -n "$f"; done
+
+  evidence:
+    name: evidence is add-only
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # needs main to find where this change starts
+          persist-credentials: false
+      - name: no file under evidence/ changed, renamed or deleted (README.md indexes excepted)
+        run: |
+          base=$(git merge-base origin/main HEAD)
+          # on main itself, check the commit just pushed (its first parent is the previous main)
+          if [ "$base" = "$(git rev-parse HEAD)" ]; then base=$(git rev-parse -q --verify 'HEAD^1' || echo "$base"); fi
+          echo "comparing $base..HEAD"
+          bad=$(git diff --name-status --no-renames "$base" HEAD -- evidence/ | awk -F'\t' '$1 != "A" && $2 !~ /(^|\/)README\.md$/')
+          if [ -n "$bad" ]; then
+            echo "evidence/ is add-only: add a new file instead of changing or removing one. Changed:"
+            echo "$bad"
+            exit 1
+          fi
+          echo "ok: evidence/ only gained files"

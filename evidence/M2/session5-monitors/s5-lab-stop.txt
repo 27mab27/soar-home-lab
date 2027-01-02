@@ -1,0 +1,8 @@
+== lab-session stop, started 2026-12-31T05:15:30Z (session 5 close, user-requested)
+stop: relay stopped (pid 92027); from 192.168.64.4: accepted 33782, forwarded 33782, queued 0; dropped: other senders 1, queue full 0; left in queue (lost) 0
+stop: m1-splunk exited unhealthy after 14 s; splunkd.log: "Shutdown complete in 5.268 seconds" (container exit code 143; 143 is the image's normal code after a stop signal)
+stop: type this on the FortiGate console:
+    execute shutdown      (answer y)
+stop: waiting up to 5 minutes for the FortiGate to power off
+stop: FortiGate STILL RUNNING - stop it, then rerun
+== exit 2 at 2026-12-31T05:20:47Z

@@ -1,0 +1,7 @@
+== lab-session recover, started 2026-12-30T16:37:57Z (user-requested, session 5; attempt 2, line-buffered log)
+recover: FortiGate off by -784.9 s; restarting it (a fresh boot takes the right time)
+recover: type this on the FortiGate console:
+    execute shutdown      (answer y)
+recover: waiting up to 5 minutes for the FortiGate to power off
+recover: FortiGate STILL RUNNING - stop it, then rerun
+== exit 2 at 2026-12-30T16:42:59Z

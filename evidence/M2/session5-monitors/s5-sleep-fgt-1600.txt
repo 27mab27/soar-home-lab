@@ -1,0 +1,93 @@
+now 16:21:27Z
+== lab_fortigate events INDEXED since 15:50Z (index time), wide event-time range; last 70 by index time
+count 146
+  idx 16:00:07  evt 16:00:07  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:07  evt 16:00:07  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:07  evt 16:00:07  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:07  evt 16:00:07  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:08  evt 16:00:08  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:08  evt 16:00:08  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:08  evt 16:00:08  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:08  evt 16:00:08  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:08  evt 16:00:08  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:08  evt 16:00:08  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:08  evt 16:00:08  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:09  evt 16:00:09  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:09  evt 16:00:09  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:09  evt 16:00:09  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:09  evt 16:00:09  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:09  evt 16:00:09  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:09  evt 16:00:09  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:09  evt 16:00:09  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:09  evt 16:00:09  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:09  evt 16:00:09  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:09  evt 16:00:09  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:09  evt 16:00:09  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:09  evt 16:00:09  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:09  evt 16:00:09  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:09  evt 16:00:09  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:10  evt 16:00:10  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:10  evt 16:00:10  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:10  evt 16:00:10  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:10  evt 16:00:10  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:11  evt 16:00:11  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:11  evt 16:00:11  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:11  evt 16:00:11  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:11  evt 16:00:11  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:11  evt 16:00:11  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:11  evt 16:00:11  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:11  evt 16:00:11  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:11  evt 16:00:11  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:11  evt 16:00:11  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:11  evt 16:00:11  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:11  evt 16:00:11  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:11  evt 16:00:11  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:11  evt 16:00:11  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:11  evt 16:00:11  lag      +0  event/security-rating  0110052002  Security Rating check result   >:  Security Rating check completed.   
+  idx 16:00:12  evt 16:00:12  lag      +0  event/security-rating  0110052000  Security Rating summary   >:  Security Rating optimization report summary.   
+  idx 16:00:12  evt 16:00:12  lag      +0  event/security-rating  0110052000  Security Rating summary   >:  Security Rating coverage report summary.   
+  idx 16:00:12  evt 16:00:12  lag      +0  event/security-rating  0110052000  Security Rating summary   >:  Security Rating posture report summary.   
+  idx 16:00:23  evt 16:00:22  lag      +1  traffic/forward  0000000013  None  client-rst 10.77.20.10>192.168.64.1:9997     
+  idx 16:00:33  evt 16:00:33  lag      +0  event/system  0100040704  System performance statistics  perf-stats >:  Performance statistics: average CPU: 0, memory:  46, concurrent sessions:  9, setup-rate:    
+  idx 16:00:52  evt 16:00:52  lag      +0  traffic/forward  0000000013  None  client-rst 10.77.20.10>192.168.64.1:9997     
+  idx 16:01:22  evt 16:01:22  lag      +0  traffic/forward  0000000013  None  client-rst 10.77.20.10>192.168.64.1:9997     
+  idx 16:01:49  evt 16:01:49  lag      +0  traffic/local  0001000014  None  accept 192.168.64.4>208.91.112.60:123     
+  idx 16:01:49  evt 16:01:49  lag      +0  traffic/local  0001000014  None  accept 192.168.64.4>208.91.112.63:123     
+  idx 16:01:52  evt 16:01:52  lag      +0  traffic/forward  0000000013  None  client-rst 10.77.20.10>192.168.64.1:9997     
+  idx 16:01:56  evt 16:01:56  lag      +0  traffic/local  0001000014  None  accept 192.168.64.4>208.91.112.61:123     
+  idx 16:02:06  evt 16:02:05  lag      +1  traffic/local  0001000014  None  accept 192.168.64.4>208.91.112.62:123     
+  idx 16:02:22  evt 16:02:22  lag      +0  traffic/forward  0000000013  None  client-rst 10.77.20.10>192.168.64.1:9997     
+  idx 16:02:52  evt 16:02:52  lag      +0  traffic/forward  0000000013  None  client-rst 10.77.20.10>192.168.64.1:9997     
+  idx 16:03:21  evt 16:03:21  lag      +0  traffic/forward  0000000013  None  client-rst 10.77.20.10>192.168.64.1:9997     
+  idx 16:03:52  evt 16:03:52  lag      +0  traffic/forward  0000000013  None  client-rst 10.77.20.10>192.168.64.1:9997     
+  idx 16:03:56  evt 16:03:56  lag      +0  traffic/local  0001000014  None  close 192.168.64.4>192.168.64.1:53     
+  idx 16:04:22  evt 16:04:22  lag      +0  traffic/forward  0000000013  None  client-rst 10.77.20.10>192.168.64.1:9997     
+  idx 16:04:51  evt 16:04:51  lag      +0  traffic/forward  0000000013  None  client-rst 10.77.20.10>192.168.64.1:9997     
+  idx 16:18:27  evt 16:05:21  lag    +786  traffic/forward  0000000013  None  client-rst 10.77.20.10>192.168.64.1:9997     
+  idx 16:18:38  evt 16:05:33  lag    +785  event/system  0100040704  System performance statistics  perf-stats >:  Performance statistics: average CPU: 6, memory:  44, concurrent sessions:  5, setup-rate:    
+  idx 16:18:57  evt 16:05:51  lag    +786  traffic/forward  0000000013  None  client-rst 10.77.20.10>192.168.64.1:9997     
+  idx 16:19:26  evt 16:06:21  lag    +785  traffic/forward  0000000013  None  client-rst 10.77.20.10>192.168.64.1:9997     
+  idx 16:19:57  evt 16:06:51  lag    +786  traffic/forward  0000000013  None  client-rst 10.77.20.10>192.168.64.1:9997     
+  idx 16:20:26  evt 16:07:20  lag    +786  traffic/forward  0000000013  None  client-rst 10.77.20.10>192.168.64.1:9997     
+  idx 16:20:56  evt 16:07:51  lag    +785  traffic/forward  0000000013  None  client-rst 10.77.20.10>192.168.64.1:9997     
+  idx 16:21:26  evt 16:08:20  lag    +786  traffic/forward  0000000013  None  client-rst 10.77.20.10>192.168.64.1:9997     
+== indexed per minute since 15:50Z
+  15:50  4
+  15:51  2
+  15:52  2
+  15:53  2
+  15:54  2
+  15:55  3
+  15:56  2
+  15:57  2
+  15:58  3
+  15:59  2
+  16:00  101
+  16:01  5
+  16:02  3
+  16:03  3
+  16:04  2
+  16:18  3
+  16:19  2
+  16:20  2
+  16:21  1
