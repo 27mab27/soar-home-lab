@@ -1,0 +1,8 @@
+    9 WARN HttpListener [2020 webui] - Socket error from <ip:port> while idling: error:0A000416:SSL routines::sslv3 alert certificate unknown
+    8 WARN SSLCommon [2020 webui] - Received fatal SSL3 alert. ssl_state='SSLv3/TLS write finished', alert_description='certificate unknown'
+    6 ERROR X509Verify [221867 ApplicationUpdateThread] - Server  X509 certificate (CN=DigiCert Global Root G2,OU=www.digicert.com,O=DigiCert Inc,C=US) failed validation; error=19, reason="self-signed certificate in certificate chain"
+    6 WARN SSLCommon [221867 ApplicationUpdateThread] - Received fatal SSL3 alert. ssl_state='error', alert_description='unknown CA'
+    1 ERROR ApplicationUpdater [221867 ApplicationUpdateThread] - Error checking for update, URL=https://apps.splunk.com/api/apps:resolve/checkforupgrade: error:0A000086:SSL routines::certificate verify failed - please check the output of the `openssl
+    1 ERROR PersistentScript [221907 PersistentScriptIo] - From {/opt/splunk/bin/python3.9 /opt/splunk/lib/python3.9/site-packages/splunk/persistconn/appserver.py}:   import pkg_resources
+    1 ERROR PersistentScript [221907 PersistentScriptIo] - From {/opt/splunk/bin/python3.9 /opt/splunk/lib/python3.9/site-packages/splunk/persistconn/appserver.py}: /opt/splunk/lib/python3.9/site-packages/cherrypy/__init__.py:60: UserWarning: pkg_re
+    1 WARN SSLCommon [2020 webui] - Received fatal SSL3 alert. ssl_state='SSLv3/TLS write server done', alert_description='certificate unknown'

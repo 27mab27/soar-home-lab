@@ -1,0 +1,81 @@
+read at Mac 2026-12-30 15:30:08.376Z
+
+== VMs (UTM status)
+  FortiGate-7.6.9  started
+  m1-attacker      started
+  m1-victim        started
+
+== clocks vs Mac (read only, NOT corrected)
+  FortiGate      +0.65 s  (HTTPS Date header, 1 s resolution; identity not verified, no secret sent)
+  m1-attacker    +0.09 s  (guest agent date, round trip 0.7 s)
+  m1-victim     +20.91 s  (guest agent date, round trip 0.2 s)
+  Splunk         +0.04 s  (docker exec date, round trip 0.1 s)
+  -- second reading
+  FortiGate      +0.72 s  (HTTPS Date header, 1 s resolution; identity not verified, no secret sent)
+  m1-attacker    +0.33 s  (guest agent date, round trip 0.1 s)
+  m1-victim     +20.89 s  (guest agent date, round trip 0.1 s)
+  Splunk         +0.02 s  (docker exec date, round trip 0.1 s)
+
+== relay
+  ok pid 92027; UDP 192.168.64.1:5514 is its socket (netstat, lsof); from 192.168.64.4: accepted 31145, forwarded 31145, queued 0; dropped: other senders 1, queue full 0; state idle
+  status: {"allow": ["192.168.64.4"], "counters": {"accepted": 31145, "connect_failures": 19, "dropped_empty": 0, "dropped_queue_full": 0, "dropped_source": 1, "forwarded_batches": 21987, "forwarded_lines": 31145, "newlines_replaced": 0, "not_ready": 24634, "received": 31146, "send_failures": 0, "unconfirmed": 0}, "dropped_by_source": {"192.168.64.1": 1}, "last_error": "connection closed before sending: Splunk's input is not listening yet", "last_forward_utc": "2026-12-30T15:30:00.686Z", "listen": "192.168.64.1:5514/udp", "pid": 92027, "program": "lab-relay", "queue_bytes": 0, "queue_lines": 0, "queue_max_bytes": 16777216, "queue_max_lines": 10000, "queue_peak_lines": 5735, "started_utc": "2026-12-23T20:46:44.736Z", "state": "idle", "target": "127.0.0.1:5515/tcp", "written_epoch": 1798644608.148, "written_utc": "2026-12-30T15:30:08.148Z"}
+  relay.log last 15 lines:
+    2026-12-30T14:49:47.814Z lab-relay[92027] state: idle
+    2026-12-30T14:57:18.960Z lab-relay[92027] state: forwarding
+    2026-12-30T14:57:19.267Z lab-relay[92027] state: idle
+    2026-12-30T15:01:47.901Z lab-relay[92027] state: forwarding
+    2026-12-30T15:01:48.218Z lab-relay[92027] state: idle
+    2026-12-30T15:13:48.479Z lab-relay[92027] state: forwarding
+    2026-12-30T15:13:48.796Z lab-relay[92027] state: idle
+    2026-12-30T15:14:04.566Z lab-relay[92027] state: forwarding
+    2026-12-30T15:14:04.880Z lab-relay[92027] state: idle
+    2026-12-30T15:20:32.763Z lab-relay[92027] state: forwarding
+    2026-12-30T15:20:33.071Z lab-relay[92027] state: idle
+    2026-12-30T15:25:32.725Z lab-relay[92027] state: forwarding
+    2026-12-30T15:25:33.037Z lab-relay[92027] state: idle
+    2026-12-30T15:25:48.722Z lab-relay[92027] state: forwarding
+    2026-12-30T15:25:49.036Z lab-relay[92027] state: idle
+
+== caffeinate
+  pid file 23567 -> 23567 Tue Dec 22 19:55:37 2026     caffeinate -dims
+  assertions: 12 lines mention caffeinate
+
+== Splunk container
+   status=running health=healthy started=2026-12-29T18:58:27.332435379Z restarts=0 oom=false exit=0 id=9e3bbbee6e5f
+  health log (last 3):
+    ['2026-12-30 15:28:44.989290714 +0000 UTC exit=0', '2026-12-30 15:29:15.337640673 +0000 UTC exit=0', '2026-12-30 15:29:45.662556673 +0000 UTC exit=0']
+  processes:
+PID ELAPSED                  STARTED COMMAND
+      1   73903 Tue Dec 29 18:58:26 2026 /bin/bash /sbin/entrypoint.sh start-service
+   1490   73855 Tue Dec 29 18:59:14 2026 /run/rosetta/rosetta /opt/splunk/bin/splunkd splunkd -p 8089 start
+   1491   73855 Tue Dec 29 18:59:14 2026 /run/rosetta/rosetta /opt/splunk/bin/splunkd splunkd -p 8089 start
+   1673   73849 Tue Dec 29 18:59:20 2026 /run/rosetta/rosetta /opt/splunk/bin/compsup compsup daemon
+   1766   73848 Tue Dec 29 18:59:21 2026 /run/rosetta/rosetta /opt/splunk/bin/python3.9 /opt/splunk/bin/python3.9 -O /opt/splunk/lib/python3.9/site-packages/splunk/appserver/mrsparkle/root.py --proxied=127.0.0.1,8065,8000
+   1771   73848 Tue Dec 29 18:59:21 2026 /run/rosetta/rosetta /opt/splunk/var/run/supervisor/pkg-run/pkg-ipc_broker3355633940/ipc_broker /opt/splunk/var/run/supervisor/pkg-run/pkg-ipc_broker3355633940/ipc_broker
+   1825   73847 Tue Dec 29 18:59:22 2026 /run/rosetta/rosetta /opt/splunk/var/run/supervisor/pkg-run/pkg-cmp-orchestrator42435289/cmp-orchestrator /opt/splunk/var/run/supervisor/pkg-run/pkg-cmp-orchestrator42435289/cmp-orchestrator
+   1831   73847 Tue Dec 29 18:59:22 2026 /run/rosetta/rosetta /opt/splunk/bin/splunkd /opt/splunk/bin/splunkd instrument-resource-usage -p 8089
+   1837   73847 Tue Dec 29 18:59:22 2026 /run/rosetta/rosetta /opt/splunk/var/run/supervisor/pkg-run/pkg-identity69154466/identity /opt/splunk/var/run/supervisor/pkg-run/pkg-identity69154466/identity
+   1847   73846 Tue Dec 29 18:59:23 2026 /run/rosetta/rosetta /opt/splunk/var/run/supervisor/pkg-run/pkg-cmp-orchestrator42435289/spl-lang-server-sockets /opt/splunk/var/run/supervisor/pkg-run/pkg-cmp-orchestrator42435289/spl-lang-server-sockets --address /opt/splunk/var/run/splunk/orchestrator/lsp-1825.sock --log-file /opt/splunk/var/log/splunk/language-server.log -Xmx3g
+   1854   73846 Tue Dec 29 18:59:23 2026 /run/rosetta/rosetta /opt/splunk/var/run/supervisor/pkg-run/pkg-agent-manager1138264148/agent-manager /opt/splunk/var/run/supervisor/pkg-run/pkg-agent-manager1138264148/agent-manager
+   1923   73845 Tue Dec 29 18:59:24 2026 /run/rosetta/rosetta /opt/splunk/var/run/supervisor/pkg-run/pkg-spotlight-collector3284915405/spotlight-collector /opt/splunk/var/run/supervisor/pkg-run/pkg-spotlight-collector3284915405/spotlight-collector
+   2777   73828 Tue Dec 29 18:59:41 2026 /run/rosetta/rosetta /usr/bin/sudo sudo -u splunk tail -n 0 -F /opt/splunk/var/log/splunk/splunkd_stderr.log
+   2779   73828 Tue Dec 29 18:59:41 2026 /run/rosetta/rosetta /usr/bin/coreutils /usr/bin/coreutils --coreutils-prog-shebang=tail /bin/tail -n 0 -F /opt/splunk/var/log/splunk/splunkd_stderr.log
+ 201706    4390 Wed Dec 30 14:16:59 2026 /run/rosetta/rosetta /opt/splunk/bin/splunkd splunkd -p 8089 start
+ 201707    4390 Wed Dec 30 14:16:59 2026 /run/rosetta/rosetta /opt/splunk/bin/splunkd splunkd -p 8089 start
+ 211932     790 Wed Dec 30 15:16:59 2026 /run/rosetta/rosetta /opt/splunk/bin/splunkd splunkd -p 8089 start
+ 211933     790 Wed Dec 30 15:16:59 2026 /run/rosetta/rosetta /opt/splunk/bin/splunkd splunkd -p 8089 start
+ 214313       0 Wed Dec 30 15:30:09 2026 ps -eo pid,etimes,lstart,args --sort=pid
+  VM file table (file-nr: allocated, unused, max): 115030	0	400311
+  open files per splunkd process:
+pid 1490 fds 184: /run/rosetta/rosetta /opt/splunk/bin/splunkd splunkd -p 8089 start 
+pid 1491 fds 8: /run/rosetta/rosetta /opt/splunk/bin/splunkd splunkd -p 8089 start 
+pid 1831 fds 114172: /run/rosetta/rosetta /opt/splunk/bin/splunkd /opt/splunk/bin/splunkd instrument-resource-u
+pid 2777 fds 12: /run/rosetta/rosetta /usr/bin/sudo sudo -u splunk tail -n 0 -F /opt/splunk/var/log/splunk/
+pid 2779 fds 8: /run/rosetta/rosetta /usr/bin/coreutils /usr/bin/coreutils --coreutils-prog-shebang=tail /
+pid 201706 fds 96: /run/rosetta/rosetta /opt/splunk/bin/splunkd splunkd -p 8089 start 
+pid 201707 fds 8: /run/rosetta/rosetta /opt/splunk/bin/splunkd splunkd -p 8089 start 
+pid 211932 fds 34: /run/rosetta/rosetta /opt/splunk/bin/splunkd splunkd -p 8089 start 
+pid 211933 fds 8: /run/rosetta/rosetta /opt/splunk/bin/splunkd splunkd -p 8089 start 
+pid 214325 fds 7: bash -c for p in $(pgrep -f 'splunkd'); do n=$(ls /proc/$p/fd 2>/dev/null | wc -l); echo "
+pid 214331 fds 0: 
+bash: /proc/214331/cmdline: No such file or directory

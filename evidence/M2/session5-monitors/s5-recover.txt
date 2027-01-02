@@ -1,0 +1,14 @@
+== lab-session recover, started 2026-12-31T04:03:14Z (user-requested, session 5; attempt 3, user at console)
+recover: FortiGate within tolerance (-0.1 s), nothing to do
+recover: m1-attacker within tolerance (-0.1 s), nothing to do
+recover: m1-victim was off +12.1 s; set through the guest agent (exit 0)
+recover: Splunk within tolerance (+0.0 s), nothing to do
+
+check at Mac 04:03:16.53 UTC, tolerance 3 s
+  ok   FortiGate         +0.3 s   (HTTPS Date header, 1 s resolution; identity not verified, no secret sent)
+  ok   m1-attacker       +0.1 s   (guest agent, round trip 0.1 s)
+  ok   m1-victim         -0.1 s   (guest agent, round trip 0.1 s)
+  ok   Splunk            +0.0 s   (container clock (Docker Desktop VM), docker exec round trip 0.1 s)
+  ok   relay       pid 92027; UDP 192.168.64.1:5514 is its socket (netstat, lsof); from 192.168.64.4: accepted 33543, forwarded 33543, queued 0; dropped: other senders 1, queue full 0; state idle
+RESULT: pass
+== exit 0 at 2026-12-31T04:03:16Z

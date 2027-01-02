@@ -1,0 +1,29 @@
+== splunkd health (REST): red
+  red    /Search Scheduler
+  red    /Search Scheduler/Search Lag
+         reason red: {'1': {'description': 'This indicator checks whether there are any extremely lagged searches in the last hour. These are scheduled searches which have been unable to run within their configured interval. By default, this indicator is never Yellow, and is Red if there is at least 1 extremely lagged scheduled search. This is a numeric threshold rather than a percentage. Setting both thresholds to 0 will disable this indicator.', 'due_to_stanza': 'feature:search_lag', 'due_to_threshold': 'indicator:count_extremely_lagged_searches_last_hour:red', 'due_to_threshold_value': 1, 'indicator': 'count_extremely_lagged_searches_last_hour', 'reason': 'The number of extremely lagged searches (2) over the last hour exceeded the red threshold (1) on this Splunk instance'}}
+== health.log transitions on the indexer since 15:30Z (non-green, first and last per feature)
+  splunkd  red  count 10  16:18:20..16:23:20  None
+  splunkd.file_monitor_input  red  count 1  16:18:20..16:18:20  None
+  splunkd.file_monitor_input.forwarder_ingestion_latency  red  count 1  16:18:20..16:18:20  None
+  splunkd.file_monitor_input.forwarder_ingestion_latency.ingestion_latency_indexer_health  red  count 1  16:18:20..16:18:20  ingestion_latency_indexer_health
+  splunkd.search_scheduler  red  count 9  16:19:20..16:23:20  None
+  splunkd.search_scheduler.search_lag  red  count 9  16:19:20..16:23:20  None
+  splunkd.search_scheduler.search_lag.count_extremely_lagged_searches_last_hour  red  count 9  16:19:20..16:23:20  count_extremely_lagged_searches_last_hour
+== indexer splunkd.log WARN/ERROR since 16:00Z by component (Splunk's own clock)
+  WARN  SSLCommon                         15  16:18:11..16:18:28
+  WARN  HttpListener                       9  16:18:11..16:18:27
+  ERROR X509Verify                         6  16:18:25..16:18:28
+  WARN  LocalAppsAdminHandler              4  16:18:26..16:18:30
+  ERROR PersistentScript                   2  16:18:31..16:18:31
+  ERROR ApplicationUpdater                 1  16:18:28..16:18:28
+  WARN  HttpClientRequest                  1  16:18:28..16:18:28
+  WARN  PipelineComponent                  1  16:18:07..16:18:07
+== Splunk's own clock around the wake: indexer _internal events per minute by event time (its clock) and index time
+  evt-min 16:02  n   249  indexed 16:02:00..16:02:56
+  evt-min 16:03  n   321  indexed 16:03:00..16:03:56
+  evt-min 16:04  n   251  indexed 16:04:00..16:04:56
+  evt-min 16:05  n    11  indexed 16:05:00..16:18:08
+  evt-min 16:18  n   757  indexed 16:18:07..16:19:11
+  evt-min 16:19  n   364  indexed 16:19:00..16:20:01
+  evt-min 16:20  n   353  indexed 16:20:00..16:21:01

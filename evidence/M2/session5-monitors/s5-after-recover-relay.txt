@@ -1,0 +1,7 @@
+== relay vs index, and Splunk VM file table; read at Mac 2026-12-31T04:06:36Z
+relay counters (192.168.64.4): accepted 31361 at 16:20:58.711Z (s5-sleep-state-now.txt), accepted 33543 at 04:03:16.53Z (s5-recover.txt)
+indexed in lab_fortigate, index time 16:20:58.711Z .. 04:03:16.530Z (exact): 2182
+indexed in lab_fortigate, index time 16:20:58.711Z .. 04:03:16.530Z (+-1 s): 2184
+relay accepted delta 33543 - 31361 = 2182
+Splunk VM file table (file-nr: allocated, unused, max): 186729	0	400311
+D3 value for comparison (s5-d3-overnight-state.txt): 115030 0 400311

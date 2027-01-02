@@ -1,0 +1,245 @@
+read at Mac 2026-12-31T04:05:34Z; window by index time 2026-12-30T16:40:00Z .. now
+
+== 1. FortiGate lag (_indextime - eventtime) per 30 min of index time  [positive = FortiGate behind]
+  2026-12-30T16:30:00Z  n    54  min    +0.29  median  +785.47  max  +786.33
+  2026-12-30T17:00:00Z  n    95  min    -0.88  median    +0.20  max    +1.10
+  2026-12-30T17:30:00Z  n    81  min    -0.77  median    +0.09  max    +0.98
+  2026-12-30T18:00:00Z  n    95  min    -0.92  median    +0.21  max    +1.00
+  2026-12-30T18:30:00Z  n    80  min    -1.07  median    -0.09  max    +0.90
+  2026-12-30T19:00:00Z  n    99  min    -1.07  median    -0.11  max    +0.71
+  2026-12-30T19:30:00Z  n    79  min    -0.97  median    -0.00  max    +0.87
+  2026-12-30T20:00:00Z  n   103  min    -0.99  median    +0.04  max    +0.92
+  2026-12-30T20:30:00Z  n    82  min    -0.75  median    +0.31  max    +1.12
+  2026-12-30T21:00:00Z  n    94  min    -0.70  median    +0.38  max    +1.28
+  2026-12-30T21:30:00Z  n    82  min    -0.93  median    +0.08  max    +1.05
+  2026-12-30T22:00:00Z  n    95  min    -0.91  median    +0.22  max    +1.03
+  2026-12-30T22:30:00Z  n    85  min    -0.80  median    +0.22  max    +0.96
+  2026-12-30T23:00:00Z  n    94  min    -0.86  median    +0.27  max    +1.14
+  2026-12-30T23:30:00Z  n    79  min    -0.61  median    +0.06  max    +1.10
+  2026-12-31T00:00:00Z  n   197  min    -0.83  median    -0.01  max    +1.39
+  2026-12-31T00:30:00Z  n    82  min    -0.76  median    +0.21  max    +0.97
+  2026-12-31T01:00:00Z  n    97  min    -0.78  median    +0.16  max    +1.12
+  2026-12-31T01:30:00Z  n    82  min    -0.85  median    +0.22  max    +1.08
+  2026-12-31T02:00:00Z  n    97  min    -0.71  median    +0.30  max    +1.44
+  2026-12-31T02:30:00Z  n    79  min    -0.76  median    +0.28  max    +0.97
+  2026-12-31T03:00:00Z  n    95  min    -0.74  median    +0.23  max    +1.08
+  2026-12-31T03:30:00Z  n    79  min    -1.03  median    +0.18  max    +1.13
+  2026-12-31T04:00:00Z  n    39  min    -0.64  median    -0.02  max    +1.09
+
+== 2. the step: last event more than 100 s behind, first event after it
+  events >100 s off since window start: 47  last indexed at 2026-12-30T16:58:16Z
+  events indexed from 3 min before to 10 min after that:
+    idx 16:55:17Z  ev 16:42:11Z  lag  +785.11  traffic/forward  0000000013  None  client-rst    
+    idx 16:55:48Z  ev 16:42:41Z  lag  +786.19  traffic/forward  0000000013  None  client-rst    
+    idx 16:56:17Z  ev 16:43:11Z  lag  +785.45  traffic/forward  0000000013  None  client-rst    
+    idx 16:56:47Z  ev 16:43:41Z  lag  +785.60  traffic/forward  0000000013  None  client-rst    
+    idx 16:57:17Z  ev 16:44:11Z  lag  +785.61  traffic/forward  0000000013  None  client-rst    
+    idx 16:57:47Z  ev 16:44:41Z  lag  +785.81  traffic/forward  0000000013  None  client-rst    
+    idx 16:58:16Z  ev 16:45:11Z  lag  +784.82  traffic/forward  0000000013  None  client-rst    
+    idx 16:58:30Z  ev 16:58:29Z  lag    +0.29  event/system  0100032141  Global time setting changed by NTP   ntp_daemon NONE  The ntp daemon step adjusted time from Wed Dec 30 16:45:24 2026 to Wed Dec 30 16:58:29 2026 (sync source: 208.
+    idx 16:58:36Z  ev 16:58:35Z  lag    +0.93  event/system  0100026004  DHCP client lease granted      interface port1 gets a DHCP lease, ip:192.168.64.4, mask:255.255.255.0, gateway:192.168.64.1, lease expires:We
+    idx 16:58:39Z  ev 16:58:38Z  lag    +0.75  event/system  0100040704  System performance statistics  perf-stats    Performance statistics: average CPU: 67, memory:  44, concurrent sessions:  6, setup-rate: 0
+    idx 16:58:47Z  ev 16:58:46Z  lag    +0.53  traffic/forward  0000000013  None  client-rst    
+    idx 16:59:17Z  ev 16:59:16Z  lag    +0.56  traffic/forward  0000000013  None  client-rst    
+    idx 16:59:37Z  ev 16:59:36Z  lag    +0.67  event/system  0100026003  DHCP statistics      DHCP statistics
+    idx 16:59:47Z  ev 16:59:46Z  lag    +0.53  traffic/forward  0000000013  None  client-rst    
+    idx 17:00:17Z  ev 17:00:16Z  lag    +0.73  traffic/forward  0000000013  None  client-rst    
+    idx 17:00:46Z  ev 17:00:46Z  lag    -0.24  traffic/forward  0000000013  None  client-rst    
+    idx 17:01:17Z  ev 17:01:16Z  lag    +0.71  traffic/forward  0000000013  None  client-rst    
+    idx 17:01:46Z  ev 17:01:45Z  lag    +0.05  traffic/forward  0000000013  None  client-rst    
+    idx 17:01:47Z  ev 17:01:46Z  lag    +0.22  traffic/local  0001000014  None  accept    
+    idx 17:01:47Z  ev 17:01:46Z  lag    +0.42  traffic/local  0001000014  None  accept    
+    idx 17:01:47Z  ev 17:01:46Z  lag    +0.42  traffic/local  0001000014  None  accept    
+    idx 17:01:47Z  ev 17:01:46Z  lag    +0.57  traffic/local  0001000014  None  accept    
+    idx 17:01:47Z  ev 17:01:46Z  lag    +0.57  traffic/local  0001000014  None  accept    
+    idx 17:01:47Z  ev 17:01:46Z  lag    +0.57  traffic/local  0001000014  None  accept    
+    idx 17:01:47Z  ev 17:01:46Z  lag    +0.42  traffic/local  0001000014  None  accept    
+    idx 17:01:47Z  ev 17:01:46Z  lag    +0.42  traffic/local  0001000014  None  accept    
+    idx 17:01:47Z  ev 17:01:46Z  lag    +0.57  traffic/local  0001000014  None  accept    
+    idx 17:01:47Z  ev 17:01:46Z  lag    +0.57  traffic/local  0001000014  None  accept    
+    idx 17:01:47Z  ev 17:01:46Z  lag    +0.57  traffic/local  0001000014  None  accept    
+    idx 17:01:47Z  ev 17:01:46Z  lag    +0.57  traffic/local  0001000014  None  accept    
+    idx 17:02:16Z  ev 17:02:15Z  lag    +0.10  traffic/forward  0000000013  None  client-rst    
+    idx 17:02:46Z  ev 17:02:45Z  lag    +0.40  traffic/forward  0000000013  None  client-rst    
+    idx 17:02:56Z  ev 17:02:56Z  lag    -0.09  traffic/local  0001000014  None  accept    
+    idx 17:02:56Z  ev 17:02:56Z  lag    -0.09  traffic/local  0001000014  None  accept    
+    idx 17:03:03Z  ev 17:03:02Z  lag    +0.26  traffic/local  0001000014  None  accept    
+    idx 17:03:13Z  ev 17:03:12Z  lag    +0.45  traffic/local  0001000014  None  accept    
+    idx 17:03:16Z  ev 17:03:15Z  lag    +0.35  traffic/forward  0000000013  None  client-rst    
+    idx 17:03:39Z  ev 17:03:38Z  lag    +0.61  event/system  0100040704  System performance statistics  perf-stats    Performance statistics: average CPU: 8, memory:  44, concurrent sessions:  5, setup-rate: 0
+    idx 17:03:46Z  ev 17:03:45Z  lag    +0.54  traffic/forward  0000000013  None  client-rst    
+    idx 17:04:16Z  ev 17:04:15Z  lag    +0.46  traffic/forward  0000000013  None  client-rst    
+    idx 17:04:46Z  ev 17:04:45Z  lag    +0.65  traffic/forward  0000000013  None  client-rst    
+    idx 17:05:15Z  ev 17:05:15Z  lag    -0.31  traffic/forward  0000000013  None  client-rst    
+    idx 17:05:45Z  ev 17:05:44Z  lag    +0.08  traffic/forward  0000000013  None  client-rst    
+    idx 17:06:15Z  ev 17:06:14Z  lag    +0.15  traffic/forward  0000000013  None  client-rst    
+    idx 17:06:45Z  ev 17:06:44Z  lag    +0.18  traffic/forward  0000000013  None  client-rst    
+    idx 17:07:14Z  ev 17:07:14Z  lag    -0.85  traffic/forward  0000000013  None  client-rst    
+    idx 17:07:44Z  ev 17:07:44Z  lag    -0.49  traffic/forward  0000000013  None  client-rst    
+    idx 17:08:14Z  ev 17:08:14Z  lag    -0.66  traffic/forward  0000000013  None  client-rst    
+
+== 3. FortiGate index-time gaps > 60 s since window start (a reboot or a stall would show here)
+  events 2144; gaps > 60 s: 0
+
+== 4. FortiGate non-traffic events since window start (except performance statistics), by logid
+  system   0100032141  Global time setting changed by NTP            n    1  2026-12-30T16:58:30Z .. 2026-12-30T16:58:30Z
+  system   0100026004  DHCP client lease granted                     n   23  2026-12-30T16:58:36Z .. 2026-12-31T03:58:38Z
+  system   0100026003  DHCP statistics                               n   12  2026-12-30T16:59:37Z .. 2026-12-31T03:59:57Z
+  security-rating 0110052002  Security Rating check result                  n   95  2026-12-31T00:00:01Z .. 2026-12-31T00:00:09Z
+  user     0102038012  Seeding from entropy source                   n    1  2026-12-31T00:00:01Z .. 2026-12-31T00:00:01Z
+  security-rating 0110052000  Security Rating summary                       n    3  2026-12-31T00:00:09Z .. 2026-12-31T00:00:09Z
+  system   0100041001  FortiGate update failed                       n    1  2026-12-31T03:26:26Z .. 2026-12-31T03:26:26Z
+  system   0100032002  Admin login failed                            n    1  2026-12-31T04:02:35Z .. 2026-12-31T04:02:35Z
+  system   0100032001  Admin login successful                        n    1  2026-12-31T04:02:47Z .. 2026-12-31T04:02:47Z
+  each system event (up to 40):
+    idx 2026-12-30T16:58:30Z  lag    +0.29  0100032141 Global time setting changed by NTP |  ntp_daemon NONE  | The ntp daemon step adjusted time from Wed Dec 30 16:45:24 2026 to Wed Dec 30 16:58:29 2026 (sync source: 208.91.112.60)  
+    idx 2026-12-30T16:58:36Z  lag    +0.93  0100026004 DHCP client lease granted |     | interface port1 gets a DHCP lease, ip:192.168.64.4, mask:255.255.255.0, gateway:192.168.64.1, lease expires:Wed Dec 30 1  
+    idx 2026-12-30T16:59:37Z  lag    +0.67  0100026003 DHCP statistics |     | DHCP statistics  
+    idx 2026-12-30T17:28:36Z  lag    +0.97  0100026004 DHCP client lease granted |     | interface port1 gets a DHCP lease, ip:192.168.64.4, mask:255.255.255.0, gateway:192.168.64.1, lease expires:Wed Dec 30 1  
+    idx 2026-12-30T17:58:35Z  lag    +0.29  0100026004 DHCP client lease granted |     | interface port1 gets a DHCP lease, ip:192.168.64.4, mask:255.255.255.0, gateway:192.168.64.1, lease expires:Wed Dec 30 1  
+    idx 2026-12-30T17:59:38Z  lag    +0.08  0100026003 DHCP statistics |     | DHCP statistics  
+    idx 2026-12-30T18:28:35Z  lag    +0.49  0100026004 DHCP client lease granted |     | interface port1 gets a DHCP lease, ip:192.168.64.4, mask:255.255.255.0, gateway:192.168.64.1, lease expires:Wed Dec 30 1  
+    idx 2026-12-30T18:58:35Z  lag    -0.24  0100026004 DHCP client lease granted |     | interface port1 gets a DHCP lease, ip:192.168.64.4, mask:255.255.255.0, gateway:192.168.64.1, lease expires:Wed Dec 30 1  
+    idx 2026-12-30T18:59:39Z  lag    -0.77  0100026003 DHCP statistics |     | DHCP statistics  
+    idx 2026-12-30T19:28:36Z  lag    +0.22  0100026004 DHCP client lease granted |     | interface port1 gets a DHCP lease, ip:192.168.64.4, mask:255.255.255.0, gateway:192.168.64.1, lease expires:Wed Dec 30 2  
+    idx 2026-12-30T19:58:35Z  lag    -0.70  0100026004 DHCP client lease granted |     | interface port1 gets a DHCP lease, ip:192.168.64.4, mask:255.255.255.0, gateway:192.168.64.1, lease expires:Wed Dec 30 2  
+    idx 2026-12-30T19:59:42Z  lag    +0.09  0100026003 DHCP statistics |     | DHCP statistics  
+    idx 2026-12-30T20:28:37Z  lag    +0.91  0100026004 DHCP client lease granted |     | interface port1 gets a DHCP lease, ip:192.168.64.4, mask:255.255.255.0, gateway:192.168.64.1, lease expires:Wed Dec 30 2  
+    idx 2026-12-30T20:58:37Z  lag    +0.64  0100026004 DHCP client lease granted |     | interface port1 gets a DHCP lease, ip:192.168.64.4, mask:255.255.255.0, gateway:192.168.64.1, lease expires:Wed Dec 30 2  
+    idx 2026-12-30T20:59:44Z  lag    +0.25  0100026003 DHCP statistics |     | DHCP statistics  
+    idx 2026-12-30T21:28:36Z  lag    -0.60  0100026004 DHCP client lease granted |     | interface port1 gets a DHCP lease, ip:192.168.64.4, mask:255.255.255.0, gateway:192.168.64.1, lease expires:Wed Dec 30 2  
+    idx 2026-12-30T21:58:36Z  lag    -0.88  0100026004 DHCP client lease granted |     | interface port1 gets a DHCP lease, ip:192.168.64.4, mask:255.255.255.0, gateway:192.168.64.1, lease expires:Wed Dec 30 2  
+    idx 2026-12-30T21:59:46Z  lag    +0.78  0100026003 DHCP statistics |     | DHCP statistics  
+    idx 2026-12-30T22:28:37Z  lag    +0.97  0100026004 DHCP client lease granted |     | interface port1 gets a DHCP lease, ip:192.168.64.4, mask:255.255.255.0, gateway:192.168.64.1, lease expires:Wed Dec 30 2  
+    idx 2026-12-30T22:58:36Z  lag    -0.02  0100026004 DHCP client lease granted |     | interface port1 gets a DHCP lease, ip:192.168.64.4, mask:255.255.255.0, gateway:192.168.64.1, lease expires:Wed Dec 30 2  
+    idx 2026-12-30T22:59:47Z  lag    -0.21  0100026003 DHCP statistics |     | DHCP statistics  
+    idx 2026-12-30T23:28:38Z  lag    +1.09  0100026004 DHCP client lease granted |     | interface port1 gets a DHCP lease, ip:192.168.64.4, mask:255.255.255.0, gateway:192.168.64.1, lease expires:Thu Dec 31 0  
+    idx 2026-12-30T23:58:36Z  lag    -0.53  0100026004 DHCP client lease granted |     | interface port1 gets a DHCP lease, ip:192.168.64.4, mask:255.255.255.0, gateway:192.168.64.1, lease expires:Thu Dec 31 0  
+    idx 2026-12-30T23:59:49Z  lag    -0.30  0100026003 DHCP statistics |     | DHCP statistics  
+    idx 2026-12-31T00:28:37Z  lag    +0.58  0100026004 DHCP client lease granted |     | interface port1 gets a DHCP lease, ip:192.168.64.4, mask:255.255.255.0, gateway:192.168.64.1, lease expires:Thu Dec 31 0  
+    idx 2026-12-31T00:58:36Z  lag    -0.11  0100026004 DHCP client lease granted |     | interface port1 gets a DHCP lease, ip:192.168.64.4, mask:255.255.255.0, gateway:192.168.64.1, lease expires:Thu Dec 31 0  
+    idx 2026-12-31T00:59:51Z  lag    +0.10  0100026003 DHCP statistics |     | DHCP statistics  
+    idx 2026-12-31T01:28:37Z  lag    +0.98  0100026004 DHCP client lease granted |     | interface port1 gets a DHCP lease, ip:192.168.64.4, mask:255.255.255.0, gateway:192.168.64.1, lease expires:Thu Dec 31 0  
+    idx 2026-12-31T01:58:36Z  lag    -0.74  0100026004 DHCP client lease granted |     | interface port1 gets a DHCP lease, ip:192.168.64.4, mask:255.255.255.0, gateway:192.168.64.1, lease expires:Thu Dec 31 0  
+    idx 2026-12-31T01:59:53Z  lag    -0.01  0100026003 DHCP statistics |     | DHCP statistics  
+    idx 2026-12-31T02:28:37Z  lag    +0.09  0100026004 DHCP client lease granted |     | interface port1 gets a DHCP lease, ip:192.168.64.4, mask:255.255.255.0, gateway:192.168.64.1, lease expires:Thu Dec 31 0  
+    idx 2026-12-31T02:58:38Z  lag    +0.60  0100026004 DHCP client lease granted |     | interface port1 gets a DHCP lease, ip:192.168.64.4, mask:255.255.255.0, gateway:192.168.64.1, lease expires:Thu Dec 31 0  
+    idx 2026-12-31T02:59:55Z  lag    +0.22  0100026003 DHCP statistics |     | DHCP statistics  
+    idx 2026-12-31T03:26:26Z  lag    +0.09  0100041001 FortiGate update failed |    update | Fortigate scheduled update failed  
+    idx 2026-12-31T03:28:37Z  lag    -0.22  0100026004 DHCP client lease granted |     | interface port1 gets a DHCP lease, ip:192.168.64.4, mask:255.255.255.0, gateway:192.168.64.1, lease expires:Thu Dec 31 0  
+    idx 2026-12-31T03:58:38Z  lag    +0.49  0100026004 DHCP client lease granted |     | interface port1 gets a DHCP lease, ip:192.168.64.4, mask:255.255.255.0, gateway:192.168.64.1, lease expires:Thu Dec 31 0  
+    idx 2026-12-31T03:59:57Z  lag    +0.11  0100026003 DHCP statistics |     | DHCP statistics  
+    idx 2026-12-31T04:02:35Z  lag    -0.21  0100032002 Admin login failed | login admin console failed | Administrator admin login failed from console because of invalid password  
+    idx 2026-12-31T04:02:47Z  lag    -0.64  0100032001 Admin login successful | login admin console success | Administrator admin logged in successfully from console  
+
+== 5. latest FortiGate performance-statistics event (raw, serial masked)
+   <189>date=2026-12-31 time=04:03:47 devname="<serial>" devid="<serial>" eventtime=1798689826524424934 logid="0100040704" type="event" subtype="system" level="notice" vd="root" logdesc="System performance statistics" action="perf-stats" cpu=12 mem=45 totalsession=9 disk=0 bandwidth="0/1" setuprate=0 disklograte=0 fazlograte=0 freediskstorage=0 sysuptime=201977 waninfo="N/A" msg="Performance statistics: average CPU: 12, memory:  45, concurrent sessions:  9, setup-rate: 0"
+
+== 6. FortiGate events indexed since the recover run: count, lag
+  03:53:00Z  n    2  median  +0.16  max|lag|   0.56
+  03:54:00Z  n    2  median  +0.43  max|lag|   0.83
+  03:55:00Z  n    2  median  -0.09  max|lag|   0.60
+  03:56:00Z  n    2  median  -0.41  max|lag|   0.56
+  03:57:00Z  n    2  median  -0.19  max|lag|   0.28
+  03:58:00Z  n    4  median  -0.14  max|lag|   0.87
+  03:59:00Z  n    3  median  +0.11  max|lag|   0.44
+  04:00:00Z  n    2  median  -0.32  max|lag|   0.33
+  04:01:00Z  n   14  median  +0.87  max|lag|   1.09
+  04:02:00Z  n    6  median  -0.12  max|lag|   0.64
+  04:03:00Z  n    8  median  -0.18  max|lag|   0.52
+  04:04:00Z  n    6  median  -0.09  max|lag|   0.53
+  04:05:00Z  n    3  median  -0.24  max|lag|   0.35
+
+== 7. victim forwarder (index=_internal host=victim) lag per 30 min of index time  [negative = victim ahead]
+  2026-12-30T16:30:00Z  n   920  median   +1.88  min   -1.54
+  2026-12-30T17:00:00Z  n  1397  median   +1.88  min   -1.83
+  2026-12-30T17:30:00Z  n  1387  median   +0.71  min   -2.53
+  2026-12-30T18:00:00Z  n  1375  median   -0.12  min   -3.15
+  2026-12-30T18:30:00Z  n  1377  median   -0.12  min   -3.78
+  2026-12-30T19:00:00Z  n  1378  median   -1.12  min   -4.17
+  2026-12-30T19:30:00Z  n  1385  median   -3.93  min   -4.64
+  2026-12-30T20:00:00Z  n  1379  median   -2.11  min   -5.12
+  2026-12-30T20:30:00Z  n  1364  median   -4.51  min   -5.52
+  2026-12-30T21:00:00Z  n  1369  median   -4.86  min   -6.12
+  2026-12-30T21:30:00Z  n  1391  median   -3.12  min   -6.61
+  2026-12-30T22:00:00Z  n  1382  median   -6.11  min   -7.12
+  2026-12-30T22:30:00Z  n  1372  median   -4.17  min   -7.56
+  2026-12-30T23:00:00Z  n  1369  median   -7.11  min   -8.12
+  2026-12-30T23:30:00Z  n  1388  median   -8.11  min   -8.75
+  2026-12-31T00:00:00Z  n  1377  median   -8.11  min   -9.20
+  2026-12-31T00:30:00Z  n  1363  median   -8.52  min   -9.56
+  2026-12-31T01:00:00Z  n  1370  median   -9.11  min  -10.12
+  2026-12-31T01:30:00Z  n  1382  median  -10.11  min  -10.52
+  2026-12-31T02:00:00Z  n  1387  median  -10.11  min  -11.12
+  2026-12-31T02:30:00Z  n  1373  median  -10.25  min  -11.77
+  2026-12-31T03:00:00Z  n  1364  median   -9.12  min  -12.19
+  2026-12-31T03:30:00Z  n  1382  median   -9.12  min  -12.83
+  2026-12-31T04:00:00Z  n   238  median   -9.11  min  -12.51
+  per minute around the correction:
+    03:58:00Z  n   44  median   -9.12  min  -12.51  max   -9.12
+    03:59:00Z  n   45  median   -9.12  min  -12.52  max   -9.12
+    04:00:00Z  n   44  median   -9.11  min  -12.51  max   -9.11
+    04:01:00Z  n   45  median   -9.11  min  -12.51  max   -9.11
+    04:02:00Z  n   53  median   -9.11  min  -12.51  max   -9.11
+    04:03:00Z  n   46  median   +3.08  min  -12.12  max   +3.08
+    04:04:00Z  n   45  median   +3.08  min   -0.32  max   +3.08
+    04:05:00Z  n    5  median   +0.08  min   -0.33  max   +2.44
+  tcpin_connections reports for victim: 2747, last 2026-12-31T04:05:07Z; gaps > 120 s: 0; longest 30 s (2026-12-30T19:48:37Z .. 2026-12-30T19:49:07Z)
+
+== 8. lab_clock_skew: scheduler runs since 16:30Z, grouped by outcome
+  runs 139; status {'success': 139}
+    2026-12-30T16:35:00Z .. 2026-12-30T16:35:00Z  runs   1  status success  results 1  suppressed 0  fired 1
+    2026-12-30T16:40:00Z .. 2026-12-30T17:00:00Z  runs   5  status success  results 1  suppressed 1  fired 0
+    2026-12-30T17:05:00Z .. 2026-12-30T20:40:00Z  runs  44  status success  results 0  suppressed 0  fired 0
+    2026-12-30T20:45:00Z .. 2026-12-30T20:45:00Z  runs   1  status success  results 1  suppressed 0  fired 1
+    2026-12-30T20:50:00Z .. 2026-12-30T20:50:00Z  runs   1  status success  results 0  suppressed 0  fired 0
+    2026-12-30T20:55:00Z .. 2026-12-30T20:55:00Z  runs   1  status success  results 1  suppressed 1  fired 0
+    2026-12-30T21:00:00Z .. 2026-12-30T21:05:00Z  runs   2  status success  results 0  suppressed 0  fired 0
+    2026-12-30T21:10:00Z .. 2026-12-30T21:10:00Z  runs   1  status success  results 1  suppressed 1  fired 0
+    2026-12-30T21:15:00Z .. 2026-12-30T21:15:00Z  runs   1  status success  results 0  suppressed 0  fired 0
+    2026-12-30T21:20:00Z .. 2026-12-30T21:20:00Z  runs   1  status success  results 1  suppressed 1  fired 0
+    2026-12-30T21:25:00Z .. 2026-12-30T21:25:00Z  runs   1  status success  results 0  suppressed 0  fired 0
+    2026-12-30T21:30:00Z .. 2026-12-30T21:30:00Z  runs   1  status success  results 1  suppressed 1  fired 0
+    2026-12-30T21:35:00Z .. 2026-12-30T21:40:00Z  runs   2  status success  results 0  suppressed 0  fired 0
+    2026-12-30T21:45:00Z .. 2026-12-30T21:45:00Z  runs   1  status success  results 1  suppressed 1  fired 0
+    2026-12-30T21:50:00Z .. 2026-12-30T21:50:00Z  runs   1  status success  results 1  suppressed 0  fired 1
+    2026-12-30T21:55:00Z .. 2026-12-30T21:55:00Z  runs   1  status success  results 0  suppressed 0  fired 0
+    2026-12-30T22:00:00Z .. 2026-12-30T22:15:00Z  runs   4  status success  results 1  suppressed 1  fired 0
+    2026-12-30T22:20:00Z .. 2026-12-30T22:20:00Z  runs   1  status success  results 0  suppressed 0  fired 0
+    2026-12-30T22:25:00Z .. 2026-12-30T22:35:00Z  runs   3  status success  results 1  suppressed 1  fired 0
+    2026-12-30T22:40:00Z .. 2026-12-30T22:40:00Z  runs   1  status success  results 0  suppressed 0  fired 0
+    2026-12-30T22:45:00Z .. 2026-12-30T22:45:00Z  runs   1  status success  results 1  suppressed 1  fired 0
+    2026-12-30T22:50:00Z .. 2026-12-30T22:50:00Z  runs   1  status success  results 0  suppressed 0  fired 0
+    2026-12-30T22:55:00Z .. 2026-12-30T22:55:00Z  runs   1  status success  results 1  suppressed 0  fired 1
+    2026-12-30T23:00:00Z .. 2026-12-30T23:00:00Z  runs   1  status success  results 0  suppressed 0  fired 0
+    2026-12-30T23:05:00Z .. 2026-12-30T23:15:00Z  runs   3  status success  results 1  suppressed 1  fired 0
+    2026-12-30T23:20:00Z .. 2026-12-30T23:20:00Z  runs   1  status success  results 0  suppressed 0  fired 0
+    2026-12-30T23:25:00Z .. 2026-12-30T23:55:00Z  runs   7  status success  results 1  suppressed 1  fired 0
+    2026-12-31T00:00:00Z .. 2026-12-31T00:00:00Z  runs   1  status success  results 1  suppressed 0  fired 1
+    2026-12-31T00:05:00Z .. 2026-12-31T01:00:00Z  runs  12  status success  results 1  suppressed 1  fired 0
+    2026-12-31T01:05:00Z .. 2026-12-31T01:05:00Z  runs   1  status success  results 1  suppressed 0  fired 1
+    2026-12-31T01:10:00Z .. 2026-12-31T02:05:00Z  runs  12  status success  results 1  suppressed 1  fired 0
+    2026-12-31T02:10:00Z .. 2026-12-31T02:10:00Z  runs   1  status success  results 1  suppressed 0  fired 1
+    2026-12-31T02:15:00Z .. 2026-12-31T03:10:00Z  runs  12  status success  results 1  suppressed 1  fired 0
+    2026-12-31T03:15:00Z .. 2026-12-31T03:15:00Z  runs   1  status success  results 1  suppressed 0  fired 1
+    2026-12-31T03:20:00Z .. 2026-12-31T04:05:00Z  runs  10  status success  results 1  suppressed 1  fired 0
+  expected */5 runs from 16:35:00Z to now: 139; seen 139
+  Triggered Alerts (REST) for lab_clock_skew, with each job's rows if the job still exists:
+    HTTP 200; entries 8
+    2026-12-30T16:35:00Z  severity 3  rows: [('fgt.lab.internal', '785', '11')]
+    2026-12-30T20:45:01Z  severity 3  rows: [('victim', '-5.111', '223')]
+    2026-12-30T21:50:00Z  severity 3  rows: [('victim', '-5.527', '233')]
+    2026-12-30T22:55:00Z  severity 3  rows: [('victim', '-7.109', '237')]
+    2026-12-31T00:00:00Z  severity 3  rows: [('victim', '-8.109', '231')]
+    2026-12-31T01:05:00Z  severity 3  rows: [('victim', '-9.043', '228')]
+    2026-12-31T02:10:00Z  severity 3  rows: [('victim', '-8.117', '225')]
+    2026-12-31T03:15:00Z  severity 3  rows: [('victim', '-8.119', '229')]
+  _audit alert_fired for lab_clock_skew: ['2026-12-30T16:35:00Z', '2026-12-30T20:45:01Z', '2026-12-30T21:50:00Z', '2026-12-30T22:55:00Z', '2026-12-31T00:00:00Z', '2026-12-31T01:05:00Z', '2026-12-31T02:10:00Z', '2026-12-31T03:15:00Z']
+
+== 9. Splunk health
+  version 10.0.13  startup_time 2026-12-29T18:59:14Z  uptime 33.11 h
+  splunkd health (REST): green
+  instrument-resource-usage fd_used (latest): 185594 2026-12-31T04:05:32Z
+  restart markers in splunkd.log since window start: 0
+
+finished 2026-12-31T04:05:36Z

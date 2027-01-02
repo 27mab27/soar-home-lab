@@ -1,0 +1,163 @@
+D3 window: 2026-12-29T19:01:10.778Z -> 2026-12-30T15:34:32.719Z (20.56 h)
+scheduled runs counted: 2026-12-29T19:02:00.000Z .. 2026-12-30T15:33:00.000Z
+
+== 1a. Triggered Alerts (REST fired_alerts), every entry for the two detections
+HTTP 200
+  2026-12-29T15:41:00.000Z  lab_ssh_bruteforce   app lab_m1  severity 3  before window
+  2026-12-29T15:54:00.000Z  lab_ssh_bruteforce   app lab_m1  severity 3  before window
+  2026-12-29T16:06:00.000Z  lab_ssh_bruteforce   app lab_m1  severity 3  before window
+  2026-12-29T19:01:00.000Z  lab_ssh_bruteforce   app lab_m1  severity 3  before window
+
+== 1b. _audit action=alert_fired, last 30 h (any saved search)
+  2026-12-29T15:41:00.891Z  lab_ssh_bruteforce  app lab_m1  severity 3
+  2026-12-29T15:54:00.149Z  lab_ssh_bruteforce  app lab_m1  severity 3
+  2026-12-29T16:06:00.281Z  lab_ssh_bruteforce  app lab_m1  severity 3
+  2026-12-29T16:44:00.386Z  lab_bad_ip_contact  app search  severity 4
+  2026-12-29T19:01:00.701Z  lab_ssh_bruteforce  app lab_m1  severity 3
+
+== 1c/2. scheduler log
+
+  lab_ssh_bruteforce: expected 1232, logged 1232 (distinct minutes 1232), status {'success': 1232}
+    users ['nobody']  apps ['lab_m1']
+    missing minutes 0: []   duplicates 0
+    gaps > 120 s between scheduled times: 0 []
+    gaps > 120 s between dispatch times:  0 []
+    fired 0; suppressed 4 = 4 before throttle end 2026-12-29T19:11:00.000Z + 0 after
+    runs with result_count > 0: 4 [('19:05:00', '1', '1', '0'), ('19:04:00', '1', '1', '0'), ('19:03:00', '1', '1', '0'), ('19:02:00', '1', '1', '0')]
+    run_time s: mean 0.06, max 0.20; dispatch delay s: max 1.00
+    (context, before window) scheduled 2026-12-29T19:01:00.000Z results 1 fired 1 suppressed 0
+    (context, before window) scheduled 2026-12-29T19:00:00.000Z results 0 fired 0 suppressed 0
+    (context, before window) scheduled 2026-12-29T18:58:00.000Z results 0 fired 0 suppressed 0
+
+  lab_bad_ip_contact: expected 1232, logged 1232 (distinct minutes 1232), status {'success': 1232}
+    users ['nobody']  apps ['lab_m1']
+    missing minutes 0: []   duplicates 0
+    gaps > 120 s between scheduled times: 0 []
+    gaps > 120 s between dispatch times:  0 []
+    fired 0; suppressed 0 = 0 before throttle end 2026-12-29T17:44:00.000Z + 0 after
+    runs with result_count > 0: 0 []
+    run_time s: mean 0.06, max 0.24; dispatch delay s: max 1.00
+    (context, before window) scheduled 2026-12-29T19:01:00.000Z results 0 fired 0 suppressed 0
+    (context, before window) scheduled 2026-12-29T19:00:00.000Z results 0 fired 0 suppressed 0
+    (context, before window) scheduled 2026-12-29T18:58:00.000Z results 0 fired 0 suppressed 0
+
+  scheduler/search WARN or ERROR lines in splunkd.log mentioning either detection:
+    (none)
+
+== 3. both detection searches over the full window (searches as loaded from the lab app)
+  lab_ssh_bruteforce: 0 result rows 
+  lab_bad_ip_contact: 0 result rows 
+  failed-password events (victim sshd): 0
+  all victim sshd events: 0
+  all lab_victim events: 0
+  lookup matches on dstip (forward): 0
+  lookup matches on srcip (forward, not detected by design): 0
+  all forward traffic events: 2478
+  forward traffic in the window, by flow:
+    10.77.20.10 -> 192.168.64.1:9997 client-rst  count 2477  19:01:34..15:34:28
+    10.77.10.10 -> 10.77.20.10:22 close  count 1  19:01:12..19:01:12
+
+== 4a. firewall log stream (index=lab_fortigate), gaps between consecutive events
+  events 3900; first 2026-12-29T19:01:10.000Z; last 2026-12-30T15:34:28.000Z
+  by type/subtype: {'traffic/forward': 2478, 'traffic/local': 918, 'event/system': 307, 'event/security-rating': 196, 'event/user': 1}
+  top logdesc: [(None, 3396), ('System performance statistics', 246), ('Security Rating check result', 190), ('DHCP client lease granted', 40), ('DHCP statistics', 20), ('Security Rating summary', 6), ('Seeding from entropy source', 1), ('FortiGate update failed', 1)]
+  event time: gaps > 120 s: 0; longest 32 s (14:20:46..14:21:18); median gap 28 s
+    ten longest: [('32s', '14:20:46', '14:21:18'), ('32s', '05:51:22', '05:51:54'), ('32s', '02:31:41', '02:32:13'), ('31s', '15:33:28', '15:33:59'), ('31s', '15:30:00', '15:30:31'), ('31s', '15:29:00', '15:29:31'), ('31s', '15:20:32', '15:21:03'), ('31s', '15:12:34', '15:13:05'), ('31s', '15:11:04', '15:11:35'), ('31s', '15:07:05', '15:07:36')]
+    gaps > 120 s by length (min, 30 = 30+): []
+  index time: gaps > 120 s: 0; longest 32 s (14:20:46..14:21:18); median gap 28 s
+  events per hour: [('19:00', '173'), ('20:00', '197'), ('21:00', '174'), ('22:00', '175'), ('23:00', '180'), ('00:00', '287'), ('01:00', '185'), ('02:00', '173'), ('03:00', '185'), ('04:00', '189'), ('05:00', '173'), ('06:00', '180'), ('07:00', '178'), ('08:00', '285'), ('09:00', '179'), ('10:00', '176'), ('11:00', '178'), ('12:00', '173'), ('13:00', '174'), ('14:00', '189'), ('15:00', '97')]
+
+== 5. relay counters vs Splunk (relay snapshot at check 19:00:38.14Z: accepted 27243)
+  now (2026-12-30T15:34:32.829Z): received 31159 accepted 31158 forwarded 31158 queued 0; dropped: other senders 1 {'192.168.64.1': 1}, queue full 0, empty 0; send_failures 0 unconfirmed 0 connect_failures 19 not_ready 24634
+  accepted since snapshot 3915; indexed in lab_fortigate in the same index-time span 3915
+
+== 4b. victim forwarder (9997): tcpin_connections metrics and the forwarder's own logs
+  ('victim', '192.168.65.1', 'cookedSSL', 'uf'): reports 4938 19:01:32..15:34:02; gaps > 120 s: 0; longest 31 s (15:34:02..15:34:32)
+  ('172.21.0.1', '172.21.0.1', 'raw', None): reports 3486 19:01:32..15:34:02; gaps > 120 s: 0; longest 60 s (11:17:32..11:18:32)
+  index=_internal host=victim: events 56575; gaps > 120 s: 0; longest 27 s (23:48:24..23:48:52); sources [('/opt/splunkforwarder/var/log/splunk/metrics.log', 50807), ('/opt/splunkforwarder/var/log/splunk/splunkd.log', 5153), ('/opt/splunkforwarder/var/log/splunk/health.log', 615)]
+  9997 connection events in splunkd.log (TcpInputProc / TcpInputConfig / SSL):
+
+== 6. clock offsets seen in the data (index time has 1 s resolution)
+  victim (forwarder _internal, victim clock): per hour, _indextime - _time  [negative = victim ahead]
+    19:00  n  2690  min   -1.78  median   +1.81
+    20:00  n  2737  min   -2.82  median   -1.18
+    21:00  n  2760  min   -3.71  median   -2.18
+    22:00  n  2737  min   -4.61  median   -3.18
+    23:00  n  2763  min   -5.58  median   -4.17
+    00:00  n  2743  min   -6.97  median   -5.18
+    01:00  n  2757  min   -7.94  median   -7.18
+    02:00  n  2751  min   -8.98  median   -8.18
+    03:00  n  2745  min   -9.70  median   -8.18
+    04:00  n  2761  min  -10.95  median   -9.18
+    05:00  n  2739  min  -12.01  median  -11.18
+    06:00  n  2769  min  -13.03  median  -12.18
+    07:00  n  2735  min  -14.26  median  -13.18
+    08:00  n  2775  min  -15.40  median  -14.18
+    09:00  n  2741  min  -16.19  median  -15.18
+    10:00  n  2767  min  -17.11  median  -16.18
+    11:00  n  2745  min  -18.10  median  -17.18
+    12:00  n  2752  min  -19.32  median  -18.17
+    13:00  n  2747  min  -20.36  median  -19.18
+    14:00  n  2750  min  -21.18  median  -20.18
+    15:00  n  1611  min  -21.86  median  -21.16
+  FortiGate (eventtime): per hour, _indextime - eventtime  [negative = FortiGate ahead]
+    19:00  n   173  min   -0.97  median   +0.05  max   +0.88
+    20:00  n   197  min   -1.05  median   +0.01  max   +1.27
+    21:00  n   174  min   -1.04  median   +0.04  max   +1.24
+    22:00  n   175  min   -0.91  median   +0.10  max   +1.10
+    23:00  n   180  min   -0.81  median   +0.23  max   +1.41
+    00:00  n   287  min   -0.91  median   +0.35  max   +1.57
+    01:00  n   185  min   -1.14  median   -0.14  max   +1.11
+    02:00  n   173  min   -1.01  median   +0.07  max   +1.01
+    03:00  n   185  min   -1.01  median   -0.16  max   +0.93
+    04:00  n   189  min   -1.01  median   -0.04  max   +1.07
+    05:00  n   173  min   -1.08  median   -0.12  max   +0.87
+    06:00  n   180  min   -1.08  median   -0.18  max   +0.92
+    07:00  n   178  min   -1.18  median   -0.18  max   +0.93
+    08:00  n   285  min   -1.28  median   -0.18  max   +1.01
+    09:00  n   179  min   -1.16  median   +0.06  max   +1.15
+    10:00  n   176  min   -1.09  median   +0.01  max   +1.06
+    11:00  n   178  min   -0.86  median   +0.15  max   +1.16
+    12:00  n   173  min   -0.86  median   +0.17  max   +1.11
+    13:00  n   174  min   -1.09  median   +0.04  max   +0.94
+    14:00  n   189  min   -0.93  median   +0.15  max   +1.20
+    15:00  n    97  min   -0.86  median   +0.13  max   +1.20
+  FortiGate time events in the window: []
+
+== 8. Splunk health
+  version 10.0.13  startup_time 2026-12-29T18:59:14.000Z  uptime 20.59 h  health_info green
+  splunkd health (REST): green
+  restart markers in splunkd.log in the window: 0
+  splunkd.log ERROR/FATAL/WARN in the window, by component:
+    WARN  PipelineCpuUsageTracker          24
+  'Too many open files' in the window: 0
+  blocked queues (metrics.log blocked=true): none
+  instrument-resource-usage helper open files (fd_used), per 2 h:
+    12-29T16:00  8595
+    12-29T18:00  13927
+    12-29T20:00  17019
+    12-29T22:00  28343
+    12-30T00:00  40590
+    12-30T02:00  50890
+    12-30T04:00  62207
+    12-30T06:00  72500
+    12-30T08:00  83814
+    12-30T10:00  94833
+    12-30T12:00  105557
+    12-30T14:00  114550
+  Docker VM host-wide, per 2 h (MB):
+    12-29T18:00  mem 3916.117  used max 1983.180  swap 1023.996  swap used max 34.070  cpu idle min 96.89%
+    12-29T20:00  mem 3916.117  used max 1868.902  swap 1023.996  swap used max 256.543  cpu idle min 97.04%
+    12-29T22:00  mem 3916.117  used max 1859.875  swap 1023.996  swap used max 195.680  cpu idle min 96.67%
+    12-30T00:00  mem 3916.117  used max 1902.340  swap 1023.996  swap used max 256.516  cpu idle min 96.94%
+    12-30T02:00  mem 3916.117  used max 1823.758  swap 1023.996  swap used max 222.016  cpu idle min 97.19%
+    12-30T04:00  mem 3916.117  used max 1808.934  swap 1023.996  swap used max 297.855  cpu idle min 96.93%
+    12-30T06:00  mem 3916.117  used max 1797.156  swap 1023.996  swap used max 479.352  cpu idle min 96.89%
+    12-30T08:00  mem 3916.117  used max 1672.512  swap 1023.996  swap used max 397.711  cpu idle min 96.98%
+    12-30T10:00  mem 3916.117  used max 1711.434  swap 1023.996  swap used max 376.754  cpu idle min 96.18%
+    12-30T12:00  mem 3916.117  used max 1720.816  swap 1023.996  swap used max 376.309  cpu idle min 96.97%
+    12-30T14:00  mem 3916.117  used max 1737.273  swap 1023.996  swap used max 375.312  cpu idle min 97.18%
+  what started the splunkd children at 14:16:59Z (splunkd.log 14:16:55-14:17:05):
+    AutoLoadBalancedConnectionStrategy 1
+
+finished 2026-12-30T15:34:36.508Z

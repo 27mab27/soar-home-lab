@@ -1,0 +1,195 @@
+== M2 session 5 close capture at 2026-12-31T05:14:25Z
+
+== 1. saved-search definitions (all apps, all owners)
+  lab_ssh_bruteforce: REST 1 [app lab_m1 owner nobody sharing global scheduled True disabled False]; on disk 1: ['/opt/splunk/etc/apps/lab_m1/default/savedsearches.conf']
+  lab_bad_ip_contact: REST 1 [app lab_m1 owner nobody sharing global scheduled True disabled False]; on disk 1: ['/opt/splunk/etc/apps/lab_m1/default/savedsearches.conf']
+  lab_clock_skew: REST 1 [app search owner admin sharing app scheduled True disabled False]; on disk 1: ['/opt/splunk/etc/apps/search/local/savedsearches.conf']
+  lab_source_silent: REST 1 [app search owner admin sharing app scheduled True disabled False]; on disk 1: ['/opt/splunk/etc/apps/search/local/savedsearches.conf']
+  lab_firewall_config_change: REST 1 [app search owner admin sharing app scheduled True disabled False]; on disk 1: ['/opt/splunk/etc/apps/search/local/savedsearches.conf']
+
+  on-disk stanza of each Splunk Web monitor, as written:
+  ---- [lab_clock_skew] in /opt/splunk/etc/apps/search/local/savedsearches.conf ----
+  | [lab_clock_skew]
+  | action.ssg_mobile_alert.passSystemAuth = 1
+  | action.webhook.enable_allowlist = 0
+  | alert.digest_mode = 0
+  | alert.suppress = 1
+  | alert.suppress.fields = host
+  | alert.suppress.period = 60m
+  | alert.track = 1
+  | counttype = number of events
+  | cron_schedule = */5 * * * *
+  | dispatch.earliest_time = 0
+  | display.events.fields = ["host","source","sourcetype","action"]
+  | display.general.type = statistics
+  | display.page.search.tab = statistics
+  | enableSched = 1
+  | quantity = 0
+  | relation = greater than
+  | request.ui_dispatch_app = search
+  | request.ui_dispatch_view = search
+  | search = (index=lab_fortigate OR (index=_internal host=victim)) earliest=-24h latest=+24h _index_earliest=-5m\
+  | | eval lag=_indextime - _time\
+  | | stats median(lag) AS median_lag count AS events BY host\
+  | | where abs(median_lag)>10\
+  | | eval rule_name="lab_clock_skew"
+  ---- [lab_source_silent] in /opt/splunk/etc/apps/search/local/savedsearches.conf ----
+  | [lab_source_silent]
+  | action.ssg_mobile_alert.passSystemAuth = 1
+  | action.webhook.enable_allowlist = 0
+  | alert.digest_mode = 0
+  | alert.severity = 4
+  | alert.suppress = 1
+  | alert.suppress.fields = host
+  | alert.suppress.period = 60m
+  | alert.track = 1
+  | counttype = number of events
+  | cron_schedule = * * * * *
+  | dispatch.earliest_time = 0
+  | display.events.fields = ["host","source","sourcetype","action"]
+  | display.general.type = statistics
+  | display.page.search.tab = statistics
+  | enableSched = 1
+  | quantity = 0
+  | relation = greater than
+  | request.ui_dispatch_app = search
+  | request.ui_dispatch_view = search
+  | search = (index=lab_fortigate OR (index=_internal host=victim)) earliest=-24h latest=+24h _index_earliest=-15m\
+  | | stats max(_indextime) AS last_arrival BY host\
+  | | inputlookup append=true lab_expected_sources\
+  | | stats max(last_arrival) AS last_arrival BY host\
+  | | eval silent_s=now()-last_arrival\
+  | | fillnull value=900 silent_s\
+  | | where silent_s>120\
+  | | eval rule_name="lab_source_silent"
+  ---- [lab_firewall_config_change] in /opt/splunk/etc/apps/search/local/savedsearches.conf ----
+  | [lab_firewall_config_change]
+  | action.ssg_mobile_alert.passSystemAuth = 1
+  | action.webhook.enable_allowlist = 0
+  | alert.digest_mode = 0
+  | alert.suppress = 0
+  | alert.track = 1
+  | counttype = number of events
+  | cron_schedule = * * * * *
+  | dispatch.earliest_time = 0
+  | display.events.fields = ["host","source","sourcetype","action"]
+  | display.general.type = statistics
+  | display.page.search.tab = statistics
+  | enableSched = 1
+  | quantity = 0
+  | relation = greater than
+  | request.ui_dispatch_app = search
+  | request.ui_dispatch_view = search
+  | search = index=lab_fortigate type=event subtype=system cfgpath=* earliest=-24h latest=+24h _index_earliest=-1m@m _index_latest=@m\
+  | | fillnull value="-" cfgobj\
+  | | where NOT (user="soar-api" AND (cfgpath="firewall.address" OR cfgpath="firewall.addrgrp") AND match(cfgobj,"^soar_"))\
+  | | eval rule_name="lab_firewall_config_change", urgency=if(match(cfgpath,"^log\."),"high","medium")\
+  | | table _time rule_name urgency user ui action cfgpath cfgobj cfgattr
+
+== 2. lookups (all apps, all owners)
+  definition lab_bad_ips: app lab_m1 owner nobody sharing global
+  definition lab_expected_sources: app lab_m1 owner nobody sharing global
+  file lab_bad_ips.csv: app lab_m1 owner nobody sharing global
+  file lab_expected_sources.csv: app lab_m1 owner nobody sharing global
+
+== 3. lab_clock_skew threshold
+  where clause: where abs(median_lag)>10  -> threshold 10 s
+  config tracker: 2026-12-31T04:13:50Z update [lab_clock_skew] in search/local/savedsearches.conf
+  config tracker: 2026-12-30T16:33:01Z update [lab_clock_skew] in search/local/savedsearches.conf
+  config tracker: 2026-12-31T04:23:43Z update [lab_source_silent] in search/local/savedsearches.conf
+  config tracker: 2026-12-31T04:46:26Z update [lab_firewall_config_change] in search/local/savedsearches.conf
+
+== 4. monitor history
+
+  lab_clock_skew: scheduler runs 152 (2026-12-30T16:35:00Z .. 2026-12-31T05:10:00Z); status {'success': 152}
+    2026-12-30T16:35:00Z .. 2026-12-30T16:35:00Z  runs   1  results 1  suppressed 0  fired 1
+    2026-12-30T16:40:00Z .. 2026-12-30T17:00:00Z  runs   5  results 1  suppressed 1  fired 0
+    2026-12-30T17:05:00Z .. 2026-12-30T20:40:00Z  runs  44  results 0  suppressed 0  fired 0
+    2026-12-30T20:45:00Z .. 2026-12-30T20:45:00Z  runs   1  results 1  suppressed 0  fired 1
+    2026-12-30T20:50:00Z .. 2026-12-30T20:50:00Z  runs   1  results 0  suppressed 0  fired 0
+    2026-12-30T20:55:00Z .. 2026-12-30T20:55:00Z  runs   1  results 1  suppressed 1  fired 0
+    2026-12-30T21:00:00Z .. 2026-12-30T21:05:00Z  runs   2  results 0  suppressed 0  fired 0
+    2026-12-30T21:10:00Z .. 2026-12-30T21:10:00Z  runs   1  results 1  suppressed 1  fired 0
+    2026-12-30T21:15:00Z .. 2026-12-30T21:15:00Z  runs   1  results 0  suppressed 0  fired 0
+    2026-12-30T21:20:00Z .. 2026-12-30T21:20:00Z  runs   1  results 1  suppressed 1  fired 0
+    2026-12-30T21:25:00Z .. 2026-12-30T21:25:00Z  runs   1  results 0  suppressed 0  fired 0
+    2026-12-30T21:30:00Z .. 2026-12-30T21:30:00Z  runs   1  results 1  suppressed 1  fired 0
+    2026-12-30T21:35:00Z .. 2026-12-30T21:40:00Z  runs   2  results 0  suppressed 0  fired 0
+    2026-12-30T21:45:00Z .. 2026-12-30T21:45:00Z  runs   1  results 1  suppressed 1  fired 0
+    2026-12-30T21:50:00Z .. 2026-12-30T21:50:00Z  runs   1  results 1  suppressed 0  fired 1
+    2026-12-30T21:55:00Z .. 2026-12-30T21:55:00Z  runs   1  results 0  suppressed 0  fired 0
+    2026-12-30T22:00:00Z .. 2026-12-30T22:15:00Z  runs   4  results 1  suppressed 1  fired 0
+    2026-12-30T22:20:00Z .. 2026-12-30T22:20:00Z  runs   1  results 0  suppressed 0  fired 0
+    2026-12-30T22:25:00Z .. 2026-12-30T22:35:00Z  runs   3  results 1  suppressed 1  fired 0
+    2026-12-30T22:40:00Z .. 2026-12-30T22:40:00Z  runs   1  results 0  suppressed 0  fired 0
+    2026-12-30T22:45:00Z .. 2026-12-30T22:45:00Z  runs   1  results 1  suppressed 1  fired 0
+    2026-12-30T22:50:00Z .. 2026-12-30T22:50:00Z  runs   1  results 0  suppressed 0  fired 0
+    2026-12-30T22:55:00Z .. 2026-12-30T22:55:00Z  runs   1  results 1  suppressed 0  fired 1
+    2026-12-30T23:00:00Z .. 2026-12-30T23:00:00Z  runs   1  results 0  suppressed 0  fired 0
+    2026-12-30T23:05:00Z .. 2026-12-30T23:15:00Z  runs   3  results 1  suppressed 1  fired 0
+    2026-12-30T23:20:00Z .. 2026-12-30T23:20:00Z  runs   1  results 0  suppressed 0  fired 0
+    2026-12-30T23:25:00Z .. 2026-12-30T23:55:00Z  runs   7  results 1  suppressed 1  fired 0
+    2026-12-31T00:00:00Z .. 2026-12-31T00:00:00Z  runs   1  results 1  suppressed 0  fired 1
+    2026-12-31T00:05:00Z .. 2026-12-31T01:00:00Z  runs  12  results 1  suppressed 1  fired 0
+    2026-12-31T01:05:00Z .. 2026-12-31T01:05:00Z  runs   1  results 1  suppressed 0  fired 1
+    2026-12-31T01:10:00Z .. 2026-12-31T02:05:00Z  runs  12  results 1  suppressed 1  fired 0
+    2026-12-31T02:10:00Z .. 2026-12-31T02:10:00Z  runs   1  results 1  suppressed 0  fired 1
+    2026-12-31T02:15:00Z .. 2026-12-31T03:10:00Z  runs  12  results 1  suppressed 1  fired 0
+    2026-12-31T03:15:00Z .. 2026-12-31T03:15:00Z  runs   1  results 1  suppressed 0  fired 1
+    2026-12-31T03:20:00Z .. 2026-12-31T04:05:00Z  runs  10  results 1  suppressed 1  fired 0
+    2026-12-31T04:10:00Z .. 2026-12-31T05:10:00Z  runs  13  results 0  suppressed 0  fired 0
+  Triggered Alerts: 8
+    2026-12-30T16:35:00Z  severity 3  rows: [{'host': 'fgt.lab.internal', 'median_lag': '785', 'events': '11', 'rule_name': 'lab_clock_skew'}]
+    2026-12-30T20:45:01Z  severity 3  rows: [{'host': 'victim', 'median_lag': '-5.111', 'events': '223', 'rule_name': 'lab_clock_skew'}]
+    2026-12-30T21:50:00Z  severity 3  rows: [{'host': 'victim', 'median_lag': '-5.527', 'events': '233', 'rule_name': 'lab_clock_skew'}]
+    2026-12-30T22:55:00Z  severity 3  rows: [{'host': 'victim', 'median_lag': '-7.109', 'events': '237', 'rule_name': 'lab_clock_skew'}]
+    2026-12-31T00:00:00Z  severity 3  rows: [{'host': 'victim', 'median_lag': '-8.109', 'events': '231', 'rule_name': 'lab_clock_skew'}]
+    2026-12-31T01:05:00Z  severity 3  rows: [{'host': 'victim', 'median_lag': '-9.043', 'events': '228', 'rule_name': 'lab_clock_skew'}]
+    2026-12-31T02:10:00Z  severity 3  rows: [{'host': 'victim', 'median_lag': '-8.117', 'events': '225', 'rule_name': 'lab_clock_skew'}]
+    2026-12-31T03:15:00Z  severity 3  rows: [{'host': 'victim', 'median_lag': '-8.119', 'events': '229', 'rule_name': 'lab_clock_skew'}]
+  _audit alert_fired: 8
+
+  lab_source_silent: scheduler runs 49 (2026-12-31T04:26:00Z .. 2026-12-31T05:14:00Z); status {'success': 49}
+    2026-12-31T04:26:00Z .. 2026-12-31T04:26:00Z  runs   1  results 0  suppressed 0  fired 0
+    2026-12-31T04:27:00Z .. 2026-12-31T04:27:00Z  runs   1  results 1  suppressed 0  fired 1
+    2026-12-31T04:28:00Z .. 2026-12-31T04:31:00Z  runs   4  results 1  suppressed 1  fired 0
+    2026-12-31T04:32:00Z .. 2026-12-31T05:14:00Z  runs  43  results 0  suppressed 0  fired 0
+  Triggered Alerts: 1
+    2026-12-31T04:27:00Z  severity 4  rows: [{'host': 'fgt.lab.internal', 'last_arrival': '1798691078', 'rule_name': 'lab_source_silent', 'silent_s': '142'}]
+  _audit alert_fired: 1
+
+  lab_firewall_config_change: scheduler runs 28 (2026-12-31T04:47:00Z .. 2026-12-31T05:14:00Z); status {'success': 28}
+    2026-12-31T04:47:00Z .. 2026-12-31T04:47:00Z  runs   1  results 0  suppressed 0  fired 0
+    2026-12-31T04:48:00Z .. 2026-12-31T04:48:00Z  runs   1  results 2  suppressed 0  fired 2
+    2026-12-31T04:49:00Z .. 2026-12-31T04:49:00Z  runs   1  results 0  suppressed 0  fired 0
+    2026-12-31T04:50:00Z .. 2026-12-31T04:50:00Z  runs   1  results 1  suppressed 0  fired 1
+    2026-12-31T04:51:00Z .. 2026-12-31T04:55:00Z  runs   5  results 0  suppressed 0  fired 0
+    2026-12-31T04:56:00Z .. 2026-12-31T04:56:00Z  runs   1  results 1  suppressed 0  fired 1
+    2026-12-31T04:57:00Z .. 2026-12-31T05:14:00Z  runs  18  results 0  suppressed 0  fired 0
+  Triggered Alerts: 3
+    2026-12-31T04:48:00Z  severity 3  rows: [{'_time': '2026-12-31T04:47:21.000+00:00', 'rule_name': 'lab_firewall_config_change', 'urgency': 'medium', 'user': 'admin', 'ui': 'console', 'action': 'Edit', 'cfgpath': 'firewall.address', 'cfgobj': 'lab_victim_host', 'cfgattr': 'comment[M1: the victim VM (port3)->M2 configuration monitor test]'}, {'_time': '2026-12-31T04:47:45.000+00:00', 'rule_name': 'lab_firewall_config_change', 'urgency': 'medium', 'user': 'admin', 'ui': 'console', 'action': 'Edit', 'cfgpath': 'firewall.address', 'cfgobj': 'lab_victim_host', 'cfgattr': 'comment[M2 configuration monitor test->]'}]
+    2026-12-31T04:50:00Z  severity 3  rows: [{'_time': '2026-12-31T04:49:43.000+00:00', 'rule_name': 'lab_firewall_config_change', 'urgency': 'medium', 'user': 'admin', 'ui': 'console', 'action': 'Edit', 'cfgpath': 'firewall.address', 'cfgobj': 'lab_victim_host', 'cfgattr': 'comment[->M1: the victim VM (port3)]'}]
+    2026-12-31T04:56:00Z  severity 3  rows: [{'_time': '2026-12-31T04:55:06.000+00:00', 'rule_name': 'lab_firewall_config_change', 'urgency': 'medium', 'user': 'soar-api', 'ui': 'https(192.168.64.1)', 'action': 'Edit', 'cfgpath': 'firewall.address', 'cfgobj': 'lab_victim_host', 'cfgattr': 'comment[M1: the victim VM (port3)->M2 session 5 test C (restored by the test)]comment[M2 session 5 test C (restored by the test)->M1: the victim VM (port3)]'}]
+  _audit alert_fired: 3
+
+== 5. the source-silent test window (index time, 04:20-04:40)
+  fgt.lab.internal: lines 42; longest gap 383 s (2026-12-31T04:24:38Z .. 2026-12-31T04:31:01Z)
+  victim: lines 932; longest gap 26 s (2026-12-31T04:22:56Z .. 2026-12-31T04:23:22Z)
+  firewall configuration and system events in the window:
+    2026-12-31T04:24:32Z  0100032001 Admin login successful | admin console login  
+    2026-12-31T04:24:36Z  0100044546 Attribute configured | admin console Edit log.syslogd.setting status[enable->disable]
+    2026-12-31T04:24:37Z  0100022905 Log device status has changed |   disable  
+    2026-12-31T04:24:38Z  0110052002 Security Rating check result |     
+    2026-12-31T04:31:01Z  0110052002 Security Rating check result |     
+    2026-12-31T04:36:19Z  0100032102 Configuration changed | admin console   
+    2026-12-31T04:36:19Z  0100032003 Admin logout successful | admin console logout  
+  all firewall configuration events (cfgpath) since 2026-12-30T16:00Z:
+    indexed 2026-12-31T04:24:36Z event 2026-12-31T04:24:35Z  admin console Edit log.syslogd.setting  | status[enable->disable]
+    indexed 2026-12-31T04:47:22Z event 2026-12-31T04:47:21Z  admin console Edit firewall.address lab_victim_host | comment[M1: the victim VM (port3)->M2 configuration monitor test]
+    indexed 2026-12-31T04:47:45Z event 2026-12-31T04:47:45Z  admin console Edit firewall.address lab_victim_host | comment[M2 configuration monitor test->]
+    indexed 2026-12-31T04:49:43Z event 2026-12-31T04:49:43Z  admin console Edit firewall.address lab_victim_host | comment[->M1: the victim VM (port3)]
+    indexed 2026-12-31T04:53:03Z event 2026-12-31T04:53:03Z  soar-api https(192.168.64.1) Delete firewall.address soar_m2_test | 
+    indexed 2026-12-31T04:53:05Z event 2026-12-31T04:53:05Z  soar-api https(192.168.64.1) Add firewall.address soar_m2_test | comment[M2 session 5 test B, deleted at once]subnet[10.77.99.99 255.255.255.255]
+    indexed 2026-12-31T04:55:06Z event 2026-12-31T04:55:06Z  soar-api https(192.168.64.1) Edit firewall.address lab_victim_host | comment[M1: the victim VM (port3)->M2 session 5 test C (restored by the test)]comment[M2 session 5 test C (restored by the test)->M1: the victim VM (port3)]
+
+== finished 2026-12-31T05:14:28Z
